@@ -1,6 +1,16 @@
 import React from 'react';
-import { Play, Heart } from 'lucide-react';
+import { Play, Heart, Star } from 'lucide-react';
+import TrackTable from './TrackTable';
+import { formatSeconds } from '../utils/format';
 
+/**
+ * Página inicial.
+ * - "Faixas em destaque" usa a flag Destaque cadastrada no painel
+ *   (antes era simplesmente as 8 primeiras faixas do array);
+ * - Álbuns clicáveis abrem o detalhe do álbum (antes iam para a lista
+ *   genérica de faixas, sem filtro);
+ * - "Ouvir agora" toca a faixa mais ouvida de verdade.
+ */
 export default function Home({
   config,
   albums,
@@ -8,9 +18,16 @@ export default function Home({
   favorites,
   onToggleFavorite,
   onPlayTrack,
+  playingTrackId,
+  isPlaying,
+  onTogglePlay,
   setCurrentPage,
+  onOpenAlbum,
 }) {
-  const featuredTracks = tracks.slice(0, 8);
+  const featured = tracks.filter((t) => t.featured);
+  const featuredTracks = (featured.length > 0 ? featured : [...tracks].sort((a, b) => b.plays - a.plays)).slice(0, 8);
+  const topTrack = featuredTracks[0];
+  const totalPlays = tracks.reduce((sum, t) => sum + t.plays, 0);
 
   return (
     <div className="pb-16">
@@ -18,27 +35,32 @@ export default function Home({
       <div className="relative h-[260px] w-full overflow-hidden border-b border-[#1f1f24]">
         <img
           src={config.bannerUrl}
-          alt="Banner"
+          alt=""
           className="w-full h-full object-cover object-center brightness-50"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#09090b] via-[#09090b]/70 to-transparent" />
 
         <div className="absolute inset-0 flex flex-col justify-center px-8 max-w-2xl">
-          <h1 className="text-2xl font-bold text-white mb-2">
-            {config.heroTitle}
-          </h1>
-          <p className="text-xs text-zinc-300 mb-5 leading-relaxed max-w-lg">
+          <h1 className="text-2xl font-bold text-white mb-2">{config.heroTitle}</h1>
+          <p className="text-xs text-zinc-300 mb-3 leading-relaxed max-w-lg">
             {config.heroSubtitle}
           </p>
+          <p className="text-[11px] text-zinc-400 mb-5">
+            {tracks.length} faixas · {albums.length} álbuns · {totalPlays} reproduções
+          </p>
           <div className="flex items-center gap-3">
+            {topTrack && (
+              <button
+                type="button"
+                onClick={() => onPlayTrack(topTrack)}
+                className="flex items-center gap-2 bg-[#18181c] hover:bg-[#27272e] border border-[#2e2e36] text-white text-xs font-medium px-4 py-2.5 rounded-xl transition"
+              >
+                <Play className="w-3.5 h-3.5 fill-white" aria-hidden="true" />
+                Ouvir agora
+              </button>
+            )}
             <button
-              onClick={() => setCurrentPage('tracks')}
-              className="flex items-center gap-2 bg-[#18181c] hover:bg-[#27272e] border border-[#2e2e36] text-white text-xs font-medium px-4 py-2.5 rounded-xl transition"
-            >
-              <Play className="w-3.5 h-3.5 fill-white" />
-              Ouvir agora
-            </button>
-            <button
+              type="button"
               onClick={() => setCurrentPage('store')}
               className="bg-[#18181c] hover:bg-[#27272e] border border-[#2e2e36] text-white text-xs font-medium px-4 py-2.5 rounded-xl transition"
             >
@@ -54,21 +76,28 @@ export default function Home({
           <h2 className="text-sm font-bold text-white mb-3">Álbuns</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {albums.map((album) => (
-              <div
+              <button
                 key={album.id}
-                onClick={() => setCurrentPage('albums')}
-                className="bg-[#121215] border border-[#1f1f24] hover:border-[#2f2f38] rounded-2xl p-5 flex flex-col items-center text-center cursor-pointer transition"
+                type="button"
+                onClick={() => onOpenAlbum(album.id)}
+                aria-label={`Ver álbum ${album.title}`}
+                className="bg-[#121215] border border-[#1f1f24] hover:border-[#2f2f38] rounded-2xl p-5 flex flex-col items-center text-center transition"
               >
                 <img
                   src={album.cover}
-                  alt={album.title}
+                  alt={`Capa do álbum ${album.title}`}
                   className="w-14 h-14 rounded-lg object-cover mb-3 shadow"
                 />
-                <h3 className="text-xs font-bold text-white">{album.title}</h3>
+                <h3 className="text-xs font-bold text-white flex items-center gap-1.5">
+                  {album.featured && (
+                    <Star className="w-3 h-3 fill-amber-400 text-amber-400 shrink-0" aria-label="Destaque" />
+                  )}
+                  {album.title}
+                </h3>
                 <p className="text-[11px] text-zinc-400 mt-1">
-                  {album.year} · {album.tracksCount} faixas
+                  {album.year} · {tracks.filter((t) => t.album === album.title).length} faixas
                 </p>
-              </div>
+              </button>
             ))}
           </div>
         </section>
@@ -76,72 +105,25 @@ export default function Home({
         {/* Faixas em destaque */}
         <section>
           <h2 className="text-sm font-bold text-white mb-3">
-            Faixas em destaque
+            {featured.length > 0 ? 'Faixas em destaque' : 'Faixas mais ouvidas'}
           </h2>
-          <div className="bg-[#121215] border border-[#1f1f24] rounded-2xl overflow-hidden">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-[#1f1f24] text-[11px] text-zinc-400">
-                  <th className="py-3 px-4 font-medium">Faixa</th>
-                  <th className="py-3 px-4 font-medium">Álbum</th>
-                  <th className="py-3 px-4 font-medium text-center">Plays</th>
-                  <th className="py-3 px-4 font-medium text-right">Duração</th>
-                  <th className="py-3 px-4 w-10"></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#1b1b20] text-xs">
-                {featuredTracks.map((track) => {
-                  const isFav = favorites.includes(track.id);
-                  return (
-                    <tr
-                      key={track.id}
-                      className="hover:bg-[#18181d] transition group"
-                    >
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-3">
-                          <button
-                            onClick={() => onPlayTrack(track)}
-                            className="w-7 h-7 rounded-full bg-[#1f1f26] group-hover:bg-purple-600 flex items-center justify-center transition shrink-0"
-                          >
-                            <Play className="w-3 h-3 fill-white text-white ml-0.5" />
-                          </button>
-                          <span className="font-medium text-white">
-                            {track.title}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="py-3 px-4 text-zinc-400">{track.album}</td>
-                      <td className="py-3 px-4 text-center text-zinc-400">
-                        {track.plays}
-                      </td>
-                      <td className="py-3 px-4 text-right text-zinc-400">
-                        {track.duration}
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <button
-                          onClick={() => onToggleFavorite(track.id)}
-                          className="text-zinc-400 hover:text-white transition"
-                        >
-                          <Heart
-                            className={`w-4 h-4 ${
-                              isFav ? 'fill-purple-500 text-purple-500' : ''
-                            }`}
-                          />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <TrackTable
+            tracks={featuredTracks}
+            favorites={favorites}
+            onToggleFavorite={onToggleFavorite}
+            onPlayTrack={onPlayTrack}
+            playingTrackId={playingTrackId}
+            isPlaying={isPlaying}
+            onTogglePlay={onTogglePlay}
+          />
+          <p className="text-[11px] text-zinc-500 mt-2">
+            Duração total: {formatSeconds(featuredTracks.reduce((sum, t) => sum + t.duration, 0))}
+          </p>
         </section>
 
         {/* Sobre o artista */}
         <section>
-          <h2 className="text-sm font-bold text-white mb-3">
-            {config.aboutTitle}
-          </h2>
+          <h2 className="text-sm font-bold text-white mb-3">{config.aboutTitle}</h2>
           <div className="bg-[#121215] border border-[#1f1f24] rounded-2xl p-5 text-xs text-zinc-300 leading-relaxed">
             {config.aboutText}
           </div>

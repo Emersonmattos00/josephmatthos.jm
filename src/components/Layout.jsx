@@ -1,72 +1,183 @@
-import React from 'react';
-import { Music2, Home, ListMusic, Disc, Heart, ShoppingBag, Settings, LogOut } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import {
+  Music2,
+  Home,
+  ListMusic,
+  Disc,
+  Heart,
+  ShoppingBag,
+  Settings,
+  LogOut,
+  Menu,
+  X,
+} from 'lucide-react';
 
-export default function Layout({ currentPage, setCurrentPage, onLogout, children }) {
-  const navItems = [
-    { id: 'home', label: 'Início', icon: Home },
-    { id: 'tracks', label: 'Faixas', icon: ListMusic },
-    { id: 'albums', label: 'Álbuns', icon: Disc },
-    { id: 'favorites', label: 'Favoritos', icon: Heart },
-    { id: 'store', label: 'Loja', icon: ShoppingBag },
-    { id: 'admin', label: 'Painel', icon: Settings },
-  ];
+const NAV_ITEMS = [
+  { id: 'home', label: 'Início', icon: Home },
+  { id: 'tracks', label: 'Faixas', icon: ListMusic },
+  { id: 'albums', label: 'Álbuns', icon: Disc },
+  { id: 'favorites', label: 'Favoritos', icon: Heart },
+  { id: 'store', label: 'Loja', icon: ShoppingBag },
+  { id: 'admin', label: 'Painel', icon: Settings },
+];
+
+/**
+ * Layout com sidebar fixa no desktop e gaveta (drawer) com barra superior
+ * no mobile — antes o site não tinha navegação responsiva.
+ */
+export default function Layout({
+  currentPage,
+  setCurrentPage,
+  onLogout,
+  artistName,
+  userEmail,
+  hasPlayer,
+  children,
+}) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Fecha a gaveta com a tecla Esc (acessibilidade/teclado).
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const handleKey = (e) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [menuOpen]);
+
+  const navigate = (page) => {
+    setCurrentPage(page);
+    setMenuOpen(false);
+  };
+
+  const navList = (variant) => (
+    <nav className="px-3 space-y-1 mt-2" aria-label="Navegação principal">
+      {NAV_ITEMS.map((item) => {
+        const Icon = item.icon;
+        const active = currentPage === item.id;
+        return (
+          <button
+            key={`${variant}-${item.id}`}
+            type="button"
+            onClick={() => navigate(item.id)}
+            aria-current={active ? 'page' : undefined}
+            className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition ${
+              active
+                ? 'bg-[#2e1065] text-white'
+                : 'text-zinc-400 hover:text-white hover:bg-[#18181c]'
+            }`}
+          >
+            <Icon className="w-4 h-4" aria-hidden="true" />
+            <span>{item.label}</span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+
+  const logo = (variant) => (
+    <div
+      onClick={() => navigate('home')}
+      className="p-5 flex items-center gap-2.5 cursor-pointer"
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') navigate('home');
+      }}
+      aria-label={`Início — ${artistName}`}
+    >
+      <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#6d28d9] to-[#4f46e5] flex items-center justify-center">
+        <Music2 className="w-4 h-4 text-white" aria-hidden="true" />
+      </div>
+      <span className="font-bold text-sm text-white tracking-tight">{artistName}</span>
+    </div>
+  );
+
+  const logoutButton = (variant) => (
+    <div className="p-3">
+      {userEmail && (
+        <p className="px-3.5 pb-2 text-[10px] text-zinc-500 truncate" title={userEmail}>
+          Conectado: {userEmail}
+        </p>
+      )}
+      <button
+        type="button"
+        onClick={onLogout}
+        className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-[#18181c] transition"
+      >
+        <LogOut className="w-4 h-4" aria-hidden="true" />
+        <span>Sair</span>
+      </button>
+    </div>
+  );
 
   return (
     <div className="min-h-screen flex bg-[#09090b] text-white">
-      {/* Sidebar */}
-      <aside className="w-56 bg-[#111114] border-r border-[#1f1f24] flex flex-col justify-between shrink-0 select-none">
-        <div>
-          {/* Logo */}
-          <div
-            onClick={() => setCurrentPage('home')}
-            className="p-5 flex items-center gap-2.5 cursor-pointer"
-          >
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#6d28d9] to-[#4f46e5] flex items-center justify-center">
-              <Music2 className="w-4 h-4 text-white" />
-            </div>
-            <span className="font-bold text-sm text-white tracking-tight">
-              Joseph Matthes
-            </span>
+      {/* Barra superior (somente mobile) */}
+      <header className="lg:hidden fixed top-0 inset-x-0 z-40 h-14 bg-[#111114]/95 backdrop-blur border-b border-[#1f1f24] flex items-center justify-between px-4">
+        <div className="flex items-center gap-2.5">
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#6d28d9] to-[#4f46e5] flex items-center justify-center">
+            <Music2 className="w-3.5 h-3.5 text-white" aria-hidden="true" />
           </div>
-
-          {/* Menu */}
-          <nav className="px-3 space-y-1 mt-2">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const active = currentPage === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => setCurrentPage(item.id)}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition ${
-                    active
-                      ? 'bg-[#2e1065] text-white'
-                      : 'text-zinc-400 hover:text-white hover:bg-[#18181c]'
-                  }`}
-                >
-                  <Icon className="w-4 h-4" />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
+          <span className="font-bold text-sm">{artistName}</span>
         </div>
+        <button
+          type="button"
+          onClick={() => setMenuOpen(true)}
+          aria-label="Abrir menu de navegação"
+          aria-expanded={menuOpen}
+          className="w-9 h-9 rounded-lg flex items-center justify-center text-zinc-300 hover:text-white hover:bg-[#18181c] transition"
+        >
+          <Menu className="w-5 h-5" aria-hidden="true" />
+        </button>
+      </header>
 
-        {/* Sair */}
-        <div className="p-3">
-          <button
-            onClick={onLogout}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-[#18181c] transition"
-          >
-            <LogOut className="w-4 h-4" />
-            <span>Sair</span>
-          </button>
+      {/* Overlay da gaveta mobile */}
+      {menuOpen && (
+        <div
+          className="lg:hidden fixed inset-0 z-40 bg-black/60"
+          onClick={() => setMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Sidebar desktop */}
+      <aside className="hidden lg:flex w-56 bg-[#111114] border-r border-[#1f1f24] flex-col justify-between shrink-0 select-none">
+        <div>
+          {logo('desktop')}
+          {navList('desktop')}
         </div>
+        {logoutButton('desktop')}
       </aside>
 
-      {/* Conteúdo Principal */}
-      <main className="flex-1 overflow-y-auto min-h-screen">
-        {children}
+      {/* Gaveta mobile */}
+      <aside
+        className={`lg:hidden fixed inset-y-0 left-0 z-50 w-64 bg-[#111114] border-r border-[#1f1f24] flex flex-col justify-between transform transition-[transform,visibility] duration-200 ${
+          menuOpen ? 'translate-x-0 visible' : '-translate-x-full invisible'
+        }`}
+        aria-hidden={!menuOpen}
+      >
+        <div>
+          <div className="flex items-center justify-between pr-3">
+            {logo('mobile')}
+            <button
+              type="button"
+              onClick={() => setMenuOpen(false)}
+              aria-label="Fechar menu"
+              className="w-9 h-9 rounded-lg flex items-center justify-center text-zinc-300 hover:text-white hover:bg-[#18181c] transition"
+            >
+              <X className="w-5 h-5" aria-hidden="true" />
+            </button>
+          </div>
+          {navList('mobile')}
+        </div>
+        {logoutButton('mobile')}
+      </aside>
+
+      {/* Conteúdo principal */}
+      <main className="flex-1 min-h-screen overflow-y-auto">
+        <div className={`pt-14 lg:pt-0 ${hasPlayer ? 'pb-28' : 'pb-6'}`}>{children}</div>
       </main>
     </div>
   );

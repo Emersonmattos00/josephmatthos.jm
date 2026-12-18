@@ -1,0 +1,42 @@
+import React, { useEffect, useRef } from 'react';
+import { CheckCircle2, AlertCircle, Info } from 'lucide-react';
+
+const STYLES = {
+  success: { icon: CheckCircle2, border: 'border-emerald-500/40', iconClass: 'text-emerald-400' },
+  error: { icon: AlertCircle, border: 'border-red-500/40', iconClass: 'text-red-400' },
+  info: { icon: Info, border: 'border-purple-500/40', iconClass: 'text-purple-300' },
+};
+
+/**
+ * Notificação flutuante única (padrão toast) com região aria-live,
+ * substituindo feedbacks inconsistentes espalhados pelas páginas.
+ */
+export default function Toast({ toast, playerActive }) {
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    timerRef.current = setTimeout(() => toast.onExpire(), 3200);
+    return () => clearTimeout(timerRef.current);
+  }, [toast]);
+
+  if (!toast) return null;
+
+  const { icon: Icon, border, iconClass } = STYLES[toast.type] || STYLES.info;
+
+  return (
+    <div
+      aria-live="polite"
+      className={`fixed right-4 sm:right-6 z-[70] ${
+        playerActive ? 'bottom-24' : 'bottom-6'
+      }`}
+    >
+      <div
+        className={`flex items-center gap-2.5 bg-[#18181c] border ${border} rounded-xl px-4 py-3 shadow-2xl max-w-xs sm:max-w-sm`}
+      >
+        <Icon className={`w-4 h-4 shrink-0 ${iconClass}`} aria-hidden="true" />
+        <p className="text-xs text-white leading-snug">{toast.message}</p>
+      </div>
+    </div>
+  );
+}
