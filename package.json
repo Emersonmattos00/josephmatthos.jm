@@ -1,7 +1,7 @@
 {
   "name": "joseph-matthos-musica",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -19,5 +19,6 @@
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.16",
     "vite": "^6.0.3"
-  }
+  },
+  "description": "Site oficial do artista Joseph Matthes — faixas, álbuns, favoritos e loja."
 }
