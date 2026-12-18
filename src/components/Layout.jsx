@@ -12,11 +12,15 @@ import {
   X,
 } from 'lucide-react';
 
-const AVATAR_URL =
+/**
+ * Imagens de identidade visual: assets locais empacotados em public/
+ * (garantidos no deploy) com fallback para as cópias no Cloudflare R2.
+ */
+const AVATAR_LOCAL = '/avatar.webp';
+const AVATAR_REMOTE =
   'https://pub-9eaf26fd8c784a62bae2457a45edc7d2.r2.dev/assets/img/avatar.webp';
 
-const WATERMARK_URL =
-  'https://pub-9eaf26fd8c784a62bae2457a45edc7d2.r2.dev/assets/img/tema.webp';
+const WATERMARK_URL = '/tema.webp';
 
 const NAV_ITEMS = [
   { id: 'home', label: 'Início', icon: Home },
@@ -37,7 +41,7 @@ export default function Layout({
   children,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [avatarError, setAvatarError] = useState(false);
+  const [avatarSrc, setAvatarSrc] = useState(AVATAR_LOCAL);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -54,12 +58,14 @@ export default function Layout({
   };
 
   const avatar = (sizeClass = 'w-8 h-8', iconClass = 'w-4 h-4') => {
-    if (!avatarError) {
+    if (avatarSrc) {
       return (
         <img
-          src={AVATAR_URL}
+          src={avatarSrc}
           alt={artistName}
-          onError={() => setAvatarError(true)}
+          onError={() =>
+            setAvatarSrc(avatarSrc === AVATAR_LOCAL ? AVATAR_REMOTE : null)
+          }
           className={`${sizeClass} rounded-lg object-cover border border-[#2c2c34] shadow shrink-0`}
         />
       );

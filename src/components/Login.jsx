@@ -4,8 +4,14 @@ import { Music2, Headphones, Heart, ShoppingBag } from 'lucide-react';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ADMIN_EMAIL = 'emerson.mattos00@gmail.com';
 
-/** Arte temática do artista (Cloudflare R2) usada como fundo do painel esquerdo. */
-const THEME_IMAGE_URL =
+/**
+ * Arte temática do artista usada como fundo do painel esquerdo.
+ * 1) asset local empacotado em public/tema.webp (garantido no deploy);
+ * 2) se ausente, tenta a cópia no Cloudflare R2;
+ * 3) se ambas falharem, o gradiente azul/roxo do container permanece.
+ */
+const THEME_IMAGE_LOCAL = '/tema.webp';
+const THEME_IMAGE_REMOTE =
   'https://pub-9eaf26fd8c784a62bae2457a45edc7d2.r2.dev/assets/img/tema.webp';
 
 /**
@@ -15,7 +21,7 @@ const THEME_IMAGE_URL =
 export default function Login({ onLogin, artistName = 'Joseph Matthos' }) {
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
-  const [themeImageOk, setThemeImageOk] = useState(true);
+  const [themeSrc, setThemeSrc] = useState(THEME_IMAGE_LOCAL);
 
   const validateAndLogin = (inputEmail) => {
     const value = String(inputEmail || '').trim().toLowerCase();
@@ -47,12 +53,14 @@ export default function Login({ onLogin, artistName = 'Joseph Matthos' }) {
       {/* Lado Esquerdo - Arte tema.webp sobre gradiente Azul/Roxo */}
       <div className="lg:w-1/2 bg-gradient-to-br from-[#6d28d9] via-[#4f46e5] to-[#0ea5e9] p-8 lg:p-12 flex flex-col justify-between min-h-[320px] lg:min-h-screen relative overflow-hidden">
         {/* Imagem temática de fundo (o gradiente acima permanece como reserva se falhar) */}
-        {themeImageOk && (
+        {themeSrc && (
           <img
-            src={THEME_IMAGE_URL}
+            src={themeSrc}
             alt=""
             aria-hidden="true"
-            onError={() => setThemeImageOk(false)}
+            onError={() =>
+              setThemeSrc(themeSrc === THEME_IMAGE_LOCAL ? THEME_IMAGE_REMOTE : null)
+            }
             className="absolute inset-0 w-full h-full object-cover object-center"
           />
         )}
