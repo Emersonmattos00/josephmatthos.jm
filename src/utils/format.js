@@ -18,6 +18,27 @@ export function formatSeconds(total) {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
+/**
+ * Converte duração em texto ("m:ss" ou "h:mm:ss") ou número (segundos)
+ * para segundos numéricos.
+ * Ex.: "4:00" -> 240 | "1:02:03" -> 3723 | 240 -> 240
+ */
+export function parseDuration(duration) {
+  if (typeof duration === 'number' && Number.isFinite(duration)) {
+    return duration;
+  }
+  if (typeof duration !== 'string') return 0;
+
+  const parts = duration
+    .trim()
+    .split(':')
+    .map((part) => Number(part));
+
+  if (parts.some((n) => Number.isNaN(n))) return 0;
+
+  return parts.reduce((acc, part) => acc * 60 + part, 0);
+}
+
 /** Formata data ISO em formato curto pt-BR (ex.: 18/12/2026 14:30). */
 export function formatDate(iso) {
   const date = new Date(iso);
