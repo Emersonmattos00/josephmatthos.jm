@@ -32,8 +32,10 @@ descartadas automaticamente ao carregar o site.
 ## Funcionalidades
 
 - **Login** com validação real de e-mail, arte `tema.webp` no painel esquerdo
-  (com degrau de reserva em gradiente se a imagem falhar) e botões sociais
-  simulados.
+  e botões sociais simulados. As imagens de identidade (`tema.webp` e
+  `avatar.webp`) ficam em `public/` — vão junto no deploy, sem depender de
+  serviço externo — com reserva automática para as cópias no Cloudflare R2
+  e, por fim, o gradiente azul/roxo.
 - **Player estilo Spotify** (barra fixa no rodapé, conforme referência):
   - progresso no topo (parte tocada branca), controles à esquerda
     (aleatório, anterior, play/pause, próxima, repetir), capa, título/álbum,
