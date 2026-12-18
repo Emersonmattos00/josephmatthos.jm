@@ -1,71 +1,81 @@
 # Joseph Matthes Música
 
-Site oficial do artista **Joseph Matthes** — hip hop poético. Catálogo de faixas e álbuns, player, favoritos, loja oficial e painel do artista com CRUD completo.
+Site oficial do artista **Joseph Matthes** — catálogo de faixas e álbuns com player
+de música, favoritos, loja oficial e painel administrativo, tudo em uma SPA
+React + Vite + Tailwind CSS.
 
-## Stack
-
-- [React 18](https://react.dev/) + [Vite 6](https://vite.dev/)
-- [Tailwind CSS 3](https://tailwindcss.com/) + lucide-react (ícones)
-- Persistência local via `localStorage` (sem backend nesta versão)
+Versão 1.1.0 — resultado da **auditoria completa** do código original: todos os
+bugs encontrados foram corrigidos e as melhorias abaixo foram implementadas.
 
 ## Como rodar
 
 ```bash
 npm install
-npm run dev      # http://localhost:3000
-npm run build    # produção em dist/
-npm run preview  # serve o build na porta 3000
+npm run dev      # desenvolvimento (http://localhost:5173)
+npm run build    # produção (gera dist/)
+npm run preview  # serve o build de produção
 ```
+
+> Ambiente de demonstração: a autenticação e as compras são simuladas e
+> **nenhum dado é enviado a servidores** — tudo fica no `localStorage`
+> (chaves com prefixo `jm-musica:v2:`).
 
 ## Funcionalidades
 
-### Site público
-- **Login** (demonstração): validação de e-mail real; sessão persiste após F5.
-- **Início**: hero com estatísticas reais do catálogo, álbuns clicáveis (abrem o detalhe), faixas em destaque conforme flag **Destaque** do painel (fallback: mais ouvidas) e botão "Ouvir agora" que toca de verdade.
-- **Faixas**: busca sem acentuação obrigatória ("albuns" encontra "Álbuns"), contador de resultados, limpar busca, ordenação por coluna.
-- **Álbuns**: grade + **detalhe do álbum** com capa, descrição, ano, faixas na **ordem cadastrada** e "Tocar álbum".
-- **Favoritos**: lista com duração total e "Tocar favoritas"; CTA para explorar quando vazio.
-- **Loja**: produtos com descrição/categoria/preço formatado (Intl), alertas de estoque baixo, estado "Esgotado", compra que **gera pedido e baixa estoque**.
-- **Player** (barra inferior estilo Spotify): play/pause, próxima/anterior, progresso clicável e via teclado (setas), auto-avanço de faixa, contagem de plays. Toca **MP3 real** quando a faixa tem endereço de áudio; sem áudio, avança de forma simulada a partir da duração cadastrada.
-
-### Painel do artista
-- **Resumo**: todas as métricas calculadas do estado real (antes havia números fixos no código) + alertas de estoque baixo.
-- **Site**: configuração de textos/banners com validação, descartar alterações e feedback com toast.
-- **Faixas / Álbuns / Produtos**: CRUD completo com modais Novo/Editar (modelo do painel original): título, álbum com "Sem álbum (single)", **endereço do áudio (MP3)**, capa, **duração em segundos**, **ordem no álbum**, descrição, categoria, preço, estoque e flags **Destaque**/**Publicado**.
-- **Publicado/Rascunho**: conteúdo não publicado aparece no painel (badge "Rascunho") e fica **oculto do site público**.
-- **Pedidos**: compras da loja aparecem automaticamente com status **Processando → Enviado → Entregue** (botão "Avançar status").
-
-### Qualidade
-- Acessibilidade: `aria-label` em todos os botões de ícone, `aria-current` na navegação, labels associados (`htmlFor`), foco visível global, slider do player operável por teclado, `aria-live` nos toasts e respeito a `prefers-reduced-motion`.
-- Responsivo: sidebar fixa no desktop; no mobile, barra superior + gaveta (fecha com Esc/overlay).
-- Sem dependências além de React, lucide-react e Tailwind.
+- **Login** com validação de e-mail real + botões sociais simulados.
+- **Player estilo Spotify** (barra fixa no rodapé):
+  - progresso no topo (parte tocada branca), controles à esquerda
+    (aleatório, anterior, play/pause, próxima, repetir), capa, título/álbum,
+    tempo atual/total;
+  - fila de reprodução, volume com mudo e fechar;
+  - se a faixa tiver **Endereço do áudio (MP3)** cadastrado no painel, toca o
+    arquivo real; sem áudio, o tempo é simulado (1 s por segundo) a partir da
+    duração cadastrada;
+  - **cada faixa tocada incrementa o contador de plays** de verdade.
+- **Faixas** com busca sem acentuação/caixa ("verdade" encontra "Verdade").
+- **Álbuns** em grade + página de detalhe com faixas filtradas e "Tocar álbum".
+- **Favoritos** persistidos por navegador (coração nas tabelas de faixas).
+- **Loja** com fluxo de compra funcional: estoque decrementa, pedido é
+  registrado (aparece em "Seus pedidos" e no painel) e feedback via toast.
+- **Painel administrativo**:
+  - estatísticas **calculadas dos dados reais** (reproduções, faixas,
+    favoritos, pedidos, receita, estoque baixo);
+  - abas **Faixas / Álbuns / Produtos** com CRUD completo (adicionar, editar,
+    excluir com confirmação) e validação de campos;
+  - aba **Pedidos** com atualização de status e exclusão;
+  - aba **Site** para editar nome do artista, banner, textos e rodapé.
+- **Responsivo**: sidebar no desktop e gaveta (drawer) com overlay no mobile;
+  tabelas com rolagem horizontal; player compacto no mobile.
+- **Acessibilidade**: aria-labels nos botões de ícone, `aria-pressed` nos
+  alternadores, `aria-current` na navegação, `aria-sort` nas colunas, slider
+  do progresso operável por teclado (setas), toasts com `aria-live`,
+  foco visível e suporte a `prefers-reduced-motion`.
 
 ## Estrutura
 
 ```
 src/
-  App.jsx                  # estado global, engine do player, CRUD e compras
+  App.jsx               # estado central, player, CRUD e navegação
   components/
-    Layout.jsx             # shell responsivo (sidebar/drawer)
-    Login.jsx              # entrada com validação
-    Home.jsx  TracksPage.jsx  AlbumsPage.jsx  FavoritesPage.jsx  StorePage.jsx
-    AdminPanel.jsx         # painel com abas, CRUD e modais
-    PlayerBar.jsx          # player fixo (MP3 real ou simulado)
-    TrackTable.jsx         # tabela de faixas compartilhada (ordenação/estados vazios)
-    Toast.jsx              # notificações com aria-live
-  hooks/useLocalStorage.js # estado persistido com prefixo de versão
-  utils/format.js          # moeda, duração, datas, busca sem acentos, placeholder de capa
-  data/mockData.js         # catálogo inicial (modelo do painel)
+    Layout.jsx          # sidebar desktop + drawer mobile
+    Login.jsx           # autenticação simulada com validação
+    Home.jsx            # hero, destaque, álbuns, sobre
+    TracksPage.jsx      # catálogo com busca
+    AlbumsPage.jsx      # grade + detalhe do álbum
+    FavoritesPage.jsx   # favoritos persistidos
+    StorePage.jsx       # loja com fluxo de compra
+    AdminPanel.jsx      # estatísticas + CRUD + conteúdo do site
+    TrackTable.jsx      # tabela única de faixas (antes: 3 duplicadas)
+    PlayerBar.jsx       # barra do player estilo Spotify
+    Toast.jsx           # notificações com aria-live
+  hooks/
+    useLocalStorage.js  # estado persistido (sobrevive ao F5)
+  utils/
+    format.js           # moeda, duração, datas, busca normalizada
+  data/
+    mockData.js         # catálogo inicial (álbuns, faixas, produtos, site)
 ```
 
-## Armazenamento (localStorage)
+## Autor
 
-Chaves com prefixo `jm-musica:v2:` — `session`, `favorites`, `config`, `tracks`, `albums`, `products`, `orders`. Para zerar a demo: limpe as chaves `jm-musica:v2:*` do navegador.
-
-> Alterar dados nos componentes `useState` padrão de `App.jsx` (via `useLocalStorage`). Não alterar a estrutura sem trocar o prefixo de versão.
-
-## Próximos passos sugeridos
-
-- Backend real (autenticação, storage de áudio/capa e pedidos) — o modelo de dados já espelha o painel original.
-- Upload de MP3/capa em vez de URL externa.
-- Testes automatizados (Vitest + Testing Library) sobre `TrackTable`, `AdminPanel` e o engine do player.
+© Emerson José de Mello Mattos — Joseph Matthes. Todos os direitos reservados.
