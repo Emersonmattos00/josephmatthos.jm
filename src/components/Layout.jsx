@@ -139,9 +139,9 @@ export default function Layout({
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-[60]"
         style={{
-          backgroundImage: `url("${WATERMARK_URL}")`,
-          backgroundRepeat: 'repeat',
-          backgroundSize: '220px 220px',
+          backgroundRepeat: 'no-repeat',
+          backgroundPosition: 'center',
+          backgroundSize: '420px auto',
           opacity: 0.07,
         }}
       />
