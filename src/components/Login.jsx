@@ -2,19 +2,19 @@ import React, { useState } from 'react';
 import { Music2, Headphones, Heart, ShoppingBag } from 'lucide-react';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ADMIN_EMAIL = 'emerson.mattos00@gmail.com';
 
 /**
  * Tela de entrada (autenticação simulada, ambiente de demonstração).
- * Agora valida o e-mail de fato — antes, enviar o campo vazio fazia
- * login silenciosamente com um e-mail padrão escondido no código.
+ * Restringe o acesso ao e-mail do administrador.
  */
 export default function Login({ onLogin, artistName = 'Joseph Matthos' }) {
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const value = email.trim();
+  const validateAndLogin = (inputEmail) => {
+    const value = String(inputEmail || '').trim().toLowerCase();
+
     if (!value) {
       setError('Informe seu e-mail para continuar.');
       return;
@@ -23,8 +23,18 @@ export default function Login({ onLogin, artistName = 'Joseph Matthos' }) {
       setError('Digite um e-mail válido (ex.: voce@exemplo.com).');
       return;
     }
+    if (value !== ADMIN_EMAIL.toLowerCase()) {
+      setError('Acesso restrito ao e-mail do administrador.');
+      return;
+    }
+
     setError('');
     onLogin(value);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    validateAndLogin(email);
   };
 
   return (
@@ -75,7 +85,7 @@ export default function Login({ onLogin, artistName = 'Joseph Matthos' }) {
           <div className="space-y-3">
             <button
               type="button"
-              onClick={() => onLogin('fã@google.com')}
+              onClick={() => validateAndLogin(ADMIN_EMAIL)}
               className="w-full flex items-center justify-center gap-2.5 bg-[#18181c] hover:bg-[#222228] border border-[#2c2c34] text-white text-xs font-medium py-3 px-4 rounded-xl transition"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
@@ -89,7 +99,7 @@ export default function Login({ onLogin, artistName = 'Joseph Matthos' }) {
 
             <button
               type="button"
-              onClick={() => onLogin('fã@microsoft.com')}
+              onClick={() => validateAndLogin(ADMIN_EMAIL)}
               className="w-full flex items-center justify-center gap-2.5 bg-[#18181c] hover:bg-[#222228] border border-[#2c2c34] text-white text-xs font-medium py-3 px-4 rounded-xl transition"
             >
               <svg className="w-4 h-4" viewBox="0 0 21 21" aria-hidden="true">
@@ -127,7 +137,7 @@ export default function Login({ onLogin, artistName = 'Joseph Matthos' }) {
                 }}
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? 'login-email-error' : undefined}
-                placeholder="voce@exemplo.com"
+                placeholder="emerson.mattos00@gmail.com"
                 className={`w-full bg-[#0d0d10] border rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none transition ${
                   error ? 'border-red-500/60' : 'border-[#27272e] focus:border-purple-500'
                 }`}
