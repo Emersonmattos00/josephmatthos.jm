@@ -54,13 +54,12 @@ export default function App() {
   const currentTrack = tracks.find((t) => t.id === currentTrackId) || null;
   const isRealAudio = Boolean(currentTrack?.audioUrl) && !audioFailed;
 
-  // Duração: usa a do áudio real quando disponível, senão a do catálogo
   const [audioDuration, setAudioDuration] = useState(0);
   const totalSec = isRealAudio && audioDuration > 0
     ? audioDuration
     : parseDuration(currentTrack?.duration || 0);
 
-  // ---- Trava de acesso: descarta sessão salva que não seja do administrador ----
+  // ---- Trava de acesso ----
   const isAdminUser =
     Boolean(user) &&
     String(user?.email || '').trim().toLowerCase() === ADMIN_EMAIL.toLowerCase();
@@ -85,7 +84,6 @@ export default function App() {
     [albumCoverByTitle]
   );
 
-  // Fila: faixas publicadas ordenadas por álbum e ordem no álbum.
   const playableQueue = useMemo(() => {
     const albumIndex = {};
     albums.forEach((album, index) => {
@@ -101,7 +99,6 @@ export default function App() {
       });
   }, [tracks, albums]);
 
-  /** Toca uma faixa: define a atual, reinicia o tempo e conta 1 play. */
   const playTrack = useCallback(
     (track) => {
       if (!track) return;
@@ -131,15 +128,12 @@ export default function App() {
       if (audio && currentTrack?.audioUrl && !audioFailed) {
         try {
           audio.currentTime = sec;
-        } catch {
-          /* áudio ainda não carregado */
-        }
+        } catch {}
       }
     },
     [currentTrack, audioFailed]
   );
 
-  /** Avança para a próxima faixa (com shuffle/repeat); auto=true encerra ao fim da fila. */
   const goToNext = useCallback(
     (auto = false) => {
       const queue = playableQueue;
@@ -187,49 +181,6 @@ export default function App() {
 
   const handleEnded = useCallback(() => goToNext(true), [goToNext]);
 
-  // Controle de play/pause do áudio real.
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio || !currentTrack || !currentTrack.audioUrl) return;
-    if (isPlaying) {
-      audio.play().catch(() => setAudioFailed(true));
-    } else {
-      audio.pause();
-    }
-  }, [isPlaying, currentTrackId, audioFailed]);
-
-  // Troca de faixa: recarrega a fonte de áudio.
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    setAudioFailed(false);
-    setAudioDuration(0);
-    if (currentTrack?.audioUrl) {
-      audio.src = currentTrack.audioUrl;
-      audio.load();
-    } else {
-      audio.removeAttribute('src');
-    }
-  }, [currentTrackId]);
-
-  // Volume sincronizado.
-  useEffect(() => {
-    if (audioRef.current) audioRef.current.volume = muted ? 0 : volume;
-  }, [volume, muted]);
-
-  // Modo simulado (apenas quando NÃO há áudio real): avança 1s/s.
-  useEffect(() => {
-    if (!isPlaying || !currentTrack || isRealAudio) return undefined;
-    const timer = setInterval(() => setPositionSec((pos) => pos + 1), 1000);
-    return () => clearInterval(timer);
-  }, [isPlaying, currentTrackId, isRealAudio]);
-
-  // Fim da faixa no modo simulado.
-  useEffect(() => {
-    if (!currentTrack || !isPlaying || isRealAudio) return;
-    if (positionSec >= parseDuration(currentTrack.duration)) handleEnded();
-  }, [positionSec, currentTrackId, isPlaying, isRealAudio, handleEnded]);
-
   const closePlayer = () => {
     setCurrentTrackId(null);
     setIsPlaying(false);
@@ -245,7 +196,7 @@ export default function App() {
     if (value > 0) setMuted(false);
   };
 
-  // ---- Autenticação restrita ao administrador ----
+  // ---- Autenticação ----
   const handleLogin = (email) => {
     const normalized = String(email || '').trim().toLowerCase();
     if (normalized !== ADMIN_EMAIL.toLowerCase()) {
@@ -378,6 +329,123 @@ export default function App() {
   };
 
   const safePage = PAGES.includes(page) ? page : 'home';
+
+  // ---- Efeitos do Player + Media Session ----
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || !currentTrack || !currentTrack.audioUrl) return;
+    if (isPlaying) {
+      audio.play().catch(() => setAudioFailed(true));
+    } else {
+      audio.pause();
+    }
+  }, [isPlaying, currentTrackId, audioFailed]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    setAudioFailed(false);
+    setAudioDuration(0);
+    if (currentTrack?.audioUrl) {
+      audio.src = currentTrack.audioUrl;
+      audio.load();
+    } else {
+      audio.removeAttribute('src');
+    }
+  }, [currentTrackId]);
+
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = muted ? 0 : volume;
+  }, [volume, muted]);
+
+  useEffect(() => {
+    if (!isPlaying || !currentTrack || isRealAudio) return undefined;
+    const timer = setInterval(() => setPositionSec((pos) => pos + 1), 1000);
+    return () => clearInterval(timer);
+  }, [isPlaying, currentTrackId, isRealAudio]);
+
+  useEffect(() => {
+    if (!currentTrack || !isPlaying || isRealAudio) return;
+    if (positionSec >= parseDuration(currentTrack.duration)) handleEnded();
+  }, [positionSec, currentTrackId, isPlaying, isRealAudio, handleEnded]);
+
+  // ---- Media Session API (notificações do celular) ----
+  useEffect(() => {
+    if (!('mediaSession' in navigator)) return;
+    const ms = navigator.mediaSession;
+
+    if (!currentTrack) {
+      ms.metadata = null;
+      ms.playbackState = 'none';
+      return;
+    }
+
+    const coverUrl = coverFor(currentTrack) || '';
+    ms.metadata = new window.MediaMetadata({
+      title: currentTrack.title || 'Joseph Matthos',
+      artist: currentTrack.album || 'Joseph Matthos',
+      album: currentTrack.album || 'Joseph Matthos',
+      artwork: coverUrl
+        ? [
+            { src: coverUrl, sizes: '96x96', type: 'image/webp' },
+            { src: coverUrl, sizes: '128x128', type: 'image/webp' },
+            { src: coverUrl, sizes: '256x256', type: 'image/webp' },
+            { src: coverUrl, sizes: '512x512', type: 'image/webp' },
+          ]
+        : [],
+    });
+
+    ms.playbackState = isPlaying ? 'playing' : 'paused';
+
+    // Handlers
+    const safeSet = (action, handler) => {
+      try {
+        ms.setActionHandler(action, handler);
+      } catch {}
+    };
+
+    safeSet('play', () => setIsPlaying(true));
+    safeSet('pause', () => setIsPlaying(false));
+    safeSet('previoustrack', () => goToPrev());
+    safeSet('nexttrack', () => goToNext(false));
+    safeSet('seekbackward', (details) => {
+      const delta = details?.seekOffset || 10;
+      handleSeek(Math.max(0, positionSec - delta));
+    });
+    safeSet('seekforward', (details) => {
+      const delta = details?.seekOffset || 10;
+      handleSeek(Math.min(totalSec, positionSec + delta));
+    });
+    safeSet('seekto', (details) => {
+      if (details?.seekTime != null) handleSeek(details.seekTime);
+    });
+    safeSet('stop', () => {
+      setIsPlaying(false);
+      closePlayer();
+    });
+
+    return () => {
+      // limpa handlers ao desmontar/trocar
+      ['play', 'pause', 'previoustrack', 'nexttrack', 'seekbackward', 'seekforward', 'seekto', 'stop'].forEach((a) => {
+        try {
+          ms.setActionHandler(a, null);
+        } catch {}
+      });
+    };
+  }, [currentTrack, isPlaying, positionSec, totalSec, goToPrev, goToNext, handleSeek, closePlayer, coverFor]);
+
+  // Atualiza o positionState da Media Session (barra de progresso na notificação)
+  useEffect(() => {
+    if (!('mediaSession' in navigator)) return;
+    if (!currentTrack || !Number.isFinite(totalSec) || totalSec <= 0) return;
+    try {
+      navigator.mediaSession.setPositionState({
+        duration: totalSec,
+        playbackRate: 1,
+        position: Math.min(Math.max(positionSec, 0), totalSec),
+      });
+    } catch {}
+  }, [currentTrack, positionSec, totalSec]);
 
   // ---- Render ----
   if (!user || !isAdminUser) {
