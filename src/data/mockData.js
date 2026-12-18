@@ -6,6 +6,10 @@ const R2 = 'https://pub-9eaf26fd8c784a62bae2457a45edc7d2.r2.dev';
 const audio = (path) => `${R2}/premium/${path}`;
 const cover = (file) => `${R2}/assets/img/${file}`;
 
+// Versão do catálogo — usada para invalidar cache/localStorage quando
+// o catálogo muda (novas faixas, álbuns, capas etc.).
+export const CATALOG_VERSION = '2026-12-18-v2';
+
 const makeTrack = (id, title, album, order, audioPath, opts = {}) => ({
   id,
   title,
@@ -19,6 +23,9 @@ const makeTrack = (id, title, album, order, audioPath, opts = {}) => ({
   coverUrl: opts.coverUrl ?? '',
 });
 
+// ------------------------------------------------------------
+// ÁLBUNS
+// ------------------------------------------------------------
 export const INITIAL_ALBUMS = [
   { id: 1,  title: 'A Lógica da Consciência',        year: 2026, cover: cover('alogicadaconsciencia.webp'),  featured: false, published: true },
   { id: 2,  title: 'Abismo do Coração',              year: 2026, cover: cover('abismodocoracao.webp'),        featured: false, published: true },
@@ -55,10 +62,13 @@ export const INITIAL_ALBUMS = [
   { id: 33, title: 'Íntima Relação',                 year: 2026, cover: cover('intimarelacao.webp'),           featured: false, published: true },
   { id: 34, title: 'O Tempo é Tempo',                year: 2026, cover: cover('otempoetempo.webp'),            featured: true,  published: true },
   { id: 35, title: 'Conexão Perdida',                year: 2026, cover: cover('conexaoperdida.webp'),           featured: false, published: true },
-  { id: 36, title: 'E o Lado da Trajetória',         year: 2026, cover: cover('oelodatrajetoria.webp'),        featured: false, published: true },
+  { id: 36, title: 'O Elo da Trajetória',            year: 2026, cover: cover('oelodatrajetoria.webp'),        featured: false, published: true },
   { id: 37, title: 'Ou Não Será',                    year: 2026, cover: cover('ounaosera.webp'),               featured: false, published: true },
 ];
 
+// ------------------------------------------------------------
+// FAIXAS
+// ------------------------------------------------------------
 export const INITIAL_TRACKS = [
   // A Lógica da Consciência
   makeTrack(1,  'A Lógica da Consciência',      'A Lógica da Consciência', 1,  'alogicadaconsciencia/a-logicada-consciencia.mp3'),
@@ -294,7 +304,7 @@ export const INITIAL_TRACKS = [
   makeTrack(197, 'Singular',                    'Mentalidade de Ouro Vol. 5', 16, 'mardeinquiricoes/singular.mp3'),
   makeTrack(198, 'Um Lindo Momento',            'Mentalidade de Ouro Vol. 5', 17, 'eucomigo/momento.mp3'),
 
-  // Mentalidade de Ouro The Best
+  // Mentalidade de Ouro The Best (13 faixas *-tb.mp3)
   makeTrack(1001, '20 Conquistar',         'Mentalidade de Ouro The Best', 1,  'mentalidadedeourothebest/20-conquistar-tb.mp3'),
   makeTrack(1002, 'Caos',                  'Mentalidade de Ouro The Best', 2,  'mentalidadedeourothebest/caos-tb.mp3'),
   makeTrack(1003, 'Hoje; Só Hoje',         'Mentalidade de Ouro The Best', 3,  'mentalidadedeourothebest/hoje-so-hoje-tb.mp3'),
@@ -512,25 +522,25 @@ export const INITIAL_TRACKS = [
   makeTrack(371, 'Sistemas',                     'Conexão Perdida', 9,  'conexaoperdida/sistemas.mp3'),
   makeTrack(372, 'Sou Dono de Mim',              'Conexão Perdida', 10, 'conexaoperdida/sou-dono-de-mim.mp3'),
 
-  // E o Lado da Trajetória
-  makeTrack(373, 'A Lucidez Não Se Curva',       'E o Lado da Trajetória', 1,  'oelodatrajetoria/a-lucidez-nao-se-curva.mp3'),
-  makeTrack(374, 'A Questão',                    'E o Lado da Trajetória', 2,  'oelodatrajetoria/a-questao.mp3'),
-  makeTrack(375, 'Despertos para a Verdade',     'E o Lado da Trajetória', 3,  'oelodatrajetoria/despertos-para-a-verdade.mp3'),
-  makeTrack(376, 'Enfeitiçados pela Cegueira',   'E o Lado da Trajetória', 4,  'oelodatrajetoria/enfeiticados-pela-cegueira.mp3'),
-  makeTrack(377, 'Faça de Barro',                'E o Lado da Trajetória', 5,  'oelodatrajetoria/faca-de-barro.mp3'),
-  makeTrack(378, 'Fique Aqui',                   'E o Lado da Trajetória', 6,  'oelodatrajetoria/fique-aqui.mp3'),
-  makeTrack(379, 'Muralhas Intransponíveis',     'E o Lado da Trajetória', 7,  'oelodatrajetoria/muralhas-intransponiveis.mp3'),
-  makeTrack(380, 'Não Pare de Viver',            'E o Lado da Trajetória', 8,  'oelodatrajetoria/nao-pare-de-viver.mp3'),
-  makeTrack(381, 'O Elo da Trajetória',          'E o Lado da Trajetória', 9,  'oelodatrajetoria/o-elo-da-trajetoria.mp3'),
-  makeTrack(382, 'O Peso das Asas',              'E o Lado da Trajetória', 10, 'oelodatrajetoria/o-peso-das-asas.mp3'),
-  makeTrack(383, 'Pare de Morrer Vivendo',       'E o Lado da Trajetória', 11, 'oelodatrajetoria/pare-de-morrer-vivendo.mp3'),
-  makeTrack(384, 'Politicagem',                  'E o Lado da Trajetória', 12, 'oelodatrajetoria/politicagem.mp3'),
-  makeTrack(385, 'Realidade Cômica',             'E o Lado da Trajetória', 13, 'oelodatrajetoria/realidade-comica.mp3'),
-  makeTrack(386, 'Resposta no Muro',             'E o Lado da Trajetória', 14, 'oelodatrajetoria/resposta-no-muro.mp3'),
-  makeTrack(387, 'Sem Elo, Sem Direção',         'E o Lado da Trajetória', 15, 'oelodatrajetoria/sem-elo-sem-direcao.mp3'),
-  makeTrack(388, 'Sonho e Durno (feat. Elly Matthos)', 'E o Lado da Trajetória', 16, 'oelodatrajetoria/sonho-e-durno-feat-elly-matthos.mp3'),
+  // O Elo da Trajetória (slug correto: oelodatrajetoria)
+  makeTrack(401, 'A Lucidez Não Se Curva',              'O Elo da Trajetória', 1,  'oelodatrajetoria/a-lucidez-nao-se-curva.mp3'),
+  makeTrack(402, 'A Questão',                           'O Elo da Trajetória', 2,  'oelodatrajetoria/a-questao.mp3'),
+  makeTrack(403, 'Despertos para a Verdade',            'O Elo da Trajetória', 3,  'oelodatrajetoria/despertos-para-a-verdade.mp3'),
+  makeTrack(404, 'Enfeitiçados pela Cegueira',          'O Elo da Trajetória', 4,  'oelodatrajetoria/enfeiticados-pela-cegueira.mp3'),
+  makeTrack(405, 'Faça de Barro',                       'O Elo da Trajetória', 5,  'oelodatrajetoria/faca-de-barro.mp3'),
+  makeTrack(406, 'Fique Aqui',                          'O Elo da Trajetória', 6,  'oelodatrajetoria/fique-aqui.mp3'),
+  makeTrack(407, 'Muralhas Intransponíveis',            'O Elo da Trajetória', 7,  'oelodatrajetoria/muralhas-intransponiveis.mp3'),
+  makeTrack(408, 'Não Pare de Viver',                   'O Elo da Trajetória', 8,  'oelodatrajetoria/nao-pare-de-viver.mp3'),
+  makeTrack(409, 'O Elo da Trajetória',                 'O Elo da Trajetória', 9,  'oelodatrajetoria/o-elo-da-trajetoria.mp3'),
+  makeTrack(410, 'O Peso das Asas',                     'O Elo da Trajetória', 10, 'oelodatrajetoria/o-peso-das-asas.mp3'),
+  makeTrack(411, 'Pare de Morrer Vivendo',              'O Elo da Trajetória', 11, 'oelodatrajetoria/pare-de-morrer-vivendo.mp3'),
+  makeTrack(412, 'Politicagem',                         'O Elo da Trajetória', 12, 'oelodatrajetoria/politicagem.mp3'),
+  makeTrack(413, 'Realidade Cômica',                    'O Elo da Trajetória', 13, 'oelodatrajetoria/realidade-comica.mp3'),
+  makeTrack(414, 'Resposta no Muro',                    'O Elo da Trajetória', 14, 'oelodatrajetoria/resposta-no-muro.mp3'),
+  makeTrack(415, 'Sem Elo, Sem Direção',                'O Elo da Trajetória', 15, 'oelodatrajetoria/sem-elo-sem-direcao.mp3'),
+  makeTrack(416, 'Sonho e Durno (feat. Elly Matthos)',  'O Elo da Trajetória', 16, 'oelodatrajetoria/sonho-e-durno-feat-elly-matthos.mp3'),
 
-  // Ou Não Será?
+  // Ou Não Será
   makeTrack(389, 'Sumidouro',                    'Ou Não Será', 1,  'ounaosera/Sumidouro.mp3'),
   makeTrack(390, 'E Se',                         'Ou Não Será', 2,  'ounaosera/e-se.mp3'),
   makeTrack(391, 'Eu Não Consigo',               'Ou Não Será', 3,  'ounaosera/eu-nao-consigo.mp3'),
@@ -543,6 +553,9 @@ export const INITIAL_TRACKS = [
   makeTrack(398, 'Realidade Pesada',             'Ou Não Será', 10, 'ounaosera/realidade-pesada.mp3'),
 ];
 
+// ------------------------------------------------------------
+// PRODUTOS, PEDIDOS E CONFIGURAÇÃO DO SITE
+// ------------------------------------------------------------
 export const INITIAL_PRODUCTS = [
   { id: 1, name: 'Camiseta Oficial Joseph Matthos', description: 'Camiseta 100% algodão, estampa frontal.', imageUrl: '', category: 'Vestuário', price: 89.9, stock: 25, published: true },
   { id: 2, name: 'Vinil O Tempo é Tempo', description: 'Edição limitada em vinil.', imageUrl: '', category: 'Mídia física', price: 199.9, stock: 10, published: true },
