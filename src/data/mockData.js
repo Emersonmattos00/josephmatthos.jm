@@ -295,9 +295,19 @@ export const INITIAL_TRACKS = [
   makeTrack(198, 'Um Lindo Momento',            'Mentalidade de Ouro Vol. 5', 17, 'eucomigo/momento.mp3'),
 
   // Mentalidade de Ouro The Best
-  makeTrack(199, 'Hoje, Só Hoje',               'Mentalidade de Ouro The Best', 1, 'mentalidadedeourothebest/hoje-so-hoje-tb.mp3', { plays: 3, featured: true }),
-  makeTrack(200, '20 Conquistar',               'Mentalidade de Ouro The Best', 2, 'mentalidadedeourov1/20conquistarqt6ey2677079.mp3', { plays: 12, featured: true }),
-  makeTrack(201, 'Caos',                        'Mentalidade de Ouro The Best', 3, 'mentalidadedeourov3/caos.mp3', { plays: 7 }),
+  makeTrack(1001, '20 Conquistar',         'Mentalidade de Ouro The Best', 1,  'mentalidadedeourothebest/20-conquistar-tb.mp3'),
+  makeTrack(1002, 'Caos',                  'Mentalidade de Ouro The Best', 2,  'mentalidadedeourothebest/caos-tb.mp3'),
+  makeTrack(1003, 'Hoje; Só Hoje',         'Mentalidade de Ouro The Best', 3,  'mentalidadedeourothebest/hoje-so-hoje-tb.mp3'),
+  makeTrack(1004, 'Minha Preta',           'Mentalidade de Ouro The Best', 4,  'mentalidadedeourothebest/minha-preta-tb.mp3'),
+  makeTrack(1005, 'Nesse Mundo Atual',     'Mentalidade de Ouro The Best', 5,  'mentalidadedeourothebest/nesse-mundo-atual-tb.mp3'),
+  makeTrack(1006, 'Ninguém',               'Mentalidade de Ouro The Best', 6,  'mentalidadedeourothebest/ninguem-tb.mp3'),
+  makeTrack(1007, 'Normal',                'Mentalidade de Ouro The Best', 7,  'mentalidadedeourothebest/normal-tb.mp3'),
+  makeTrack(1008, 'Passo a Passo',         'Mentalidade de Ouro The Best', 8,  'mentalidadedeourothebest/passo-a-passo-tb.mp3'),
+  makeTrack(1009, 'Razão vs Coração',      'Mentalidade de Ouro The Best', 9,  'mentalidadedeourothebest/razao-vs-coracao-tb.mp3'),
+  makeTrack(1010, 'Sei Lá!?',              'Mentalidade de Ouro The Best', 10, 'mentalidadedeourothebest/sei-la-tb.mp3'),
+  makeTrack(1011, 'Ser Não Ser',           'Mentalidade de Ouro The Best', 11, 'mentalidadedeourothebest/ser-nao-ser-tb.mp3'),
+  makeTrack(1012, 'Sol e Lua',             'Mentalidade de Ouro The Best', 12, 'mentalidadedeourothebest/sol-e-lua-tb.mp3'),
+  makeTrack(1013, 'Tríade',                'Mentalidade de Ouro The Best', 13, 'mentalidadedeourothebest/triade-tb.mp3'),
 
   // Mundo Atual
   makeTrack(202, 'Aprendizado',                 'Mundo Atual', 1,  'mundoatual/aprendizado.mp3'),
