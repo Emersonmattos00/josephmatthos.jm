@@ -22,19 +22,10 @@ import {
 const PAGES = ['home', 'tracks', 'albums', 'favorites', 'store', 'admin'];
 const ADMIN_EMAIL = 'emerson.mattos00@gmail.com';
 
-/**
- * Aplicação principal. Centraliza todo o estado (antes espalhado/duplicado),
- * persiste os dados no localStorage (sobrevivem ao F5) e alimenta o player,
- * a loja e o painel administrativo.
- *
- * Acesso restrito: apenas o e-mail do administrador pode autenticar.
- */
 export default function App() {
   // ---- Estado persistido (localStorage) ----
   const [user, setUser] = useLocalStorage('user', null);
   const [page, setPage] = useLocalStorage('page', 'home');
-  // Catálogo versionado: quando CATALOG_VERSION muda no código, o cache
-  // antigo do visitante é descartado e o novo catálogo entra no lugar.
   const [tracks, setTracks] = useLocalStorage('tracks', INITIAL_TRACKS, { version: CATALOG_VERSION });
   const [albums, setAlbums] = useLocalStorage('albums', INITIAL_ALBUMS, { version: CATALOG_VERSION });
   const [products, setProducts] = useLocalStorage('products', INITIAL_PRODUCTS, { version: CATALOG_VERSION });
@@ -62,6 +53,12 @@ export default function App() {
 
   const currentTrack = tracks.find((t) => t.id === currentTrackId) || null;
   const isRealAudio = Boolean(currentTrack?.audioUrl) && !audioFailed;
+
+  // Duração: usa a do áudio real quando disponível, senão a do catálogo
+  const [audioDuration, setAudioDuration] = useState(0);
+  const totalSec = isRealAudio && audioDuration > 0
+    ? audioDuration
+    : parseDuration(currentTrack?.duration || 0);
 
   // ---- Trava de acesso: descarta sessão salva que não seja do administrador ----
   const isAdminUser =
@@ -110,6 +107,7 @@ export default function App() {
       if (!track) return;
       setCurrentTrackId(track.id);
       setPositionSec(0);
+      setAudioDuration(0);
       setIsPlaying(true);
       setTracks((prev) =>
         prev.map((t) => (t.id === track.id ? { ...t, plays: (t.plays || 0) + 1 } : t))
@@ -176,7 +174,6 @@ export default function App() {
   );
 
   const goToPrev = useCallback(() => {
-    // Comportamento padrão de players: mais de 3s, volta ao início da faixa.
     if (positionSec > 3) {
       handleSeek(0);
       return;
@@ -199,42 +196,45 @@ export default function App() {
     } else {
       audio.pause();
     }
-  }, [isPlaying, currentTrackId, audioFailed]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isPlaying, currentTrackId, audioFailed]);
 
-  // Troca de faixa: recarrega a fonte de áudio (ou remove, no modo simulado).
+  // Troca de faixa: recarrega a fonte de áudio.
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
     setAudioFailed(false);
+    setAudioDuration(0);
     if (currentTrack?.audioUrl) {
       audio.src = currentTrack.audioUrl;
+      audio.load();
     } else {
       audio.removeAttribute('src');
     }
-  }, [currentTrackId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [currentTrackId]);
 
-  // Volume sincronizado com o elemento de áudio.
+  // Volume sincronizado.
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = muted ? 0 : volume;
   }, [volume, muted]);
 
-  // Modo simulado: o tempo avança 1s por segundo (sem arquivo de áudio).
+  // Modo simulado (apenas quando NÃO há áudio real): avança 1s/s.
   useEffect(() => {
     if (!isPlaying || !currentTrack || isRealAudio) return undefined;
     const timer = setInterval(() => setPositionSec((pos) => pos + 1), 1000);
     return () => clearInterval(timer);
-  }, [isPlaying, currentTrackId, isRealAudio]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isPlaying, currentTrackId, isRealAudio]);
 
-  // Fim da faixa (simulada): encadeia a próxima conforme repeat/shuffle.
+  // Fim da faixa no modo simulado.
   useEffect(() => {
-    if (!currentTrack || !isPlaying) return;
+    if (!currentTrack || !isPlaying || isRealAudio) return;
     if (positionSec >= parseDuration(currentTrack.duration)) handleEnded();
-  }, [positionSec, currentTrackId, isPlaying, handleEnded]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [positionSec, currentTrackId, isPlaying, isRealAudio, handleEnded]);
 
   const closePlayer = () => {
     setCurrentTrackId(null);
     setIsPlaying(false);
     setPositionSec(0);
+    setAudioDuration(0);
     setAudioFailed(false);
   };
 
@@ -274,7 +274,7 @@ export default function App() {
     showToast(has ? 'Removido dos favoritos.' : 'Adicionado aos favoritos!', has ? 'info' : 'success');
   };
 
-  // ---- Loja: fluxo de compra (estoque + pedido + feedback) ----
+  // ---- Loja ----
   const buyProduct = (product) => {
     if (product.stock <= 0) {
       showToast('Produto esgotado.', 'error');
@@ -315,7 +315,6 @@ export default function App() {
 
   const saveAlbum = (data, id) => {
     if (id) {
-      // Renomeia o álbum nas faixas que o referenciam.
       const old = albums.find((a) => a.id === id);
       setTracks((prev) =>
         prev.map((t) => (t.album === old?.title ? { ...t, album: data.title } : t))
@@ -501,11 +500,19 @@ export default function App() {
         </footer>
       </Layout>
 
-      {/* Elemento de áudio: usado apenas quando a faixa tem MP3 cadastrado */}
       <audio
         ref={audioRef}
         hidden
-        preload="none"
+        preload="metadata"
+        crossOrigin="anonymous"
+        onLoadedMetadata={(e) => {
+          const d = e.currentTarget.duration;
+          if (Number.isFinite(d) && d > 0) setAudioDuration(d);
+        }}
+        onDurationChange={(e) => {
+          const d = e.currentTarget.duration;
+          if (Number.isFinite(d) && d > 0) setAudioDuration(d);
+        }}
         onTimeUpdate={(e) => setPositionSec(e.target.currentTime)}
         onEnded={handleEnded}
         onError={() => {
@@ -521,7 +528,7 @@ export default function App() {
           queue={playableQueue}
           isPlaying={isPlaying}
           positionSec={positionSec}
-          totalSec={parseDuration(currentTrack.duration)}
+          totalSec={totalSec}
           onTogglePlay={() => setIsPlaying((p) => !p)}
           onNext={() => goToNext(false)}
           onPrev={goToPrev}
