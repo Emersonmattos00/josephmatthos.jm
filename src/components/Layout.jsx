@@ -12,6 +12,12 @@ import {
   X,
 } from 'lucide-react';
 
+const AVATAR_URL =
+  'https://pub-9eaf26fd8c784a62bae2457a45edc7d2.r2.dev/assets/img/avatar.webp';
+
+const WATERMARK_URL =
+  'https://pub-9eaf26fd8c784a62bae2457a45edc7d2.r2.dev/assets/img/tema.webp';
+
 const NAV_ITEMS = [
   { id: 'home', label: 'Início', icon: Home },
   { id: 'tracks', label: 'Faixas', icon: ListMusic },
@@ -21,10 +27,6 @@ const NAV_ITEMS = [
   { id: 'admin', label: 'Painel', icon: Settings },
 ];
 
-/**
- * Layout com sidebar fixa no desktop e gaveta (drawer) com barra superior
- * no mobile — antes o site não tinha navegação responsiva.
- */
 export default function Layout({
   currentPage,
   setCurrentPage,
@@ -35,8 +37,8 @@ export default function Layout({
   children,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
 
-  // Fecha a gaveta com a tecla Esc (acessibilidade/teclado).
   useEffect(() => {
     if (!menuOpen) return undefined;
     const handleKey = (e) => {
@@ -49,6 +51,26 @@ export default function Layout({
   const navigate = (page) => {
     setCurrentPage(page);
     setMenuOpen(false);
+  };
+
+  const avatar = (sizeClass = 'w-8 h-8', iconClass = 'w-4 h-4') => {
+    if (!avatarError) {
+      return (
+        <img
+          src={AVATAR_URL}
+          alt={artistName}
+          onError={() => setAvatarError(true)}
+          className={`${sizeClass} rounded-lg object-cover border border-[#2c2c34] shadow shrink-0`}
+        />
+      );
+    }
+    return (
+      <div
+        className={`${sizeClass} rounded-lg bg-gradient-to-tr from-[#6d28d9] to-[#4f46e5] flex items-center justify-center shrink-0`}
+      >
+        <Music2 className={`${iconClass} text-white`} aria-hidden="true" />
+      </div>
+    );
   };
 
   const navList = (variant) => (
@@ -87,9 +109,7 @@ export default function Layout({
       }}
       aria-label={`Início — ${artistName}`}
     >
-      <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#6d28d9] to-[#4f46e5] flex items-center justify-center">
-        <Music2 className="w-4 h-4 text-white" aria-hidden="true" />
-      </div>
+      {avatar('w-9 h-9', 'w-4 h-4')}
       <span className="font-bold text-sm text-white tracking-tight">{artistName}</span>
     </div>
   );
@@ -113,13 +133,23 @@ export default function Layout({
   );
 
   return (
-    <div className="min-h-screen flex bg-[#09090b] text-white">
+    <div className="min-h-screen flex bg-[#09090b] text-white relative">
+      {/* Marca d'água global (todo o site) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[60]"
+        style={{
+          backgroundImage: `url("${WATERMARK_URL}")`,
+          backgroundRepeat: 'repeat',
+          backgroundSize: '220px 220px',
+          opacity: 0.07,
+        }}
+      />
+
       {/* Barra superior (somente mobile) */}
       <header className="lg:hidden fixed top-0 inset-x-0 z-40 h-14 bg-[#111114]/95 backdrop-blur border-b border-[#1f1f24] flex items-center justify-between px-4">
         <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#6d28d9] to-[#4f46e5] flex items-center justify-center">
-            <Music2 className="w-3.5 h-3.5 text-white" aria-hidden="true" />
-          </div>
+          {avatar('w-7 h-7', 'w-3.5 h-3.5')}
           <span className="font-bold text-sm">{artistName}</span>
         </div>
         <button
@@ -143,7 +173,7 @@ export default function Layout({
       )}
 
       {/* Sidebar desktop */}
-      <aside className="hidden lg:flex w-56 bg-[#111114] border-r border-[#1f1f24] flex-col justify-between shrink-0 select-none">
+      <aside className="hidden lg:flex w-56 bg-[#111114] border-r border-[#1f1f24] flex-col justify-between shrink-0 select-none relative z-10">
         <div>
           {logo('desktop')}
           {navList('desktop')}
@@ -176,7 +206,7 @@ export default function Layout({
       </aside>
 
       {/* Conteúdo principal */}
-      <main className="flex-1 min-h-screen overflow-y-auto">
+      <main className="flex-1 min-h-screen overflow-y-auto relative z-10">
         <div className={`pt-14 lg:pt-0 ${hasPlayer ? 'pb-28' : 'pb-6'}`}>{children}</div>
       </main>
     </div>
