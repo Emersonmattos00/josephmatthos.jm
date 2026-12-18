@@ -16,6 +16,7 @@ import {
   INITIAL_TRACKS,
   INITIAL_PRODUCTS,
   INITIAL_SITE_CONFIG,
+  CATALOG_VERSION,
 } from './data/mockData';
 
 const PAGES = ['home', 'tracks', 'albums', 'favorites', 'store', 'admin'];
@@ -32,12 +33,14 @@ export default function App() {
   // ---- Estado persistido (localStorage) ----
   const [user, setUser] = useLocalStorage('user', null);
   const [page, setPage] = useLocalStorage('page', 'home');
-  const [tracks, setTracks] = useLocalStorage('tracks', INITIAL_TRACKS);
-  const [albums, setAlbums] = useLocalStorage('albums', INITIAL_ALBUMS);
-  const [products, setProducts] = useLocalStorage('products', INITIAL_PRODUCTS);
+  // Catálogo versionado: quando CATALOG_VERSION muda no código, o cache
+  // antigo do visitante é descartado e o novo catálogo entra no lugar.
+  const [tracks, setTracks] = useLocalStorage('tracks', INITIAL_TRACKS, { version: CATALOG_VERSION });
+  const [albums, setAlbums] = useLocalStorage('albums', INITIAL_ALBUMS, { version: CATALOG_VERSION });
+  const [products, setProducts] = useLocalStorage('products', INITIAL_PRODUCTS, { version: CATALOG_VERSION });
   const [orders, setOrders] = useLocalStorage('orders', []);
   const [favorites, setFavorites] = useLocalStorage('favorites', []);
-  const [siteConfig, setSiteConfig] = useLocalStorage('siteConfig', INITIAL_SITE_CONFIG);
+  const [siteConfig, setSiteConfig] = useLocalStorage('siteConfig', INITIAL_SITE_CONFIG, { version: CATALOG_VERSION });
   const [selectedAlbumId, setSelectedAlbumId] = useState(null);
 
   // ---- Toast ----
