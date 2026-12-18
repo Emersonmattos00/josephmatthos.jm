@@ -7,8 +7,8 @@ const audio = (path) => `${R2}/premium/${path}`;
 const cover = (file) => `${R2}/assets/img/${file}`;
 
 // Versão do catálogo — usada para invalidar cache/localStorage quando
-// o catálogo muda (novas faixas, álbuns, capas etc.).
-export const CATALOG_VERSION = '2026-12-18-v2';
+// o catálogo muda (novas faixas, álbuns, capas, URLs etc.).
+export const CATALOG_VERSION = '2026-12-18-v4';
 
 const makeTrack = (id, title, album, order, audioPath, opts = {}) => ({
   id,
@@ -63,7 +63,7 @@ export const INITIAL_ALBUMS = [
   { id: 34, title: 'O Tempo é Tempo',                year: 2026, cover: cover('otempoetempo.webp'),            featured: true,  published: true },
   { id: 35, title: 'Conexão Perdida',                year: 2026, cover: cover('conexaoperdida.webp'),           featured: false, published: true },
   { id: 36, title: 'O Elo da Trajetória',            year: 2026, cover: cover('oelodatrajetoria.webp'),        featured: false, published: true },
-  { id: 37, title: 'Ou Não Será',                    year: 2026, cover: cover('ounaosera.webp'),               featured: false, published: true },
+  { id: 37, title: 'Ou Não Será?',                   year: 2026, cover: cover('ounaosera.webp'),               featured: false, published: true },
 ];
 
 // ------------------------------------------------------------
@@ -547,7 +547,7 @@ export const INITIAL_TRACKS = [
   makeTrack(392, 'Lets Go',                      'Ou Não Será?', 4,  'ounaosera/lets-go.mp3'),
   makeTrack(393, 'Medo Noturno',                 'Ou Não Será?', 5,  'ounaosera/medo-noturno.mp3'),
   makeTrack(394, 'Minha Escolha',                'Ou Não Será?', 6,  'ounaosera/minha-escolha.mp3'),
-  makeTrack(395, 'Ou Não Será',                  'Ou Não Será?', 7,  'ounaosera/ou-nao-sera.mp3'),
+  makeTrack(395, 'Ou Não Será?',                 'Ou Não Será?', 7,  'ounaosera/ou-nao-sera.mp3'),
   makeTrack(396, 'Pedido Alto',                  'Ou Não Será?', 8,  'ounaosera/pedido-alto.mp3'),
   makeTrack(397, 'Pele e Alma',                  'Ou Não Será?', 9,  'ounaosera/pele-e-alma.mp3'),
   makeTrack(398, 'Realidade Pesada',             'Ou Não Será?', 10, 'ounaosera/realidade-pesada.mp3'),
