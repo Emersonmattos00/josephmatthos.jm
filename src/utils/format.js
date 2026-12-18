@@ -1,0 +1,65 @@
+/**
+ * Utilidades de formatação e helpers (pt-BR).
+ * Centraliza conversões que antes ficavam espalhadas/duplicadas nos componentes.
+ */
+
+/** Formata valor numérico como moeda brasileira (ex.: 89.9 -> "R$ 89,90"). */
+export function formatPrice(value) {
+  return new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+  }).format(value);
+}
+
+/** Converte segundos em "m:ss". */
+export function formatSeconds(total) {
+  const m = Math.floor(total / 60);
+  const s = Math.floor(total % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+/** Formata data ISO em formato curto pt-BR (ex.: 18/12/2026 14:30). */
+export function formatDate(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '-';
+  return date.toLocaleString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+/**
+ * Normaliza texto para busca: minúsculas e sem acentos,
+ * para que "albuns" encontre "Álbuns".
+ */
+export function normalizeText(text) {
+  return String(text || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+/** Gera um id incremental a partir de uma lista de objetos com `id`. */
+export function uid(list) {
+  return list.length ? Math.max(...list.map((item) => item.id)) + 1 : 1;
+}
+
+/**
+ * Capa placeholder em SVG (data URI) para álbuns cadastrados sem URL de imagem.
+ * Mostra as iniciais do título sobre gradiente da marca.
+ */
+export function albumPlaceholder(title = '') {
+  const initials =
+    title
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((word) => word.charAt(0).toUpperCase())
+      .join('') || 'JM';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d28d9"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><rect width="150" height="150" fill="url(#g)"/><text x="50%" y="55%" font-family="Arial, sans-serif" font-size="44" font-weight="bold" fill="#ffffff" text-anchor="middle" dominant-baseline="middle">${initials}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
