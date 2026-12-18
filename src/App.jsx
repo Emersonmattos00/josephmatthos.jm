@@ -23,7 +23,6 @@ const PAGES = ['home', 'tracks', 'albums', 'favorites', 'store', 'admin'];
 const ADMIN_EMAIL = 'emerson.mattos00@gmail.com';
 
 export default function App() {
-  // ---- Estado persistido (localStorage) ----
   const [user, setUser] = useLocalStorage('user', null);
   const [page, setPage] = useLocalStorage('page', 'home');
   const [tracks, setTracks] = useLocalStorage('tracks', INITIAL_TRACKS, { version: CATALOG_VERSION });
@@ -34,13 +33,11 @@ export default function App() {
   const [siteConfig, setSiteConfig] = useLocalStorage('siteConfig', INITIAL_SITE_CONFIG, { version: CATALOG_VERSION });
   const [selectedAlbumId, setSelectedAlbumId] = useState(null);
 
-  // ---- Toast ----
   const [toast, setToast] = useState(null);
   const showToast = useCallback((message, type = 'success') => {
     setToast({ id: Date.now(), message, type, onExpire: () => setToast(null) });
   }, []);
 
-  // ---- Player ----
   const [currentTrackId, setCurrentTrackId] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [positionSec, setPositionSec] = useState(0);
@@ -59,7 +56,6 @@ export default function App() {
     ? audioDuration
     : parseDuration(currentTrack?.duration || 0);
 
-  // ---- Trava de acesso ----
   const isAdminUser =
     Boolean(user) &&
     String(user?.email || '').trim().toLowerCase() === ADMIN_EMAIL.toLowerCase();
@@ -190,13 +186,11 @@ export default function App() {
   };
 
   const handleToggleMute = () => setMuted((m) => !m);
-
   const handleVolumeChange = (value) => {
     setVolume(value);
     if (value > 0) setMuted(false);
   };
 
-  // ---- Autenticação ----
   const handleLogin = (email) => {
     const normalized = String(email || '').trim().toLowerCase();
     if (normalized !== ADMIN_EMAIL.toLowerCase()) {
@@ -218,14 +212,12 @@ export default function App() {
     showToast('Sessão encerrada.', 'info');
   };
 
-  // ---- Favoritos ----
   const toggleFavorite = (id) => {
     const has = favorites.includes(id);
     setFavorites(has ? favorites.filter((f) => f !== id) : [...favorites, id]);
     showToast(has ? 'Removido dos favoritos.' : 'Adicionado aos favoritos!', has ? 'info' : 'success');
   };
 
-  // ---- Loja ----
   const buyProduct = (product) => {
     if (product.stock <= 0) {
       showToast('Produto esgotado.', 'error');
@@ -246,7 +238,6 @@ export default function App() {
     showToast(`Pedido #${order.id} confirmado — ${product.name}.`);
   };
 
-  // ---- CRUD do painel ----
   const saveTrack = (data, id) => {
     if (id) {
       setTracks((prev) => prev.map((t) => (t.id === id ? { ...t, ...data } : t)));
@@ -315,7 +306,6 @@ export default function App() {
     showToast('Configurações do site salvas.');
   };
 
-  // ---- Navegação ----
   const navigate = useCallback(
     (nextPage) => {
       if (PAGES.includes(nextPage)) setPage(nextPage);
@@ -330,7 +320,7 @@ export default function App() {
 
   const safePage = PAGES.includes(page) ? page : 'home';
 
-  // ---- Efeitos do Player + Media Session ----
+  // ---- Player effects ----
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio || !currentTrack || !currentTrack.audioUrl) return;
@@ -369,17 +359,15 @@ export default function App() {
     if (positionSec >= parseDuration(currentTrack.duration)) handleEnded();
   }, [positionSec, currentTrackId, isPlaying, isRealAudio, handleEnded]);
 
-  // ---- Media Session API (notificações do celular) ----
+  // ---- Media Session API ----
   useEffect(() => {
     if (!('mediaSession' in navigator)) return;
     const ms = navigator.mediaSession;
-
     if (!currentTrack) {
       ms.metadata = null;
       ms.playbackState = 'none';
       return;
     }
-
     const coverUrl = coverFor(currentTrack) || '';
     ms.metadata = new window.MediaMetadata({
       title: currentTrack.title || 'Joseph Matthos',
@@ -394,47 +382,27 @@ export default function App() {
           ]
         : [],
     });
-
     ms.playbackState = isPlaying ? 'playing' : 'paused';
 
-    // Handlers
     const safeSet = (action, handler) => {
-      try {
-        ms.setActionHandler(action, handler);
-      } catch {}
+      try { ms.setActionHandler(action, handler); } catch {}
     };
-
     safeSet('play', () => setIsPlaying(true));
     safeSet('pause', () => setIsPlaying(false));
     safeSet('previoustrack', () => goToPrev());
     safeSet('nexttrack', () => goToNext(false));
-    safeSet('seekbackward', (details) => {
-      const delta = details?.seekOffset || 10;
-      handleSeek(Math.max(0, positionSec - delta));
-    });
-    safeSet('seekforward', (details) => {
-      const delta = details?.seekOffset || 10;
-      handleSeek(Math.min(totalSec, positionSec + delta));
-    });
-    safeSet('seekto', (details) => {
-      if (details?.seekTime != null) handleSeek(details.seekTime);
-    });
-    safeSet('stop', () => {
-      setIsPlaying(false);
-      closePlayer();
-    });
+    safeSet('seekbackward', (d) => handleSeek(Math.max(0, positionSec - (d?.seekOffset || 10))));
+    safeSet('seekforward', (d) => handleSeek(Math.min(totalSec, positionSec + (d?.seekOffset || 10))));
+    safeSet('seekto', (d) => { if (d?.seekTime != null) handleSeek(d.seekTime); });
+    safeSet('stop', () => { setIsPlaying(false); closePlayer(); });
 
     return () => {
-      // limpa handlers ao desmontar/trocar
-      ['play', 'pause', 'previoustrack', 'nexttrack', 'seekbackward', 'seekforward', 'seekto', 'stop'].forEach((a) => {
-        try {
-          ms.setActionHandler(a, null);
-        } catch {}
+      ['play','pause','previoustrack','nexttrack','seekbackward','seekforward','seekto','stop'].forEach((a) => {
+        try { ms.setActionHandler(a, null); } catch {}
       });
     };
   }, [currentTrack, isPlaying, positionSec, totalSec, goToPrev, goToNext, handleSeek, closePlayer, coverFor]);
 
-  // Atualiza o positionState da Media Session (barra de progresso na notificação)
   useEffect(() => {
     if (!('mediaSession' in navigator)) return;
     if (!currentTrack || !Number.isFinite(totalSec) || totalSec <= 0) return;
@@ -575,7 +543,18 @@ export default function App() {
         crossOrigin="anonymous"
         onLoadedMetadata={(e) => {
           const d = e.currentTarget.duration;
-          if (Number.isFinite(d) && d > 0) setAudioDuration(d);
+          if (Number.isFinite(d) && d > 0) {
+            setAudioDuration(d);
+            if (currentTrackId) {
+              setTracks((prev) =>
+                prev.map((t) =>
+                  t.id === currentTrackId && Math.round(t.duration || 0) !== Math.round(d)
+                    ? { ...t, duration: Math.round(d) }
+                    : t
+                )
+              );
+            }
+          }
         }}
         onDurationChange={(e) => {
           const d = e.currentTarget.duration;
