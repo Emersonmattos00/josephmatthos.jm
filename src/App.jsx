@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import Login from './components/Login';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Layout from './components/Layout';
+import Login from './components/Login';
 import Home from './components/Home';
 import TracksPage from './components/TracksPage';
 import AlbumsPage from './components/AlbumsPage';
@@ -9,397 +9,512 @@ import StorePage from './components/StorePage';
 import AdminPanel from './components/AdminPanel';
 import PlayerBar from './components/PlayerBar';
 import Toast from './components/Toast';
-import { ORDER_STATUS_FLOW } from './components/AdminPanel';
 import { useLocalStorage } from './hooks/useLocalStorage';
+import { parseDuration, uid } from './utils/format';
 import {
   INITIAL_ALBUMS,
   INITIAL_TRACKS,
   INITIAL_PRODUCTS,
   INITIAL_SITE_CONFIG,
 } from './data/mockData';
-import { uid } from './utils/format';
+
+const PAGES = ['home', 'tracks', 'albums', 'favorites', 'store', 'admin'];
 
 /**
- * App principal. Antes: nada persistia (F5 perdia login, favoritos e
- * configurações), o "player" era só um cartão estático, plays nunca
- * eram contabilizados e o painel não alterava o catálogo de verdade.
- * Agora: estado persistido em localStorage, player com MP3 real
- * (fallback simulado), contagem de plays, CRUD completo no painel,
- * compra gerando pedidos e conteúdo publicado/rascunho separado.
+ * Aplicação principal. Centraliza todo o estado (antes espalhado/duplicado),
+ * persiste os dados no localStorage (sobrevivem ao F5) e alimenta o player,
+ * a loja e o painel administrativo.
  */
 export default function App() {
-  /* ---- estado persistido no navegador ---- */
-  const [session, setSession] = useLocalStorage('session', null);
-  const [favorites, setFavorites] = useLocalStorage('favorites', []);
-  const [config, setConfig] = useLocalStorage('config', INITIAL_SITE_CONFIG);
+  // ---- Estado persistido (localStorage) ----
+  const [user, setUser] = useLocalStorage('user', null);
+  const [page, setPage] = useLocalStorage('page', 'home');
   const [tracks, setTracks] = useLocalStorage('tracks', INITIAL_TRACKS);
   const [albums, setAlbums] = useLocalStorage('albums', INITIAL_ALBUMS);
   const [products, setProducts] = useLocalStorage('products', INITIAL_PRODUCTS);
   const [orders, setOrders] = useLocalStorage('orders', []);
-
-  /* ---- estado de sessão (memória) ---- */
-  const [currentPage, setCurrentPage] = useState('home');
+  const [favorites, setFavorites] = useLocalStorage('favorites', []);
+  const [siteConfig, setSiteConfig] = useLocalStorage('siteConfig', INITIAL_SITE_CONFIG);
   const [selectedAlbumId, setSelectedAlbumId] = useState(null);
-  const [player, setPlayer] = useState({ trackId: null, isPlaying: false, position: 0, mode: 'simulado' });
+
+  // ---- Toast ----
   const [toast, setToast] = useState(null);
-  const [buyingId, setBuyingId] = useState(null);
-  const audioRef = useRef(null);
-  const playByOffsetRef = useRef(() => {});
-
-  /* ---- conteúdo publicado (o site público só exibe o que está Publicado) ---- */
-  const publicTracks = useMemo(() => tracks.filter((t) => t.published), [tracks]);
-  const publicAlbums = useMemo(() => albums.filter((a) => a.published), [albums]);
-  const publicProducts = useMemo(() => products.filter((p) => p.published), [products]);
-
-  const playingTrack = tracks.find((t) => t.id === player.trackId) || null;
-
-  const showToast = (message, type = 'success') => {
+  const showToast = useCallback((message, type = 'success') => {
     setToast({ id: Date.now(), message, type, onExpire: () => setToast(null) });
-  };
-
-  /* ================= player ================= */
-
-  const playTrackId = (track, { autoplay = true } = {}) => {
-    if (!track) return;
-    // cada início de reprodução conta 1 play
-    setTracks((prev) => prev.map((t) => (t.id === track.id ? { ...t, plays: t.plays + 1 } : t)));
-    const mode = track.audioUrl ? 'audio' : 'simulado';
-    setPlayer({ trackId: track.id, isPlaying: autoplay, position: 0, mode });
-
-    if (track.audioUrl) {
-      try {
-        if (!audioRef.current) audioRef.current = new Audio();
-        const audio = audioRef.current;
-        audio.pause();
-        audio.src = track.audioUrl;
-        audio.currentTime = 0;
-        const request = audio.play();
-        if (request && typeof request.catch === 'function') {
-          request.catch(() => {
-            // MP3 indisponível: o player cai para modo simulado
-            audio.pause();
-            setPlayer((prev) => (prev.trackId === track.id ? { ...prev, mode: 'simulado' } : prev));
-          });
-        }
-      } catch {
-        setPlayer((prev) => (prev.trackId === track.id ? { ...prev, mode: 'simulado' } : prev));
-      }
-    }
-  };
-
-  const playByOffset = (offset) => {
-    if (!player.trackId) return;
-    const idx = publicTracks.findIndex((t) => t.id === player.trackId);
-    if (idx < 0) return;
-    const next = publicTracks[idx + offset];
-    if (!next) {
-      // fim da fila — pausa no lugar
-      if (audioRef.current) audioRef.current.pause();
-      setPlayer((p) => ({ ...p, isPlaying: false }));
-      return;
-    }
-    playTrackId(next);
-  };
-  playByOffsetRef.current = playByOffset;
-
-  // listeners do elemento de áudio (progresso real e fim de faixa)
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return undefined;
-    const onTime = () =>
-      setPlayer((p) => (p.mode === 'audio' ? { ...p, position: audio.currentTime } : p));
-    const onEnded = () => playByOffsetRef.current(1);
-    audio.addEventListener('timeupdate', onTime);
-    audio.addEventListener('ended', onEnded);
-    return () => {
-      audio.removeEventListener('timeupdate', onTime);
-      audio.removeEventListener('ended', onEnded);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // sincroniza play/pause com o elemento de áudio
+  // ---- Player ----
+  const [currentTrackId, setCurrentTrackId] = useState(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [positionSec, setPositionSec] = useState(0);
+  const [shuffle, setShuffle] = useState(false);
+  const [repeat, setRepeat] = useState(false);
+  const [volume, setVolume] = useState(0.8);
+  const [muted, setMuted] = useState(false);
+  const [audioFailed, setAudioFailed] = useState(false);
+  const audioRef = useRef(null);
+
+  const currentTrack = tracks.find((t) => t.id === currentTrackId) || null;
+  const isRealAudio = Boolean(currentTrack?.audioUrl) && !audioFailed;
+
+  const albumCoverByTitle = useMemo(() => {
+    const map = {};
+    albums.forEach((album) => {
+      map[album.title] = album.cover || null;
+    });
+    return map;
+  }, [albums]);
+
+  const coverFor = useCallback(
+    (track) => track.coverUrl || albumCoverByTitle[track.album] || null,
+    [albumCoverByTitle]
+  );
+
+  // Fila: faixas publicadas ordenadas por álbum e ordem no álbum.
+  const playableQueue = useMemo(() => {
+    const albumIndex = {};
+    albums.forEach((album, index) => {
+      albumIndex[album.title] = index;
+    });
+    return [...tracks]
+      .filter((t) => t.published !== false)
+      .sort((a, b) => {
+        const ia = albumIndex[a.album] ?? 999;
+        const ib = albumIndex[b.album] ?? 999;
+        if (ia !== ib) return ia - ib;
+        return (a.order ?? 0) - (b.order ?? 0);
+      });
+  }, [tracks, albums]);
+
+  /** Toca uma faixa: define a atual, reinicia o tempo e conta 1 play. */
+  const playTrack = useCallback(
+    (track) => {
+      if (!track) return;
+      setCurrentTrackId(track.id);
+      setPositionSec(0);
+      setIsPlaying(true);
+      setTracks((prev) =>
+        prev.map((t) => (t.id === track.id ? { ...t, plays: (t.plays || 0) + 1 } : t))
+      );
+    },
+    [setTracks]
+  );
+
+  const playTrackById = useCallback(
+    (id) => {
+      const track = tracks.find((t) => t.id === id);
+      if (track) playTrack(track);
+    },
+    [tracks, playTrack]
+  );
+
+  const handleSeek = useCallback(
+    (sec) => {
+      setPositionSec(sec);
+      const audio = audioRef.current;
+      if (audio && currentTrack?.audioUrl && !audioFailed) {
+        try {
+          audio.currentTime = sec;
+        } catch {
+          /* áudio ainda não carregado */
+        }
+      }
+    },
+    [currentTrack, audioFailed]
+  );
+
+  /** Avança para a próxima faixa (com shuffle/repeat); auto=true encerra ao fim da fila. */
+  const goToNext = useCallback(
+    (auto = false) => {
+      const queue = playableQueue;
+      if (!queue.length) {
+        setIsPlaying(false);
+        return;
+      }
+      const idx = queue.findIndex((t) => t.id === currentTrackId);
+      if (shuffle && queue.length > 1) {
+        let nextId = currentTrackId;
+        while (nextId === currentTrackId) {
+          nextId = queue[Math.floor(Math.random() * queue.length)].id;
+        }
+        playTrackById(nextId);
+        return;
+      }
+      const isLast = idx === -1 || idx === queue.length - 1;
+      if (!isLast) {
+        playTrackById(queue[idx + 1].id);
+        return;
+      }
+      if (repeat) {
+        playTrackById(queue[0].id);
+        return;
+      }
+      if (auto) {
+        setIsPlaying(false);
+        setPositionSec(0);
+      }
+    },
+    [playableQueue, currentTrackId, shuffle, repeat, playTrackById]
+  );
+
+  const goToPrev = useCallback(() => {
+    // Comportamento padrão de players: mais de 3s, volta ao início da faixa.
+    if (positionSec > 3) {
+      handleSeek(0);
+      return;
+    }
+    const queue = playableQueue;
+    if (!queue.length) return;
+    const idx = queue.findIndex((t) => t.id === currentTrackId);
+    if (idx <= 0) playTrackById(queue[queue.length - 1].id);
+    else playTrackById(queue[idx - 1].id);
+  }, [positionSec, handleSeek, playableQueue, currentTrackId, playTrackById]);
+
+  const handleEnded = useCallback(() => goToNext(true), [goToNext]);
+
+  // Controle de play/pause do áudio real.
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || player.mode !== 'audio' || !playingTrack) return;
-    if (player.isPlaying) {
-      const request = audio.play();
-      if (request && typeof request.catch === 'function') {
-        request.catch(() => setPlayer((prev) => ({ ...prev, mode: 'simulado' })));
-      }
+    if (!audio || !currentTrack || !currentTrack.audioUrl) return;
+    if (isPlaying) {
+      audio.play().catch(() => setAudioFailed(true));
     } else {
       audio.pause();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [player.isPlaying, player.mode, player.trackId]);
+  }, [isPlaying, currentTrackId, audioFailed]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // tique do tempo no modo simulado (sem MP3 cadastrado)
+  // Troca de faixa: recarrega a fonte de áudio (ou remove, no modo simulado).
   useEffect(() => {
-    if (!player.isPlaying || player.mode !== 'simulado' || !playingTrack) return undefined;
-    const total = Number(playingTrack.duration) || 0;
-    if (total <= 0) return undefined;
-    const timer = setTimeout(() => {
-      const nextPos = Math.floor(player.position) + 1;
-      if (nextPos >= total) {
-        playByOffsetRef.current(1);
-      } else {
-        setPlayer((p) => ({ ...p, position: nextPos }));
-      }
-    }, 1000);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [player.position, player.isPlaying, player.mode, playingTrack && playingTrack.id]);
-
-  const togglePlay = () => {
-    if (!playingTrack) return;
-    setPlayer((p) => ({ ...p, isPlaying: !p.isPlaying }));
-  };
-
-  const audioDuration =
-    player.mode === 'audio' && audioRef.current && audioRef.current.duration
-      ? audioRef.current.duration
-      : null;
-  const totalSec = audioDuration || (playingTrack ? Number(playingTrack.duration) || 0 : 0);
-
-  const queueIndex = publicTracks.findIndex((t) => t.id === player.trackId);
-  const hasNext = queueIndex >= 0 && queueIndex < publicTracks.length - 1;
-  const hasPrev = queueIndex > 0;
-
-  const seek = (sec) => {
-    const clamped = Math.max(0, Math.min(Math.round(sec), Math.max(1, totalSec) - 1));
-    setPlayer((p) => ({ ...p, position: clamped }));
-    if (player.mode === 'audio' && audioRef.current) {
-      try {
-        audioRef.current.currentTime = clamped;
-      } catch {
-        /* faixa ainda não carregada — o estado visual já é atualizado */
-      }
+    const audio = audioRef.current;
+    if (!audio) return;
+    setAudioFailed(false);
+    if (currentTrack?.audioUrl) {
+      audio.src = currentTrack.audioUrl;
+    } else {
+      audio.removeAttribute('src');
     }
-  };
+  }, [currentTrackId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Volume sincronizado com o elemento de áudio.
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = muted ? 0 : volume;
+  }, [volume, muted]);
+
+  // Modo simulado: o tempo avança 1s por segundo (sem arquivo de áudio).
+  useEffect(() => {
+    if (!isPlaying || !currentTrack || isRealAudio) return undefined;
+    const timer = setInterval(() => setPositionSec((pos) => pos + 1), 1000);
+    return () => clearInterval(timer);
+  }, [isPlaying, currentTrackId, isRealAudio]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Fim da faixa (simulada): encadeia a próxima conforme repeat/shuffle.
+  useEffect(() => {
+    if (!currentTrack || !isPlaying) return;
+    if (positionSec >= parseDuration(currentTrack.duration)) handleEnded();
+  }, [positionSec, currentTrackId, isPlaying, handleEnded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const closePlayer = () => {
-    if (audioRef.current) audioRef.current.pause();
-    setPlayer({ trackId: null, isPlaying: false, position: 0, mode: 'simulado' });
+    setCurrentTrackId(null);
+    setIsPlaying(false);
+    setPositionSec(0);
+    setAudioFailed(false);
   };
 
-  const playAlbum = (album) => {
-    const first = publicTracks
-      .filter((t) => t.album === album.title)
-      .sort((a, b) => (a.order || 0) - (b.order || 0))[0];
-    if (first) playTrackId(first);
-    else showToast('Este álbum ainda não tem faixas publicadas.', 'info');
+  const handleToggleMute = () => setMuted((m) => !m);
+
+  const handleVolumeChange = (value) => {
+    setVolume(value);
+    if (value > 0) setMuted(false);
   };
 
-  const playAllFavorites = () => {
-    const first = publicTracks.find((t) => favorites.includes(t.id));
-    if (first) playTrackId(first);
+  // ---- Autenticação simulada ----
+  const handleLogin = (email) => {
+    setUser({ email, name: email.split('@')[0], since: new Date().toISOString() });
+    showToast(`Bem-vindo(a), ${email.split('@')[0]}!`);
   };
 
-  /* ================= catálogo (painel) ================= */
-
-  const addTrack = (data) => setTracks((prev) => [...prev, { ...data, id: uid(prev), plays: 0 }]);
-  const updateTrack = (id, patch) =>
-    setTracks((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
-  const deleteTrack = (id) => {
-    if (player.trackId === id) closePlayer();
-    setTracks((prev) => prev.filter((t) => t.id !== id));
+  const handleLogout = () => {
+    setUser(null);
+    if (page === 'admin') setPage('home');
+    showToast('Sessão encerrada.', 'info');
   };
 
-  const addAlbum = (data) => setAlbums((prev) => [...prev, { ...data, id: uid(prev) }]);
-  const updateAlbum = (id, patch) => {
-    const current = albums.find((a) => a.id === id);
-    setAlbums((prev) => prev.map((a) => (a.id === id ? { ...a, ...patch } : a)));
-    // renomear o álbum atualiza as faixas vinculadas
-    if (current && current.title !== patch.title) {
-      setTracks((prev) =>
-        prev.map((t) => (t.album === current.title ? { ...t, album: patch.title } : t))
-      );
+  // ---- Favoritos ----
+  const toggleFavorite = (id) => {
+    const has = favorites.includes(id);
+    setFavorites(has ? favorites.filter((f) => f !== id) : [...favorites, id]);
+    showToast(has ? 'Removido dos favoritos.' : 'Adicionado aos favoritos!', has ? 'info' : 'success');
+  };
+
+  // ---- Loja: fluxo de compra (estoque + pedido + feedback) ----
+  const buyProduct = (product) => {
+    if (product.stock <= 0) {
+      showToast('Produto esgotado.', 'error');
+      return;
+    }
+    setProducts((prev) =>
+      prev.map((p) => (p.id === product.id ? { ...p, stock: p.stock - 1 } : p))
+    );
+    const order = {
+      id: uid(orders),
+      buyer: user?.email || 'visitante',
+      items: [{ productId: product.id, name: product.name, price: product.price, qty: 1 }],
+      total: product.price,
+      date: new Date().toISOString(),
+      status: 'Pago',
+    };
+    setOrders((prev) => [...prev, order]);
+    showToast(`Pedido #${order.id} confirmado — ${product.name}.`);
+  };
+
+  // ---- CRUD do painel ----
+  const saveTrack = (data, id) => {
+    if (id) {
+      setTracks((prev) => prev.map((t) => (t.id === id ? { ...t, ...data } : t)));
+      showToast('Faixa atualizada.');
+    } else {
+      setTracks((prev) => [...prev, { id: uid(prev), plays: 0, ...data }]);
+      showToast('Faixa adicionada.');
     }
   };
-  const deleteAlbum = (id) => setAlbums((prev) => prev.filter((a) => a.id !== id));
 
-  const addProduct = (data) => setProducts((prev) => [...prev, { ...data, id: uid(prev) }]);
-  const updateProduct = (id, patch) =>
-    setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
-  const deleteProduct = (id) => setProducts((prev) => prev.filter((p) => p.id !== id));
-
-  const advanceOrder = (id) =>
-    setOrders((prev) =>
-      prev.map((o) => {
-        if (o.id !== id) return o;
-        const idx = ORDER_STATUS_FLOW.indexOf(o.status);
-        const next = ORDER_STATUS_FLOW[Math.min(idx + 1, ORDER_STATUS_FLOW.length - 1)];
-        return { ...o, status: next };
-      })
-    );
-
-  /* ================= loja ================= */
-
-  const handleBuy = (product) => {
-    if (product.stock <= 0 || buyingId) return;
-    setBuyingId(product.id);
-    // micro-latência para feedback de "Processando…" e pedido consistente
-    setTimeout(() => {
-      setOrders((prev) => [
-        {
-          id: uid(prev),
-          productId: product.id,
-          productName: product.name,
-          quantity: 1,
-          unitPrice: product.price,
-          total: product.price,
-          date: new Date().toISOString(),
-          status: 'Processando',
-        },
-        ...prev,
-      ]);
-      setProducts((prev) => prev.map((p) => (p.id === product.id ? { ...p, stock: p.stock - 1 } : p)));
-      setBuyingId(null);
-      showToast(`Pedido confirmado: ${product.name}. Acompanhe no Painel > Pedidos.`, 'success');
-    }, 400);
+  const deleteTrack = (track) => {
+    setTracks((prev) => prev.filter((t) => t.id !== track.id));
+    setFavorites((prev) => prev.filter((f) => f !== track.id));
+    if (currentTrackId === track.id) closePlayer();
+    showToast(`Faixa "${track.title}" excluída.`, 'info');
   };
 
-  /* ================= navegação ================= */
+  const saveAlbum = (data, id) => {
+    if (id) {
+      // Renomeia o álbum nas faixas que o referenciam.
+      const old = albums.find((a) => a.id === id);
+      setTracks((prev) =>
+        prev.map((t) => (t.album === old?.title ? { ...t, album: data.title } : t))
+      );
+      setAlbums((prev) => prev.map((a) => (a.id === id ? { ...a, ...data } : a)));
+      showToast('Álbum atualizado.');
+    } else {
+      setAlbums((prev) => [...prev, { id: uid(prev), ...data }]);
+      showToast('Álbum adicionado.');
+    }
+  };
+
+  const deleteAlbum = (album) => {
+    setAlbums((prev) => prev.filter((a) => a.id !== album.id));
+    setTracks((prev) => prev.map((t) => (t.album === album.title ? { ...t, album: '' } : t)));
+    if (selectedAlbumId === album.id) setSelectedAlbumId(null);
+    showToast(`Álbum "${album.title}" excluído — as faixas ficaram sem álbum.`, 'info');
+  };
+
+  const saveProduct = (data, id) => {
+    if (id) {
+      setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, ...data } : p)));
+      showToast('Produto atualizado.');
+    } else {
+      setProducts((prev) => [...prev, { id: uid(prev), ...data }]);
+      showToast('Produto adicionado.');
+    }
+  };
+
+  const deleteProduct = (product) => {
+    setProducts((prev) => prev.filter((p) => p.id !== product.id));
+    showToast(`Produto "${product.name}" excluído.`, 'info');
+  };
+
+  const updateOrderStatus = (orderId, status) => {
+    setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)));
+    showToast(`Pedido #${orderId} → ${status}.`);
+  };
+
+  const deleteOrder = (orderId) => {
+    setOrders((prev) => prev.filter((o) => o.id !== orderId));
+    showToast(`Pedido #${orderId} excluído.`, 'info');
+  };
+
+  const updateSiteConfig = (data) => {
+    setSiteConfig((prev) => ({ ...prev, ...data }));
+    showToast('Configurações do site salvas.');
+  };
+
+  // ---- Navegação ----
+  const navigate = useCallback(
+    (nextPage) => {
+      if (PAGES.includes(nextPage)) setPage(nextPage);
+    },
+    [setPage]
+  );
 
   const openAlbum = (albumId) => {
     setSelectedAlbumId(albumId);
-    setCurrentPage('albums');
+    navigate('albums');
   };
 
-  const toggleFavorite = (id) => {
-    setFavorites((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
+  const safePage = PAGES.includes(page) ? page : 'home';
 
-  /* ================= render ================= */
-
-  if (!session) {
-    return (
-      <>
-        <Login onLogin={(email) => setSession({ email })} artistName={config.artistName} />
-        <Toast toast={toast} playerActive={false} />
-      </>
-    );
+  // ---- Render ----
+  if (!user) {
+    return <Login onLogin={handleLogin} artistName={siteConfig.artistName} />;
   }
 
-  return (
-    <>
-      <Layout
-        currentPage={currentPage}
-        setCurrentPage={(page) => {
-          setCurrentPage(page);
-          if (page !== 'albums') setSelectedAlbumId(null);
-        }}
-        onLogout={() => setSession(null)}
-        artistName={config.artistName}
-        userEmail={session.email}
-        hasPlayer={Boolean(playingTrack)}
-      >
-        {currentPage === 'home' && (
-          <Home
-            config={config}
-            albums={publicAlbums}
-            tracks={publicTracks}
-            favorites={favorites}
-            onToggleFavorite={toggleFavorite}
-            onPlayTrack={playTrackId}
-            playingTrackId={player.trackId}
-            isPlaying={player.isPlaying}
-            onTogglePlay={togglePlay}
-            setCurrentPage={setCurrentPage}
-            onOpenAlbum={openAlbum}
-          />
-        )}
+  const playerTrack = currentTrack
+    ? { ...currentTrack, coverUrl: coverFor(currentTrack) }
+    : null;
+  const queueIdx = playableQueue.findIndex((t) => t.id === currentTrackId);
+  const hasNext =
+    shuffle ? playableQueue.length > 1 : queueIdx !== -1 && (queueIdx < playableQueue.length - 1 || repeat);
+  const hasPrev = playableQueue.length > 0;
 
-        {currentPage === 'tracks' && (
+  const renderPage = () => {
+    switch (safePage) {
+      case 'tracks':
+        return (
           <TracksPage
-            tracks={publicTracks}
+            tracks={tracks}
             favorites={favorites}
             onToggleFavorite={toggleFavorite}
-            onPlayTrack={playTrackId}
-            playingTrackId={player.trackId}
-            isPlaying={player.isPlaying}
-            onTogglePlay={togglePlay}
+            onPlayTrack={playTrack}
+            playingTrackId={currentTrackId}
+            isPlaying={isPlaying}
+            onTogglePlay={() => setIsPlaying((p) => !p)}
           />
-        )}
-
-        {currentPage === 'albums' && (
+        );
+      case 'albums':
+        return (
           <AlbumsPage
-            albums={publicAlbums}
-            tracks={publicTracks}
+            albums={albums}
+            tracks={tracks}
+            favorites={favorites}
+            onToggleFavorite={toggleFavorite}
+            onPlayTrack={playTrack}
+            playingTrackId={currentTrackId}
+            isPlaying={isPlaying}
+            onTogglePlay={() => setIsPlaying((p) => !p)}
             selectedAlbumId={selectedAlbumId}
-            onSelectAlbum={setSelectedAlbumId}
-            favorites={favorites}
-            onToggleFavorite={toggleFavorite}
-            onPlayTrack={playTrackId}
-            onPlayAlbum={playAlbum}
-            playingTrackId={player.trackId}
-            isPlaying={player.isPlaying}
-            onTogglePlay={togglePlay}
+            onOpenAlbum={setSelectedAlbumId}
+            onCloseAlbum={() => setSelectedAlbumId(null)}
           />
-        )}
-
-        {currentPage === 'favorites' && (
+        );
+      case 'favorites':
+        return (
           <FavoritesPage
-            tracks={publicTracks}
+            tracks={tracks}
             favorites={favorites}
             onToggleFavorite={toggleFavorite}
-            onPlayTrack={playTrackId}
-            onPlayAll={playAllFavorites}
-            setCurrentPage={setCurrentPage}
-            playingTrackId={player.trackId}
-            isPlaying={player.isPlaying}
-            onTogglePlay={togglePlay}
+            onPlayTrack={playTrack}
+            playingTrackId={currentTrackId}
+            isPlaying={isPlaying}
+            onTogglePlay={() => setIsPlaying((p) => !p)}
+            onNavigate={navigate}
           />
-        )}
-
-        {currentPage === 'store' && (
-          <StorePage products={publicProducts} onBuy={handleBuy} buyingId={buyingId} />
-        )}
-
-        {currentPage === 'admin' && (
+        );
+      case 'store':
+        return (
+          <StorePage
+            products={products}
+            orders={orders}
+            userEmail={user.email}
+            onBuy={buyProduct}
+          />
+        );
+      case 'admin':
+        return (
           <AdminPanel
-            config={config}
-            onSaveConfig={setConfig}
             tracks={tracks}
             albums={albums}
             products={products}
             orders={orders}
-            favorites={favorites}
-            onAddTrack={addTrack}
-            onUpdateTrack={updateTrack}
+            siteConfig={siteConfig}
+            favoritesCount={favorites.length}
+            onSaveTrack={saveTrack}
             onDeleteTrack={deleteTrack}
-            onAddAlbum={addAlbum}
-            onUpdateAlbum={updateAlbum}
+            onSaveAlbum={saveAlbum}
             onDeleteAlbum={deleteAlbum}
-            onAddProduct={addProduct}
-            onUpdateProduct={updateProduct}
+            onSaveProduct={saveProduct}
             onDeleteProduct={deleteProduct}
-            onAdvanceOrder={advanceOrder}
-            showToast={showToast}
+            onUpdateOrderStatus={updateOrderStatus}
+            onDeleteOrder={deleteOrder}
+            onUpdateSiteConfig={updateSiteConfig}
           />
-        )}
+        );
+      case 'home':
+      default:
+        return (
+          <Home
+            siteConfig={siteConfig}
+            albums={albums}
+            tracks={tracks}
+            favorites={favorites}
+            onToggleFavorite={toggleFavorite}
+            onPlayTrack={playTrack}
+            playingTrackId={currentTrackId}
+            isPlaying={isPlaying}
+            onTogglePlay={() => setIsPlaying((p) => !p)}
+            onNavigate={navigate}
+            onOpenAlbum={openAlbum}
+          />
+        );
+    }
+  };
+
+  return (
+    <>
+      <Layout
+        currentPage={safePage}
+        setCurrentPage={navigate}
+        onLogout={handleLogout}
+        artistName={siteConfig.artistName}
+        userEmail={user.email}
+        hasPlayer={Boolean(playerTrack)}
+      >
+        {renderPage()}
+        <footer className="px-4 sm:px-6 lg:px-8 py-6 text-[11px] text-zinc-500 max-w-6xl mx-auto">
+          {siteConfig.footerText}
+        </footer>
       </Layout>
 
-      {playingTrack && (
+      {/* Elemento de áudio: usado apenas quando a faixa tem MP3 cadastrado */}
+      <audio
+        ref={audioRef}
+        hidden
+        preload="none"
+        onTimeUpdate={(e) => setPositionSec(e.target.currentTime)}
+        onEnded={handleEnded}
+        onError={() => {
+          if (!currentTrack?.audioUrl) return;
+          setAudioFailed(true);
+          showToast('Não foi possível carregar o áudio — player em modo simulado.', 'info');
+        }}
+      />
+
+      {playerTrack && (
         <PlayerBar
-          track={playingTrack}
-          isPlaying={player.isPlaying}
-          positionSec={player.position}
-          totalSec={totalSec}
-          isRealAudio={player.mode === 'audio'}
-          onTogglePlay={togglePlay}
-          onNext={() => playByOffset(1)}
-          onPrev={() => playByOffset(-1)}
-          onSeek={seek}
+          track={playerTrack}
+          queue={playableQueue}
+          isPlaying={isPlaying}
+          positionSec={positionSec}
+          totalSec={parseDuration(currentTrack.duration)}
+          onTogglePlay={() => setIsPlaying((p) => !p)}
+          onNext={() => goToNext(false)}
+          onPrev={goToPrev}
+          onSeek={handleSeek}
           onClose={closePlayer}
           hasNext={hasNext}
           hasPrev={hasPrev}
+          isRealAudio={isRealAudio}
+          shuffle={shuffle}
+          onToggleShuffle={() => setShuffle((s) => !s)}
+          repeat={repeat}
+          onToggleRepeat={() => setRepeat((r) => !r)}
+          volume={volume}
+          muted={muted}
+          onVolumeChange={handleVolumeChange}
+          onToggleMute={handleToggleMute}
+          onSelectTrack={playTrackById}
         />
       )}
 
-      <Toast toast={toast} playerActive={Boolean(playingTrack)} />
+      <Toast toast={toast} playerActive={Boolean(playerTrack)} />
     </>
   );
 }
