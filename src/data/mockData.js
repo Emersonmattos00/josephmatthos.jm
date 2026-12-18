@@ -33,14 +33,14 @@ export const INITIAL_ALBUMS = [
 // endereço do áudio (MP3) e da capa (opcionais).
 // Publicado = aparece no site; Rascunho = só aparece no painel.
 export const INITIAL_TRACKS = [
-  { id: 1, title: 'A Verdade Mente? (feat. Elly Matthes)', album: 'O Tempo é Tempo', plays: 21, duration: 240, order: 1, featured: true, published: true, audioUrl: '', coverUrl: '' },
-  { id: 2, title: 'Ilusão da Razão (Elly Matthes)', album: 'O Tempo é Tempo', plays: 10, duration: 280, order: 2, featured: false, published: true, audioUrl: '', coverUrl: '' },
-  { id: 3, title: 'Manual da Lucidez (feat. Elly Matthes)', album: 'O Tempo é Tempo', plays: 3, duration: 200, order: 3, featured: false, published: true, audioUrl: '', coverUrl: '' },
-  { id: 4, title: 'Manual do Absurdo (feat. Elly Matthes)', album: 'O Tempo é Tempo', plays: 2, duration: 370, order: 4, featured: false, published: true, audioUrl: '', coverUrl: '' },
-  { id: 5, title: 'O Tempo é Tempo (feat. Elly Matthes)', album: 'O Tempo é Tempo', plays: 1, duration: 395, order: 5, featured: false, published: true, audioUrl: '', coverUrl: '' },
+  { id: 1, title: 'A Verdade Mente? (feat. Elly Matthos)', album: 'O Tempo é Tempo', plays: 21, duration: 240, order: 1, featured: true, published: true, audioUrl: '', coverUrl: '' },
+  { id: 2, title: 'Ilusão da Razão (Elly Matthos)', album: 'O Tempo é Tempo', plays: 10, duration: 280, order: 2, featured: false, published: true, audioUrl: '', coverUrl: '' },
+  { id: 3, title: 'Manual da Lucidez (feat. Elly Matthos)', album: 'O Tempo é Tempo', plays: 3, duration: 200, order: 3, featured: false, published: true, audioUrl: '', coverUrl: '' },
+  { id: 4, title: 'Manual do Absurdo (feat. Elly Matthos)', album: 'O Tempo é Tempo', plays: 2, duration: 370, order: 4, featured: false, published: true, audioUrl: '', coverUrl: '' },
+  { id: 5, title: 'O Tempo é Tempo (feat. Elly Matthos)', album: 'O Tempo é Tempo', plays: 1, duration: 395, order: 5, featured: false, published: true, audioUrl: '', coverUrl: '' },
   { id: 6, title: 'Olhos da Memória', album: 'O Tempo é Tempo', plays: 0, duration: 345, order: 6, featured: false, published: true, audioUrl: '', coverUrl: '' },
   { id: 7, title: 'Prisioneiro da Memória', album: 'O Tempo é Tempo', plays: 0, duration: 250, order: 7, featured: false, published: true, audioUrl: '', coverUrl: '' },
-  { id: 8, title: 'Relógio, Meu Amigo (Elly Matthes)', album: 'O Tempo é Tempo', plays: 1, duration: 395, order: 8, featured: false, published: true, audioUrl: '', coverUrl: '' },
+  { id: 8, title: 'Relógio, Meu Amigo (Elly Matthos)', album: 'O Tempo é Tempo', plays: 1, duration: 395, order: 8, featured: false, published: true, audioUrl: '', coverUrl: '' },
   { id: 9, title: 'Só Deus Sabe', album: 'O Tempo é Tempo', plays: 1, duration: 345, order: 9, featured: false, published: true, audioUrl: '', coverUrl: '' },
   { id: 10, title: 'Verdade Verdadeira', album: 'O Tempo é Tempo', plays: 2, duration: 175, order: 10, featured: false, published: true, audioUrl: '', coverUrl: '' },
   { id: 11, title: 'Ser Não Ser', album: 'Mentalidade de Ouro Vol. 1', plays: 14, duration: 136, order: 1, featured: true, published: true, audioUrl: '', coverUrl: '' },
@@ -56,7 +56,7 @@ export const INITIAL_TRACKS = [
 // Modelo de produto alinhado ao painel original:
 // descrição, categoria, imagem e flag Publicado; preço numérico em reais.
 export const INITIAL_PRODUCTS = [
-  { id: 1, name: 'Camiseta Oficial Joseph Matthes', description: 'Camiseta 100% algodão, estampa frontal.', imageUrl: '', category: 'Vestuário', price: 89.9, stock: 25, published: true },
+  { id: 1, name: 'Camiseta Oficial Joseph Matthos', description: 'Camiseta 100% algodão, estampa frontal.', imageUrl: '', category: 'Vestuário', price: 89.9, stock: 25, published: true },
   { id: 2, name: 'Vinil O Tempo é Tempo', description: 'Edição limitada em vinil.', imageUrl: '', category: 'Mídia física', price: 199.9, stock: 10, published: true },
   { id: 3, name: 'CD Mentalidade de Ouro Vol. 1', description: 'CD com encarte assinado.', imageUrl: '', category: 'Mídia física', price: 49.9, stock: 40, published: true },
   { id: 4, name: 'Pôster Autografado', description: 'Pôster 50×70 cm com autógrafo.', imageUrl: '', category: 'Impressos', price: 39.9, stock: 15, published: true },
@@ -65,11 +65,11 @@ export const INITIAL_PRODUCTS = [
 ];
 
 export const INITIAL_SITE_CONFIG = {
-  artistName: 'Joseph Matthes',
+  artistName: 'Joseph Matthos',
   heroTitle: 'Ouça Hip Hop Poético Inspirador',
   heroSubtitle: 'Faixas, álbuns e a loja oficial em um só lugar. Crie sua conta, salve seus favoritos e leve a música com você.',
   bannerUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1600&auto=format&fit=crop&q=80',
   aboutTitle: 'Sobre o artista',
-  aboutText: 'Joseph Matthes faz música autoral que mistura melodia, hip hop poético e letras poéticas, filosóficas. Aqui você encontra todo o catálogo, lançamentos e produtos oficiais.',
-  footerText: '© Emerson José de Mello Mattos - Joseph Matthes. Todos os direitos reservados.',
+  aboutText: 'Joseph Matthos faz música autoral que mistura melodia, hip hop poético e letras poéticas, filosóficas. Aqui você encontra todo o catálogo, lançamentos e produtos oficiais.',
+  footerText: '© Emerson José de Mello Mattos - Joseph Matthos. Todos os direitos reservados.',
 };

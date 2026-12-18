@@ -8,7 +8,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * Agora valida o e-mail de fato — antes, enviar o campo vazio fazia
  * login silenciosamente com um e-mail padrão escondido no código.
  */
-export default function Login({ onLogin, artistName = 'Joseph Matthes' }) {
+export default function Login({ onLogin, artistName = 'Joseph Matthos' }) {
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
 

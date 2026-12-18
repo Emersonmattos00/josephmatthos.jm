@@ -1,6 +1,6 @@
-# Joseph Matthes Música
+# Joseph Matthos Música
 
-Site oficial do artista **Joseph Matthes** — catálogo de faixas e álbuns com player
+Site oficial do artista **Joseph Matthos** — catálogo de faixas e álbuns com player
 de música, favoritos, loja oficial e painel administrativo, tudo em uma SPA
 React + Vite + Tailwind CSS.
 
@@ -78,4 +78,4 @@ src/
 
 ## Autor
 
-© Emerson José de Mello Mattos — Joseph Matthes. Todos os direitos reservados.
+© Emerson José de Mello Mattos — Joseph Matthos. Todos os direitos reservados.
