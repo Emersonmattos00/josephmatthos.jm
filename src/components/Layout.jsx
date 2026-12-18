@@ -134,7 +134,7 @@ export default function Layout({
 
   return (
     <div className="min-h-screen flex bg-[#09090b] text-white relative">
-      {/* Marca d'água global (todo o site) */}
+      {/* Marca d'água global ocupando a tela toda */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-[60]"
@@ -142,7 +142,7 @@ export default function Layout({
           backgroundImage: `url("${WATERMARK_URL}")`,
           backgroundRepeat: 'no-repeat',
           backgroundPosition: 'center',
-          backgroundSize: '420px auto',
+          backgroundSize: 'cover',
           opacity: 0.07,
         }}
       />
