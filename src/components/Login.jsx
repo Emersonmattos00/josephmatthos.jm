@@ -4,6 +4,10 @@ import { Music2, Headphones, Heart, ShoppingBag } from 'lucide-react';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ADMIN_EMAIL = 'emerson.mattos00@gmail.com';
 
+/** Arte temática do artista (Cloudflare R2) usada como fundo do painel esquerdo. */
+const THEME_IMAGE_URL =
+  'https://pub-9eaf26fd8c784a62bae2457a45edc7d2.r2.dev/assets/img/tema.webp';
+
 /**
  * Tela de entrada (autenticação simulada, ambiente de demonstração).
  * Restringe o acesso ao e-mail do administrador.
@@ -11,6 +15,7 @@ const ADMIN_EMAIL = 'emerson.mattos00@gmail.com';
 export default function Login({ onLogin, artistName = 'Joseph Matthos' }) {
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
+  const [themeImageOk, setThemeImageOk] = useState(true);
 
   const validateAndLogin = (inputEmail) => {
     const value = String(inputEmail || '').trim().toLowerCase();
@@ -39,14 +44,30 @@ export default function Login({ onLogin, artistName = 'Joseph Matthos' }) {
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
-      {/* Lado Esquerdo - Gradiente Azul/Roxo */}
-      <div className="lg:w-1/2 bg-gradient-to-br from-[#6d28d9] via-[#4f46e5] to-[#0ea5e9] p-8 lg:p-12 flex flex-col justify-between min-h-[320px] lg:min-h-screen">
-        <div className="flex items-center gap-2.5 text-white font-bold text-lg">
+      {/* Lado Esquerdo - Arte tema.webp sobre gradiente Azul/Roxo */}
+      <div className="lg:w-1/2 bg-gradient-to-br from-[#6d28d9] via-[#4f46e5] to-[#0ea5e9] p-8 lg:p-12 flex flex-col justify-between min-h-[320px] lg:min-h-screen relative overflow-hidden">
+        {/* Imagem temática de fundo (o gradiente acima permanece como reserva se falhar) */}
+        {themeImageOk && (
+          <img
+            src={THEME_IMAGE_URL}
+            alt=""
+            aria-hidden="true"
+            onError={() => setThemeImageOk(false)}
+            className="absolute inset-0 w-full h-full object-cover object-center"
+          />
+        )}
+        {/* Véu escuro à esquerda para leitura, abrindo para a arte à direita */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#09090b]/90 via-[#09090b]/60 to-[#09090b]/15"
+        />
+
+        <div className="relative z-10 flex items-center gap-2.5 text-white font-bold text-lg">
           <Music2 className="w-6 h-6" aria-hidden="true" />
           <span>{artistName}</span>
         </div>
 
-        <div className="my-10 max-w-lg">
+        <div className="relative z-10 my-10 max-w-lg">
           <h1 className="text-2xl lg:text-3xl font-bold text-white mb-6 leading-tight">
             Toda a música de {artistName} em um só lugar
           </h1>
@@ -67,7 +88,7 @@ export default function Login({ onLogin, artistName = 'Joseph Matthos' }) {
           </div>
         </div>
 
-        <div className="text-xs text-white/80">
+        <div className="relative z-10 text-xs text-white/80">
           Música autoral, sem intermediários.
         </div>
       </div>
