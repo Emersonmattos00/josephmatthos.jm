@@ -1,95 +1,135 @@
 import React from 'react';
-import { ShoppingBag, PackageX, AlertTriangle } from 'lucide-react';
-import { formatPrice } from '../utils/format';
+import { ShoppingBag, Receipt, ShoppingBasket } from 'lucide-react';
+import { formatPrice, formatDate, albumPlaceholder } from '../utils/format';
 
 /**
- * Loja oficial. Antes o botão "Comprar" não fazia absolutamente nada.
- * Agora: cria um pedido real (visível no Painel > Pedidos), baixa o
- * estoque, mostra feedback imediato e trata produto esgotado.
+ * Loja oficial com fluxo de compra funcional: ao comprar, o estoque é
+ * decrementado, o pedido é registrado e aparece tanto na seção
+ * "Seus pedidos" quanto no painel admin (antes o botão era morto).
  */
-export default function StorePage({ products, onBuy, buyingId }) {
-  return (
-    <div className="p-8">
-      <h1 className="text-xl font-bold text-white mb-2">Loja Oficial</h1>
-      <p className="text-[11px] text-zinc-500 mb-6">
-        Compras geram pedidos acompanháveis no Painel do artista.
-      </p>
+export default function StorePage({ products, orders, userEmail, onBuy }) {
+  const published = products.filter((p) => p.published !== false);
+  const myOrders = orders
+    .filter((o) => o.buyer === userEmail)
+    .slice()
+    .sort((a, b) => b.id - a.id);
+  const imageOf = (product) => product.imageUrl || albumPlaceholder(product.name);
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {products.map((product) => {
-          const outOfStock = product.stock <= 0;
-          const lowStock = !outOfStock && product.stock <= 5;
-          return (
-            <div
-              key={product.id}
-              className="bg-[#121215] border border-[#1f1f24] rounded-2xl p-5 flex flex-col justify-between"
-            >
-              <div>
-                {product.imageUrl ? (
+  return (
+    <div className="px-4 sm:px-6 lg:px-8 py-6 max-w-6xl mx-auto space-y-8">
+      <header>
+        <h1 className="text-lg font-extrabold text-white mb-1">Loja oficial</h1>
+        <p className="text-xs text-zinc-400">
+          Compra simulada para demonstração — o pedido é registrado e o estoque é atualizado na
+          hora.
+        </p>
+      </header>
+
+      {published.length === 0 ? (
+        <div className="bg-[#121215] border border-[#1f1f24] rounded-2xl py-14 text-center">
+          <ShoppingBasket className="w-8 h-8 text-zinc-600 mx-auto" aria-hidden="true" />
+          <p className="text-sm text-white font-semibold mt-3">Nenhum produto publicado</p>
+          <p className="text-xs text-zinc-400 mt-1">
+            Os produtos cadastrados no painel aparecem aqui.
+          </p>
+        </div>
+      ) : (
+        <section
+          aria-label="Produtos"
+          className="grid grid-cols-2 lg:grid-cols-3 gap-4"
+        >
+          {published.map((product) => {
+            const soldOut = product.stock <= 0;
+            const lowStock = !soldOut && product.stock <= 3;
+            return (
+              <article
+                key={product.id}
+                className="bg-[#121215] border border-[#1f1f24] rounded-2xl overflow-hidden flex flex-col hover:border-[#3a3a44] transition"
+              >
+                <div className="aspect-[4/3] overflow-hidden relative bg-[#18181d]">
                   <img
-                    src={product.imageUrl}
-                    alt={`Imagem do produto ${product.name}`}
-                    className="w-12 h-12 rounded-xl object-cover border border-[#1f1f24] mb-3"
+                    src={imageOf(product)}
+                    alt={product.name}
+                    className="w-full h-full object-cover"
                   />
-                ) : (
-                  <div className="w-12 h-12 rounded-xl bg-purple-950/50 border border-purple-800/40 flex items-center justify-center mb-3">
-                    <ShoppingBag className="w-5 h-5 text-purple-400" aria-hidden="true" />
-                  </div>
-                )}
-                <h3 className="text-sm font-bold text-white">{product.name}</h3>
-                {product.description && (
-                  <p className="text-[11px] text-zinc-400 mt-1 leading-relaxed">
-                    {product.description}
-                  </p>
-                )}
-                {product.category && (
-                  <span className="inline-block mt-2 text-[10px] text-zinc-400 border border-[#2c2c34] rounded-full px-2 py-0.5">
-                    {product.category}
+                  <span
+                    className={`absolute top-2 right-2 text-[10px] font-semibold px-2 py-1 rounded-full border backdrop-blur ${
+                      soldOut
+                        ? 'text-red-300 bg-red-950/70 border-red-500/40'
+                        : lowStock
+                        ? 'text-amber-300 bg-amber-950/70 border-amber-500/40'
+                        : 'text-zinc-200 bg-black/50 border-[#2a2a31]'
+                    }`}
+                  >
+                    {soldOut ? 'Esgotado' : lowStock ? `Últimas ${product.stock}` : `${product.stock} un.`}
                   </span>
-                )}
-                <p
-                  className={`text-xs mt-2 flex items-center gap-1.5 ${
-                    outOfStock ? 'text-red-400' : lowStock ? 'text-amber-400' : 'text-zinc-400'
+                </div>
+                <div className="p-4 flex flex-col flex-1">
+                  <p className="text-[10px] text-purple-400 font-semibold uppercase tracking-wide">
+                    {product.category || 'Produto'}
+                  </p>
+                  <h2 className="text-xs font-bold text-white mt-1 leading-snug">{product.name}</h2>
+                  {product.description && (
+                    <p className="text-[11px] text-zinc-400 mt-1 flex-1">{product.description}</p>
+                  )}
+                  <p className="text-sm font-extrabold text-white mt-2.5">
+                    {formatPrice(product.price)}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onBuy(product)}
+                    disabled={soldOut}
+                    aria-label={`Comprar ${product.name} por ${formatPrice(product.price)}`}
+                    className={`mt-3 inline-flex items-center justify-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-xl transition ${
+                      soldOut
+                        ? 'bg-[#1f1f26] text-zinc-500 cursor-not-allowed'
+                        : 'bg-[#6d28d9] hover:bg-[#7c3aed] text-white'
+                    }`}
+                  >
+                    <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
+                    {soldOut ? 'Sem estoque' : 'Comprar'}
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </section>
+      )}
+
+      {myOrders.length > 0 && (
+        <section aria-labelledby="meus-pedidos">
+          <h2
+            id="meus-pedidos"
+            className="text-base font-bold text-white mb-3 flex items-center gap-2"
+          >
+            <Receipt className="w-4 h-4 text-purple-400" aria-hidden="true" /> Seus pedidos
+          </h2>
+          <ul className="space-y-2">
+            {myOrders.map((order) => (
+              <li
+                key={order.id}
+                className="bg-[#121215] border border-[#1f1f24] rounded-xl px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs"
+              >
+                <span className="font-semibold text-white">#{order.id}</span>
+                <span className="text-zinc-300 flex-1 min-w-[140px]">
+                  {order.items.map((item) => `${item.qty}× ${item.name}`).join(', ')}
+                </span>
+                <span className="text-zinc-400">{formatDate(order.date)}</span>
+                <span className="font-semibold text-white">{formatPrice(order.total)}</span>
+                <span
+                  className={`text-[10px] px-2 py-0.5 rounded-full border ${
+                    order.status === 'Cancelado'
+                      ? 'text-red-400 border-red-500/40'
+                      : 'text-emerald-400 border-emerald-500/40'
                   }`}
                 >
-                  {outOfStock ? (
-                    <>
-                      <PackageX className="w-3.5 h-3.5" aria-hidden="true" />
-                      Esgotado
-                    </>
-                  ) : lowStock ? (
-                    <>
-                      <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
-                      Últimas {product.stock} un.
-                    </>
-                  ) : (
-                    `Estoque: ${product.stock} un.`
-                  )}
-                </p>
-              </div>
-
-              <div className="mt-5 flex items-center justify-between">
-                <span className="text-sm font-bold text-white">
-                  {formatPrice(product.price)}
+                  {order.status}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => onBuy(product)}
-                  disabled={outOfStock || buyingId === product.id}
-                  aria-label={
-                    outOfStock
-                      ? `Produto esgotado: ${product.name}`
-                      : `Comprar ${product.name}`
-                  }
-                  className="bg-[#6d28d9] hover:bg-[#7c3aed] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-medium px-3.5 py-2 rounded-lg transition"
-                >
-                  {buyingId === product.id ? 'Processando…' : 'Comprar'}
-                </button>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

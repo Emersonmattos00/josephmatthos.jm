@@ -4,8 +4,8 @@ import TrackTable from './TrackTable';
 import { normalizeText } from '../utils/format';
 
 /**
- * Lista de faixas com busca (agora sem acentuação obrigatória —
- * "albuns" encontra "Álbuns") e estado vazio amigável.
+ * Catálogo completo de faixas com busca sem acentuação/caixa
+ * ("verdade" encontra "Verdade", "album" encontra "Álbum").
  */
 export default function TracksPage({
   tracks,
@@ -17,25 +17,26 @@ export default function TracksPage({
   onTogglePlay,
 }) {
   const [query, setQuery] = useState('');
+  const published = tracks.filter((t) => t.published !== false);
   const normalizedQuery = normalizeText(query);
-
-  const filtered = tracks.filter(
-    (t) =>
-      normalizeText(t.title).includes(normalizedQuery) ||
-      normalizeText(t.album).includes(normalizedQuery)
-  );
+  const filtered = normalizedQuery
+    ? published.filter((t) => normalizeText(`${t.title} ${t.album}`).includes(normalizedQuery))
+    : published;
 
   return (
-    <div className="p-8">
-      <h1 className="text-xl font-bold text-white mb-4">Faixas</h1>
+    <div className="px-4 sm:px-6 lg:px-8 py-6 max-w-6xl mx-auto">
+      <h1 className="text-lg font-extrabold text-white mb-1">Faixas</h1>
+      <p className="text-xs text-zinc-400 mb-4">
+        {filtered.length} de {published.length} faixas
+      </p>
 
-      <div className="mb-5">
-        <label htmlFor="track-search" className="block text-[11px] text-zinc-400 mb-1.5">
-          Buscar
+      <div className="mb-4">
+        <label htmlFor="track-search" className="block text-[11px] text-zinc-300 mb-1.5">
+          Buscar por título ou álbum
         </label>
-        <div className="relative max-w-xs">
+        <div className="relative">
           <Search
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-500"
+            className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -43,24 +44,20 @@ export default function TracksPage({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Nome da faixa ou do álbum"
-            aria-label="Buscar faixa ou álbum"
-            className="w-full bg-[#121215] border border-[#27272e] rounded-xl pl-9 pr-9 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-purple-500"
+            placeholder="Ex.: Verdade, Ouro, Tempo…"
+            className="w-full bg-[#121215] border border-[#27272e] focus:border-purple-500 rounded-xl pl-10 pr-9 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none transition"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="Limpar busca"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center text-zinc-400 hover:text-white transition"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white transition"
             >
-              <X className="w-3.5 h-3.5" aria-hidden="true" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           )}
         </div>
-        <p className="text-[11px] text-zinc-500 mt-2" aria-live="polite">
-          {filtered.length} de {tracks.length} faixas
-        </p>
       </div>
 
       <TrackTable
@@ -71,13 +68,11 @@ export default function TracksPage({
         playingTrackId={playingTrackId}
         isPlaying={isPlaying}
         onTogglePlay={onTogglePlay}
-        emptyMessage={
-          query
-            ? `Nenhuma faixa encontrada para "${query}".`
-            : 'Nenhuma faixa publicada ainda.'
-        }
+        emptyMessage={query ? `Nenhum resultado para "${query}".` : 'Nenhuma faixa publicada ainda.'}
         emptyHint={
-          query ? 'Tente outro termo ou limpe a busca para ver todo o catálogo.' : null
+          query
+            ? 'Tente outro termo ou limpe a busca.'
+            : 'As faixas cadastradas no painel aparecem aqui.'
         }
       />
     </div>

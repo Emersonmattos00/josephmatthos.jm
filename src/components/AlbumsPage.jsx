@@ -1,79 +1,79 @@
 import React from 'react';
-import { ArrowLeft, Play, Star } from 'lucide-react';
+import { ArrowLeft, Play, Disc3 } from 'lucide-react';
 import TrackTable from './TrackTable';
-import { albumPlaceholder } from '../utils/format';
+import { albumPlaceholder, formatSeconds } from '../utils/format';
 
 /**
- * Página de álbuns. Antes: clique no álbum levava à lista geral de faixas,
- * sem filtro nenhum. Agora: cada álbum abre um DETALHE com capa, ano,
- * descrição e apenas as faixas daquele álbum (na ordem cadastrada).
+ * Álbuns em grade + visualização de detalhe com as faixas do álbum
+ * (antes, clicar em um álbum não filtrava as faixas).
  */
 export default function AlbumsPage({
   albums,
   tracks,
-  selectedAlbumId,
-  onSelectAlbum,
   favorites,
   onToggleFavorite,
   onPlayTrack,
-  onPlayAlbum,
   playingTrackId,
   isPlaying,
   onTogglePlay,
+  selectedAlbumId,
+  onOpenAlbum,
+  onCloseAlbum,
 }) {
+  const publishedAlbums = albums.filter((a) => a.published !== false);
+  const coverOf = (album) => album.cover || albumPlaceholder(album.title);
+
   const album = albums.find((a) => a.id === selectedAlbumId) || null;
   const albumTracks = album
     ? tracks
-        .filter((t) => t.album === album.title)
-        .sort((a, b) => (a.order || 0) - (b.order || 0))
+        .filter((t) => t.album === album.title && t.published !== false)
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
     : [];
 
   if (album) {
+    const totalDuration = albumTracks.reduce((sum, t) => sum + (Number(t.duration) || 0), 0);
+    const totalPlays = albumTracks.reduce((sum, t) => sum + (t.plays || 0), 0);
+    const firstTrack = albumTracks[0];
     return (
-      <div className="p-8">
+      <div className="px-4 sm:px-6 lg:px-8 py-6 max-w-6xl mx-auto space-y-6">
         <button
           type="button"
-          onClick={() => onSelectAlbum(null)}
-          className="flex items-center gap-2 text-xs text-zinc-400 hover:text-white transition mb-5"
-          aria-label="Voltar para a lista de álbuns"
+          onClick={onCloseAlbum}
+          className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition"
         >
-          <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-          Voltar aos álbuns
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Todos os álbuns
         </button>
 
-        <div className="flex flex-col sm:flex-row items-center sm:items-end gap-5 mb-6">
+        <section className="flex flex-col sm:flex-row gap-5 sm:gap-7 items-start bg-[#121215] border border-[#1f1f24] rounded-2xl p-5 sm:p-7">
           <img
-            src={album.cover || albumPlaceholder(album.title)}
+            src={coverOf(album)}
             alt={`Capa do álbum ${album.title}`}
-            className="w-28 h-28 rounded-xl object-cover shadow-2xl"
+            className="w-40 h-40 sm:w-48 sm:h-48 rounded-xl object-cover shadow-2xl shrink-0"
           />
-          <div className="text-center sm:text-left">
-            <p className="text-[11px] text-purple-400 font-medium flex items-center gap-1.5 justify-center sm:justify-start">
-              {album.featured && (
-                <Star className="w-3 h-3 fill-amber-400 text-amber-400" aria-label="Álbum em destaque" />
-              )}
+          <div className="min-w-0 flex-1">
+            <p className="text-[10px] uppercase tracking-widest text-purple-400 font-semibold">
               Álbum
             </p>
-            <h1 className="text-xl font-bold text-white mt-1">{album.title}</h1>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-white mt-1">{album.title}</h1>
             {album.description && (
-              <p className="text-xs text-zinc-400 mt-1">{album.description}</p>
+              <p className="text-sm text-zinc-400 mt-1">{album.description}</p>
             )}
-            <p className="text-[11px] text-zinc-500 mt-1">
-              {album.year} · {albumTracks.length}{' '}
-              {albumTracks.length === 1 ? 'faixa' : 'faixas'}
+            <p className="text-[11px] text-zinc-500 mt-2">
+              {album.year} · {albumTracks.length} {albumTracks.length === 1 ? 'faixa' : 'faixas'} ·{' '}
+              {formatSeconds(totalDuration)} · {totalPlays} reproduções
             </p>
-            {albumTracks.length > 0 && (
+            {firstTrack && (
               <button
                 type="button"
-                onClick={() => onPlayAlbum(album)}
-                className="mt-3 inline-flex items-center gap-2 bg-[#6d28d9] hover:bg-[#7c3aed] text-white text-xs font-medium px-4 py-2 rounded-xl transition"
+                onClick={() => onPlayTrack(firstTrack)}
+                aria-label={`Tocar álbum ${album.title}`}
+                className="mt-4 inline-flex items-center gap-2 bg-[#6d28d9] hover:bg-[#7c3aed] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition"
               >
-                <Play className="w-3 h-3 fill-white" aria-hidden="true" />
-                Tocar álbum
+                <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" /> Tocar álbum
               </button>
             )}
           </div>
-        </div>
+        </section>
 
         <TrackTable
           tracks={albumTracks}
@@ -84,45 +84,54 @@ export default function AlbumsPage({
           isPlaying={isPlaying}
           onTogglePlay={onTogglePlay}
           emptyMessage="Este álbum ainda não tem faixas publicadas."
+          emptyHint="Adicione faixas com este nome de álbum no painel."
         />
       </div>
     );
   }
 
   return (
-    <div className="p-8">
-      <h1 className="text-xl font-bold text-white mb-6">Álbuns</h1>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {albums.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => onSelectAlbum(item.id)}
-            aria-label={`Abrir álbum ${item.title}`}
-            className="bg-[#121215] border border-[#1f1f24] hover:border-[#2f2f38] rounded-2xl p-6 flex flex-col items-center text-center transition"
-          >
-            <img
-              src={item.cover || albumPlaceholder(item.title)}
-              alt={`Capa do álbum ${item.title}`}
-              className="w-16 h-16 rounded-lg object-cover mb-3 shadow"
-            />
-            <h3 className="text-xs font-bold text-white flex items-center gap-1.5">
-              {item.featured && (
-                <Star className="w-3 h-3 fill-amber-400 text-amber-400 shrink-0" aria-label="Destaque" />
-              )}
-              {item.title}
-            </h3>
-            {item.description && (
-              <p className="text-[11px] text-zinc-500 mt-0.5">{item.description}</p>
-            )}
-            <p className="text-[11px] text-zinc-400 mt-1">
-              {item.year} ·{' '}
-              {tracks.filter((t) => t.album === item.title).length} faixas
-            </p>
-          </button>
-        ))}
-      </div>
+    <div className="px-4 sm:px-6 lg:px-8 py-6 max-w-6xl mx-auto">
+      <h1 className="text-lg font-extrabold text-white mb-1">Álbuns</h1>
+      <p className="text-xs text-zinc-400 mb-5">Toque em um álbum para ver as faixas.</p>
+      {publishedAlbums.length === 0 ? (
+        <div className="bg-[#121215] border border-[#1f1f24] rounded-2xl py-14 text-center">
+          <Disc3 className="w-8 h-8 text-zinc-600 mx-auto" aria-hidden="true" />
+          <p className="text-sm text-white font-semibold mt-3">Nenhum álbum publicado</p>
+          <p className="text-xs text-zinc-400 mt-1">Os álbuns do painel aparecem aqui.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          {publishedAlbums.map((album) => {
+            const count = tracks.filter(
+              (t) => t.album === album.title && t.published !== false
+            ).length;
+            return (
+              <button
+                key={album.id}
+                type="button"
+                onClick={() => onOpenAlbum(album.id)}
+                aria-label={`Abrir álbum ${album.title}`}
+                className="group text-left bg-[#121215] border border-[#1f1f24] rounded-2xl overflow-hidden hover:border-[#3a3a44] transition"
+              >
+                <div className="aspect-square overflow-hidden">
+                  <img
+                    src={coverOf(album)}
+                    alt={`Capa do álbum ${album.title}`}
+                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                  />
+                </div>
+                <div className="p-3.5">
+                  <p className="text-xs font-bold text-white truncate">{album.title}</p>
+                  <p className="text-[11px] text-zinc-400 mt-0.5">
+                    {album.year} · {count} {count === 1 ? 'faixa' : 'faixas'}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

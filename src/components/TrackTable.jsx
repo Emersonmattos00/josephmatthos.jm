@@ -47,8 +47,8 @@ export default function TrackTable({
   };
 
   return (
-    <div className="bg-[#121215] border border-[#1f1f24] rounded-2xl overflow-hidden">
-      <table className="w-full text-left border-collapse">
+    <div className="bg-[#121215] border border-[#1f1f24] rounded-2xl overflow-x-auto">
+      <table className="w-full text-left border-collapse min-w-[560px]">
         <thead>
           <tr className="border-b border-[#1f1f24] text-[11px] text-zinc-400">
             {COLUMNS.map((col) => (

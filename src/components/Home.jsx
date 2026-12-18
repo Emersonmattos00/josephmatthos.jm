@@ -1,18 +1,14 @@
 import React from 'react';
-import { Play, Heart, Star } from 'lucide-react';
+import { Play, Sparkles } from 'lucide-react';
 import TrackTable from './TrackTable';
-import { formatSeconds } from '../utils/format';
+import { albumPlaceholder } from '../utils/format';
 
 /**
- * Página inicial.
- * - "Faixas em destaque" usa a flag Destaque cadastrada no painel
- *   (antes era simplesmente as 8 primeiras faixas do array);
- * - Álbuns clicáveis abrem o detalhe do álbum (antes iam para a lista
- *   genérica de faixas, sem filtro);
- * - "Ouvir agora" toca a faixa mais ouvida de verdade.
+ * Página inicial: hero com banner editável no painel, faixas em destaque
+ * (as mais tocadas), álbuns e seção sobre o artista.
  */
 export default function Home({
-  config,
+  siteConfig,
   albums,
   tracks,
   favorites,
@@ -21,119 +17,159 @@ export default function Home({
   playingTrackId,
   isPlaying,
   onTogglePlay,
-  setCurrentPage,
+  onNavigate,
   onOpenAlbum,
 }) {
-  const featured = tracks.filter((t) => t.featured);
-  const featuredTracks = (featured.length > 0 ? featured : [...tracks].sort((a, b) => b.plays - a.plays)).slice(0, 8);
-  const topTrack = featuredTracks[0];
-  const totalPlays = tracks.reduce((sum, t) => sum + t.plays, 0);
+  const published = tracks.filter((t) => t.published !== false);
+  const publishedAlbums = albums.filter((a) => a.published !== false);
+  const topTracks = [...published].sort((a, b) => (b.plays || 0) - (a.plays || 0)).slice(0, 5);
+  const highlight = published.find((t) => t.featured) || topTracks[0] || null;
+  const totalPlays = published.reduce((sum, t) => sum + (t.plays || 0), 0);
+  const coverOf = (album) => album.cover || albumPlaceholder(album.title);
 
   return (
-    <div className="pb-16">
-      {/* Banner Hero */}
-      <div className="relative h-[260px] w-full overflow-hidden border-b border-[#1f1f24]">
-        <img
-          src={config.bannerUrl}
-          alt=""
-          className="w-full h-full object-cover object-center brightness-50"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#09090b] via-[#09090b]/70 to-transparent" />
-
-        <div className="absolute inset-0 flex flex-col justify-center px-8 max-w-2xl">
-          <h1 className="text-2xl font-bold text-white mb-2">{config.heroTitle}</h1>
-          <p className="text-xs text-zinc-300 mb-3 leading-relaxed max-w-lg">
-            {config.heroSubtitle}
+    <div className="px-4 sm:px-6 lg:px-8 py-6 space-y-8 max-w-6xl mx-auto">
+      {/* Hero */}
+      <section className="relative rounded-3xl overflow-hidden border border-[#1f1f24]">
+        {siteConfig.bannerUrl ? (
+          <img
+            src={siteConfig.bannerUrl}
+            alt=""
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        ) : (
+          <div className="absolute inset-0 bg-gradient-to-br from-[#6d28d9] via-[#4f46e5] to-[#0ea5e9]" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#09090b]/95 via-[#09090b]/75 to-[#09090b]/25" />
+        <div className="relative p-6 sm:p-10 lg:p-14 max-w-2xl">
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-purple-300 bg-[#2e1065]/80 border border-purple-500/40 rounded-full px-3 py-1">
+            <Sparkles className="w-3 h-3" aria-hidden="true" /> Música autoral
+          </span>
+          <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight mt-4 text-white">
+            {siteConfig.heroTitle}
+          </h1>
+          <p className="text-sm text-zinc-300 mt-3 leading-relaxed">
+            {siteConfig.heroSubtitle}
           </p>
-          <p className="text-[11px] text-zinc-400 mb-5">
-            {tracks.length} faixas · {albums.length} álbuns · {totalPlays} reproduções
-          </p>
-          <div className="flex items-center gap-3">
-            {topTrack && (
+          <div className="flex flex-wrap gap-3 mt-6">
+            {highlight && (
               <button
                 type="button"
-                onClick={() => onPlayTrack(topTrack)}
-                className="flex items-center gap-2 bg-[#18181c] hover:bg-[#27272e] border border-[#2e2e36] text-white text-xs font-medium px-4 py-2.5 rounded-xl transition"
+                onClick={() => onPlayTrack(highlight)}
+                aria-label={`Ouvir agora: ${highlight.title}`}
+                className="inline-flex items-center gap-2 bg-[#6d28d9] hover:bg-[#7c3aed] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition"
               >
-                <Play className="w-3.5 h-3.5 fill-white" aria-hidden="true" />
-                Ouvir agora
+                <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" /> Ouvir agora
               </button>
             )}
             <button
               type="button"
-              onClick={() => setCurrentPage('store')}
-              className="bg-[#18181c] hover:bg-[#27272e] border border-[#2e2e36] text-white text-xs font-medium px-4 py-2.5 rounded-xl transition"
+              onClick={() => onNavigate('tracks')}
+              className="inline-flex items-center gap-2 border border-[#3a3a44] hover:border-zinc-400 bg-[#09090b]/40 text-white text-xs font-semibold px-5 py-2.5 rounded-full transition"
             >
-              Ver a loja
+              Explorar faixas
             </button>
           </div>
+          <dl className="flex gap-8 mt-8">
+            <div>
+              <dt className="text-[10px] text-zinc-400 uppercase tracking-wide">Faixas</dt>
+              <dd className="text-lg font-bold text-white">{published.length}</dd>
+            </div>
+            <div>
+              <dt className="text-[10px] text-zinc-400 uppercase tracking-wide">Álbuns</dt>
+              <dd className="text-lg font-bold text-white">{publishedAlbums.length}</dd>
+            </div>
+            <div>
+              <dt className="text-[10px] text-zinc-400 uppercase tracking-wide">Reproduções</dt>
+              <dd className="text-lg font-bold text-white">{totalPlays}</dd>
+            </div>
+          </dl>
         </div>
-      </div>
+      </section>
 
-      <div className="px-8 pt-6 space-y-8">
-        {/* Álbuns */}
-        <section>
-          <h2 className="text-sm font-bold text-white mb-3">Álbuns</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {albums.map((album) => (
+      {/* Em destaque */}
+      <section aria-labelledby="home-destaque">
+        <div className="flex items-end justify-between mb-3">
+          <h2 id="home-destaque" className="text-base font-bold text-white">
+            Em destaque
+          </h2>
+          <button
+            type="button"
+            onClick={() => onNavigate('tracks')}
+            className="text-[11px] text-purple-400 hover:text-purple-300 transition"
+          >
+            Ver todas →
+          </button>
+        </div>
+        <TrackTable
+          tracks={topTracks}
+          favorites={favorites}
+          onToggleFavorite={onToggleFavorite}
+          onPlayTrack={onPlayTrack}
+          playingTrackId={playingTrackId}
+          isPlaying={isPlaying}
+          onTogglePlay={onTogglePlay}
+          emptyMessage="Nenhuma faixa publicada ainda."
+          emptyHint="As faixas cadastradas no painel aparecem aqui."
+        />
+      </section>
+
+      {/* Álbuns */}
+      <section aria-labelledby="home-albuns">
+        <div className="flex items-end justify-between mb-3">
+          <h2 id="home-albuns" className="text-base font-bold text-white">
+            Álbuns
+          </h2>
+          <button
+            type="button"
+            onClick={() => onNavigate('albums')}
+            className="text-[11px] text-purple-400 hover:text-purple-300 transition"
+          >
+            Ver todos →
+          </button>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          {publishedAlbums.map((album) => {
+            const count = published.filter(
+              (t) => t.album === album.title
+            ).length;
+            return (
               <button
                 key={album.id}
                 type="button"
                 onClick={() => onOpenAlbum(album.id)}
-                aria-label={`Ver álbum ${album.title}`}
-                className="bg-[#121215] border border-[#1f1f24] hover:border-[#2f2f38] rounded-2xl p-5 flex flex-col items-center text-center transition"
+                aria-label={`Abrir álbum ${album.title}`}
+                className="group text-left bg-[#121215] border border-[#1f1f24] rounded-2xl overflow-hidden hover:border-[#3a3a44] transition"
               >
-                <img
-                  src={album.cover}
-                  alt={`Capa do álbum ${album.title}`}
-                  className="w-14 h-14 rounded-lg object-cover mb-3 shadow"
-                />
-                <h3 className="text-xs font-bold text-white flex items-center gap-1.5">
-                  {album.featured && (
-                    <Star className="w-3 h-3 fill-amber-400 text-amber-400 shrink-0" aria-label="Destaque" />
-                  )}
-                  {album.title}
-                </h3>
-                <p className="text-[11px] text-zinc-400 mt-1">
-                  {album.year} · {tracks.filter((t) => t.album === album.title).length} faixas
-                </p>
+                <div className="aspect-square overflow-hidden">
+                  <img
+                    src={coverOf(album)}
+                    alt={`Capa do álbum ${album.title}`}
+                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                  />
+                </div>
+                <div className="p-3.5">
+                  <p className="text-xs font-bold text-white truncate">{album.title}</p>
+                  <p className="text-[11px] text-zinc-400 mt-0.5">
+                    {album.year} · {count} {count === 1 ? 'faixa' : 'faixas'}
+                  </p>
+                </div>
               </button>
-            ))}
-          </div>
-        </section>
+            );
+          })}
+        </div>
+      </section>
 
-        {/* Faixas em destaque */}
-        <section>
-          <h2 className="text-sm font-bold text-white mb-3">
-            {featured.length > 0 ? 'Faixas em destaque' : 'Faixas mais ouvidas'}
-          </h2>
-          <TrackTable
-            tracks={featuredTracks}
-            favorites={favorites}
-            onToggleFavorite={onToggleFavorite}
-            onPlayTrack={onPlayTrack}
-            playingTrackId={playingTrackId}
-            isPlaying={isPlaying}
-            onTogglePlay={onTogglePlay}
-          />
-          <p className="text-[11px] text-zinc-500 mt-2">
-            Duração total: {formatSeconds(featuredTracks.reduce((sum, t) => sum + t.duration, 0))}
-          </p>
-        </section>
-
-        {/* Sobre o artista */}
-        <section>
-          <h2 className="text-sm font-bold text-white mb-3">{config.aboutTitle}</h2>
-          <div className="bg-[#121215] border border-[#1f1f24] rounded-2xl p-5 text-xs text-zinc-300 leading-relaxed">
-            {config.aboutText}
-          </div>
-        </section>
-
-        {/* Rodapé */}
-        <footer className="text-center text-[11px] text-zinc-500 pt-4">
-          {config.footerText}
-        </footer>
-      </div>
+      {/* Sobre */}
+      <section
+        aria-labelledby="home-sobre"
+        className="bg-[#121215] border border-[#1f1f24] rounded-2xl p-6 sm:p-8"
+      >
+        <h2 id="home-sobre" className="text-base font-bold text-white mb-2">
+          {siteConfig.aboutTitle}
+        </h2>
+        <p className="text-sm text-zinc-300 leading-relaxed">{siteConfig.aboutText}</p>
+      </section>
     </div>
   );
 }
