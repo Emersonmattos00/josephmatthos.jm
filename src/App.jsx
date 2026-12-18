@@ -19,11 +19,14 @@ import {
 } from './data/mockData';
 
 const PAGES = ['home', 'tracks', 'albums', 'favorites', 'store', 'admin'];
+const ADMIN_EMAIL = 'emerson.mattos00@gmail.com';
 
 /**
  * Aplicação principal. Centraliza todo o estado (antes espalhado/duplicado),
  * persiste os dados no localStorage (sobrevivem ao F5) e alimenta o player,
  * a loja e o painel administrativo.
+ *
+ * Acesso restrito: apenas o e-mail do administrador pode autenticar.
  */
 export default function App() {
   // ---- Estado persistido (localStorage) ----
@@ -56,6 +59,18 @@ export default function App() {
 
   const currentTrack = tracks.find((t) => t.id === currentTrackId) || null;
   const isRealAudio = Boolean(currentTrack?.audioUrl) && !audioFailed;
+
+  // ---- Trava de acesso: descarta sessão salva que não seja do administrador ----
+  const isAdminUser =
+    Boolean(user) &&
+    String(user?.email || '').trim().toLowerCase() === ADMIN_EMAIL.toLowerCase();
+
+  useEffect(() => {
+    if (user && !isAdminUser) {
+      setUser(null);
+      if (page === 'admin') setPage('home');
+    }
+  }, [user, isAdminUser, setUser, page, setPage]);
 
   const albumCoverByTitle = useMemo(() => {
     const map = {};
@@ -227,10 +242,20 @@ export default function App() {
     if (value > 0) setMuted(false);
   };
 
-  // ---- Autenticação simulada ----
+  // ---- Autenticação restrita ao administrador ----
   const handleLogin = (email) => {
-    setUser({ email, name: email.split('@')[0], since: new Date().toISOString() });
-    showToast(`Bem-vindo(a), ${email.split('@')[0]}!`);
+    const normalized = String(email || '').trim().toLowerCase();
+    if (normalized !== ADMIN_EMAIL.toLowerCase()) {
+      showToast('Acesso restrito ao e-mail do administrador.', 'error');
+      return;
+    }
+    setUser({
+      email: normalized,
+      name: normalized.split('@')[0],
+      role: 'admin',
+      since: new Date().toISOString(),
+    });
+    showToast(`Bem-vindo(a), ${normalized.split('@')[0]}!`);
   };
 
   const handleLogout = () => {
@@ -353,7 +378,7 @@ export default function App() {
   const safePage = PAGES.includes(page) ? page : 'home';
 
   // ---- Render ----
-  if (!user) {
+  if (!user || !isAdminUser) {
     return <Login onLogin={handleLogin} artistName={siteConfig.artistName} />;
   }
 
