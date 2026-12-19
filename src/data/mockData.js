@@ -538,7 +538,7 @@ export const INITIAL_TRACKS = [
   makeTrack(413, 'Realidade Cômica',                    'O Elo da Trajetória', 13, 'oelodatrajetoria/realidade-comica.mp3'),
   makeTrack(414, 'Resposta no Muro',                    'O Elo da Trajetória', 14, 'oelodatrajetoria/resposta-no-muro.mp3'),
   makeTrack(415, 'Sem Elo, Sem Direção',                'O Elo da Trajetória', 15, 'oelodatrajetoria/sem-elo-sem-direcao.mp3'),
-  makeTrack(416, 'Sonho e Durno (feat. Elly Matthos)',  'O Elo da Trajetória', 16, 'oelodatrajetoria/sonho-e-durno.mp3'),
+  makeTrack(416, 'Sonho e Durmo (feat. Elly Matthos)',  'O Elo da Trajetória', 16, 'oelodatrajetoria/sonho-e-durmo.mp3'),
 
   // Ou Não Será?
   makeTrack(389, 'Sumidouro',                    'Ou Não Será?', 1,  'ounaosera/Sumidouro.mp3'),
