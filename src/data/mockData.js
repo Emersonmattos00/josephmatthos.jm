@@ -247,7 +247,7 @@ export const INITIAL_TRACKS = [
   makeTrack(148, 'Jornada',                     'Mentalidade de Ouro Vol. 1', 2, 'mentalidadedeourov1/jornada.mp3', { plays: 4 }),
   makeTrack(149, 'Minha Preta',                 'Mentalidade de Ouro Vol. 1', 3, 'mentalidadedeourov1/minha-preta.mp3', { plays: 2 }),
   makeTrack(150, 'Ninguém',                     'Mentalidade de Ouro Vol. 1', 4, 'mentalidadedeourov1/ninguemqt6ey2677080.mp3', { plays: 5 }),
-  makeTrack(151, 'Ser Ou Não Ser',              'Mentalidade de Ouro Vol. 1', 5, 'mentalidadedeourov1/ser-ou-nao-ser.mp3', { plays: 14, featured: true }),
+  makeTrack(151, 'Ser Não Ser',                 'Mentalidade de Ouro Vol. 1', 5, 'mentalidadedeourov1/ser-nao-ser.mp3', { plays: 14, featured: true }),
 
   // Mentalidade de Ouro Vol. 2
   makeTrack(152, 'Avance',                      'Mentalidade de Ouro Vol. 2', 1,  'mentalidadedeourov2/avance.mp3'),
@@ -257,7 +257,7 @@ export const INITIAL_TRACKS = [
   makeTrack(156, 'Passo a Passo',               'Mentalidade de Ouro Vol. 2', 5,  'mentalidadedeourov2/passo-a-passo.mp3'),
   makeTrack(157, 'Razão vs Coração',            'Mentalidade de Ouro Vol. 2', 6,  'mentalidadedeourov2/razao-vs-coracao.mp3'),
   makeTrack(158, 'Relento',                     'Mentalidade de Ouro Vol. 2', 7,  'mentalidadedeourov2/relento.mp3'),
-  makeTrack(159, 'Ser Ou Não Ser',              'Mentalidade de Ouro Vol. 2', 8,  'mentalidadedeourov2/ser-nao-ser.esp.mp3'),
+  makeTrack(159, 'Eis a Questão!',              'Mentalidade de Ouro Vol. 2', 8,  'mentalidadedeourov2/eis-a-questao.mp3'),
   makeTrack(160, 'Toque',                       'Mentalidade de Ouro Vol. 2', 9,  'mentalidadedeourov2/toque.mp3'),
   makeTrack(161, 'Uma Canção',                  'Mentalidade de Ouro Vol. 2', 10, 'mentalidadedeourov2/uma-cancao.mp3'),
 
@@ -287,7 +287,7 @@ export const INITIAL_TRACKS = [
 
   // Mentalidade de Ouro Vol. 5
   makeTrack(182, 'A Folha',                     'Mentalidade de Ouro Vol. 5', 1,  'mentalidadedeourov5/a-folha.mp3'),
-  makeTrack(183, 'A Questão É! Full',           'Mentalidade de Ouro Vol. 5', 2,  'mentalidadedeourov5/aquestaoe.mp3'),
+  makeTrack(183, 'A Questão É! Full',           'Mentalidade de Ouro Vol. 5', 2,  'mentalidadedeourov5/a-questao-e.mp3'),
   makeTrack(184, 'A Vida Bela',                 'Mentalidade de Ouro Vol. 5', 3,  'mentalidadedeourov5/a-vida-e-bela.mp3'),
   makeTrack(185, 'Aquela Janela',               'Mentalidade de Ouro Vol. 5', 4,  'mentalidadedeourov5/aquela-janela.mp3'),
   makeTrack(186, 'Factual Sonho',               'Mentalidade de Ouro Vol. 5', 5,  'mentalidadedeourov5/factual-sonho.mp3'),
@@ -315,7 +315,7 @@ export const INITIAL_TRACKS = [
   makeTrack(1008, 'Passo a Passo',         'Mentalidade de Ouro The Best', 8,  'mentalidadedeourothebest/passo-a-passo-tb.mp3'),
   makeTrack(1009, 'Razão vs Coração',      'Mentalidade de Ouro The Best', 9,  'mentalidadedeourothebest/razao-vs-coracao-tb.mp3'),
   makeTrack(1010, 'Sei Lá!?',              'Mentalidade de Ouro The Best', 10, 'mentalidadedeourothebest/sei-la-tb.mp3'),
-  makeTrack(1011, 'Ser Não Ser',           'Mentalidade de Ouro The Best', 11, 'mentalidadedeourothebest/ser-nao-ser-tb.mp3'),
+  makeTrack(1011, 'Eis a questão!',        'Mentalidade de Ouro The Best', 11, 'mentalidadedeourothebest/ser-nao-ser-tb.mp3'),
   makeTrack(1012, 'Sol e Lua',             'Mentalidade de Ouro The Best', 12, 'mentalidadedeourothebest/sol-e-lua-tb.mp3'),
   makeTrack(1013, 'Tríade',                'Mentalidade de Ouro The Best', 13, 'mentalidadedeourothebest/triade-tb.mp3'),
 
