@@ -499,16 +499,16 @@ export const INITIAL_TRACKS = [
   makeTrack(352, 'Íntima Relação',              'Íntima Relação', 11, 'intimarelacao/intima-relacao.mp3'),
 
   // O Tempo é Tempo
-  makeTrack(353, 'A Verdade Mente? (feat. Elly Matthos)', 'O Tempo é Tempo', 1, '', { plays: 21, featured: true }),
-  makeTrack(354, 'Ilusão da Razão (Elly Matthos)',        'O Tempo é Tempo', 2, '', { plays: 10 }),
-  makeTrack(355, 'Manual da Lucidez (feat. Elly Matthos)', 'O Tempo é Tempo', 3, '', { plays: 3 }),
-  makeTrack(356, 'Manual do Absurdo (feat. Elly Matthos)', 'O Tempo é Tempo', 4, '', { plays: 2 }),
-  makeTrack(357, 'O Tempo é Tempo (feat. Elly Matthos)',  'O Tempo é Tempo', 5, '', { plays: 1 }),
-  makeTrack(358, 'Olhos da Memória',                      'O Tempo é Tempo', 6, '', {}),
-  makeTrack(359, 'Prisioneiro da Memória',                'O Tempo é Tempo', 7, '', {}),
-  makeTrack(360, 'Relógio, Meu Amigo (Elly Matthos)',     'O Tempo é Tempo', 8, '', { plays: 1 }),
-  makeTrack(361, 'Só Deus Sabe',                          'O Tempo é Tempo', 9, '', { plays: 1 }),
-  makeTrack(362, 'Verdade Verdadeira',                    'O Tempo é Tempo', 10, '', { plays: 2 }),
+  makeTrack(353, 'A Verdade Mente?', 'O Tempo é Tempo', 1, 'otempoetempo/a-verdade-mente.mp3'),
+  makeTrack(354, 'Ilusão da Razão', 'O Tempo é Tempo', 2, 'otempoetempo/ilusao-da-razao.mp3'),
+  makeTrack(355, 'Manual da Lucidez', 'O Tempo é Tempo', 3, 'otempoetempo/manual-da-lucidez.mp3'),
+  makeTrack(356, 'Manual do Absurdo', 'O Tempo é Tempo', 4, 'otempoetempo/manual-do-absurdo.mp3'),
+  makeTrack(357, 'O Tempo é Tempo', 'O Tempo é Tempo', 5, 'otempoetempo/o-tempo-e-tempo.mp3'),
+  makeTrack(358, 'Olhos da Memória', 'O Tempo é Tempo', 6, 'otempoetempo/olhos-da-memoria.mp3'),
+  makeTrack(359, 'Prisioneiro da Memória', 'O Tempo é Tempo', 7, 'otempoetempo/prisioneiro-da-memoria.mp3'),
+  makeTrack(360, 'Relógio, Meu Amigo', 'O Tempo é Tempo', 8, 'otempoetempo/relogio-meu-amigo.mp3'),
+  makeTrack(361, 'Só Deus Sabe', 'O Tempo é Tempo', 9, 'otempoetempo/so-deus-sabe.mp3'),
+  makeTrack(362, 'Verdade Verdadeira', 'O Tempo é Tempo', 10, 'otempoetempo/verdade-verdadeira.mp3'),
 
   // Conexão Perdida
   makeTrack(363, 'A Rédea de Quem',              'Conexão Perdida', 1,  'conexaoperdida/a-redea-de-quem.mp3'),
