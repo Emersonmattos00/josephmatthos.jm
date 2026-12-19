@@ -542,9 +542,9 @@ export const INITIAL_TRACKS = [
 
   // Ou Não Será?
   makeTrack(389, 'Sumidouro',                    'Ou Não Será?', 1,  'ounaosera/Sumidouro.mp3'),
-  makeTrack(390, 'E Se',                         'Ou Não Será?', 2,  'ounaosera/e-se.mp3'),
+  makeTrack(390, 'E Se...?',                         'Ou Não Será?', 2,  'ounaosera/e-se.mp3'),
   makeTrack(391, 'Eu Não Consigo',               'Ou Não Será?', 3,  'ounaosera/eu-nao-consigo.mp3'),
-  makeTrack(392, 'Lets Go',                      'Ou Não Será?', 4,  'ounaosera/lets-go.mp3'),
+  makeTrack(392, 'Lets Go!',                      'Ou Não Será?', 4,  'ounaosera/lets-go.mp3'),
   makeTrack(393, 'Medo Noturno',                 'Ou Não Será?', 5,  'ounaosera/medo-noturno.mp3'),
   makeTrack(394, 'Minha Escolha',                'Ou Não Será?', 6,  'ounaosera/minha-escolha.mp3'),
   makeTrack(395, 'Ou Não Será?',                 'Ou Não Será?', 7,  'ounaosera/ou-nao-sera.mp3'),
