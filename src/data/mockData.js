@@ -71,11 +71,11 @@ export const INITIAL_ALBUMS = [
 // ------------------------------------------------------------
 export const INITIAL_TRACKS = [
   // A Lógica da Consciência
-  makeTrack(1,  'A Lógica da Consciência',      'A Lógica da Consciência', 1,  'alogicadaconsciencia/a-logicada-consciencia.mp3'),
+  makeTrack(1,  'A Lógica da Consciência',      'A Lógica da Consciência', 1,  'alogicadaconsciencia/a-logica-da-consciencia.mp3'),
   makeTrack(2,  'Cadê a Razão?',                'A Lógica da Consciência', 2,  'alogicadaconsciencia/cade-a-razao.mp3'),
   makeTrack(3,  'Eu Posso?',                    'A Lógica da Consciência', 3,  'alogicadaconsciencia/eu-posso.mp3'),
   makeTrack(4,  'Favela Viva',                  'A Lógica da Consciência', 4,  'alogicadaconsciencia/favela-viva.mp3'),
-  makeTrack(5,  'Fé Indestrutível',             'A Lógica da Consciência', 5,  'alogicadaconsciencia/fe-indestrutivel.mp3'),
+  makeTrack(5,  'Fé Indescritível',             'A Lógica da Consciência', 5,  'alogicadaconsciencia/fe-indescritivel.mp3'),
   makeTrack(6,  'Saber Dosar',                  'A Lógica da Consciência', 6,  'alogicadaconsciencia/saber-dosar.mp3'),
   makeTrack(7,  'Sociedade Vazia',              'A Lógica da Consciência', 7,  'alogicadaconsciencia/sociedade-vazia.mp3'),
   makeTrack(8,  'Tempestade Humana',            'A Lógica da Consciência', 8,  'alogicadaconsciencia/tempestade-humana.mp3'),
@@ -83,13 +83,13 @@ export const INITIAL_TRACKS = [
   makeTrack(10, 'Viver na Verdade',             'A Lógica da Consciência', 10, 'alogicadaconsciencia/viver-na-verdade.mp3'),
 
   // Abismo do Coração
-  makeTrack(11, 'Abismo do Coração',            'Abismo do Coração', 1,  'abismodocoracao/coracao.mp3'),
-  makeTrack(12, 'Acordado No Escuro',           'Abismo do Coração', 2,  'abismodocoracao/acordado-no-escuro.mp3'),
+  makeTrack(11, 'Abismo do Coração',            'Abismo do Coração', 1,  'abismodocoracao/abismo-do-coracao.mp3'),
+  makeTrack(12, 'Desperto no Escuro',           'Abismo do Coração', 2,  'abismodocoracao/desperto-no-escuro.mp3'),
   makeTrack(13, 'Circunstanciado',              'Abismo do Coração', 3,  'abismodocoracao/circunstanciado.mp3'),
-  makeTrack(14, 'Cotejo',                       'Abismo do Coração', 4,  'abismodocoracao/cotejo.mp3'),
-  makeTrack(15, 'Encarcerado',                  'Abismo do Coração', 5,  'abismodocoracao/encarcerado.mp3'),
-  makeTrack(16, 'Modo de Viver',                'Abismo do Coração', 6,  'abismodocoracao/viver.mp3'),
-  makeTrack(17, 'Onde Estou?',                  'Abismo do Coração', 7,  'abismodocoracao/onde.mp3'),
+  makeTrack(14, 'Cortejo',                      'Abismo do Coração', 4,  'abismodocoracao/cortejo.mp3'),
+  makeTrack(15, 'Cárcere,                       'Abismo do Coração', 5,  'abismodocoracao/carcere.mp3'),
+  makeTrack(16, 'Modo de Viver',                'Abismo do Coração', 6,  'abismodocoracao/modo-de-viver.mp3'),
+  makeTrack(17, 'Onde Estou?',                  'Abismo do Coração', 7,  'abismodocoracao/onde-estou.mp3'),
   makeTrack(18, 'Prisão da Razão',              'Abismo do Coração', 8,  'abismodocoracao/prisao-da-razao.mp3'),
   makeTrack(19, 'Saber Viver',                  'Abismo do Coração', 9,  'abismodocoracao/saber-viver.mp3'),
   makeTrack(20, 'Sentimento Sepultado',         'Abismo do Coração', 10, 'abismodocoracao/sentimento-sepultado.mp3'),
@@ -97,14 +97,14 @@ export const INITIAL_TRACKS = [
   // Ainda Dá Tempo
   makeTrack(21, 'Ainda Dá Tempo',               'Ainda Dá Tempo', 1,  'aindadatempo/ainda-da-tempo.mp3'),
   makeTrack(22, 'Apreensivo',                   'Ainda Dá Tempo', 2,  'aindadatempo/apreensivo.mp3'),
-  makeTrack(23, 'Aqui Jaz Um Sentimento',       'Ainda Dá Tempo', 3,  'aindadatempo/Aqui jaz um Sentimento.mp3'),
+  makeTrack(23, 'Aqui Jaz Um Sentimento',       'Ainda Dá Tempo', 3,  'aindadatempo/aqui-jaz-um-sentimento.mp3'),
   makeTrack(24, 'Ciclo',                        'Ainda Dá Tempo', 4,  'aindadatempo/ciclo.mp3'),
-  makeTrack(25, 'Eu Lamento',                   'Ainda Dá Tempo', 5,  'aindadatempo/lamento.mp3'),
+  makeTrack(25, 'Eu Lamento',                   'Ainda Dá Tempo', 5,  'aindadatempo/eu-lamento.mp3'),
   makeTrack(26, 'Loucura Sana',                 'Ainda Dá Tempo', 6,  'aindadatempo/loucura-sana.mp3'),
-  makeTrack(27, 'O Fechar Das Cortinas',        'Ainda Dá Tempo', 7,  'aindadatempo/ofechardascortinas.mp3'),
-  makeTrack(28, 'Pra Amar',                     'Ainda Dá Tempo', 8,  'aindadatempo/mar.mp3'),
-  makeTrack(29, 'Psiquê Insana',                'Ainda Dá Tempo', 9,  'aindadatempo/psiqueinsana.mp3'),
-  makeTrack(30, 'Saudade De Você',              'Ainda Dá Tempo', 10, 'aindadatempo/saudade.mp3'),
+  makeTrack(27, 'O Fechar Das Cortinas',        'Ainda Dá Tempo', 7,  'aindadatempo/o-fechar-das-cortinas.mp3'),
+  makeTrack(28, 'Pra Amar',                     'Ainda Dá Tempo', 8,  'aindadatempo/pra-amar.mp3'),
+  makeTrack(29, 'Psiquê Insana',                'Ainda Dá Tempo', 9,  'aindadatempo/psique-insana.mp3'),
+  makeTrack(30, 'Saudade De Você',              'Ainda Dá Tempo', 10, 'aindadatempo/saudade-de-voce.mp3'),
   makeTrack(31, 'Servo',                        'Ainda Dá Tempo', 11, 'aindadatempo/servo.mp3'),
 
   // Apocalipse da Emoção
@@ -116,7 +116,7 @@ export const INITIAL_TRACKS = [
   makeTrack(37, 'Idílio',                       'Apocalipse da Emoção', 6,  'apocalipsedaemocao/idilio.mp3'),
   makeTrack(38, 'Mar',                          'Apocalipse da Emoção', 7,  'aindadatempo/mar.mp3'),
   makeTrack(39, 'Morrer Vivendo',               'Apocalipse da Emoção', 8,  'apocalipsedaemocao/morrer-vivendo.mp3'),
-  makeTrack(40, 'Quem Ama Vive',                'Apocalipse da Emoção', 9,  'apocalipsedaemocao/quem.mp3'),
+  makeTrack(40, 'Quem Ama Vive',                'Apocalipse da Emoção', 9,  'apocalipsedaemocao/quem-ama-vive.mp3'),
   makeTrack(41, 'Quem Vai Responder',           'Apocalipse da Emoção', 10, 'apocalipsedaemocao/quem-vai-responder.mp3'),
   makeTrack(42, 'Tormenta',                     'Apocalipse da Emoção', 11, 'apocalipsedaemocao/tormenta.mp3'),
   makeTrack(43, 'Viver Morrendo',               'Apocalipse da Emoção', 12, 'apocalipsedaemocao/viver-morrendo.mp3'),
@@ -131,7 +131,7 @@ export const INITIAL_TRACKS = [
   makeTrack(50, 'Predestinado',                 'Boom, Boom, Bap', 7,  'boomboombap/predestinado.mp3'),
   makeTrack(51, 'Trono da Vontade',             'Boom, Boom, Bap', 8,  'boomboombap/trono-da-vontade.mp3'),
   makeTrack(52, 'Vaidade da Vaidade',           'Boom, Boom, Bap', 9,  'boomboombap/vaidade-da-vaidade.mp3'),
-  makeTrack(53, 'Velho Homem',                  'Boom, Boom, Bap', 10, 'boomboombap/homem.mp3'),
+  makeTrack(53, 'Velho Homem',                  'Boom, Boom, Bap', 10, 'boomboombap/velho-homem.mp3'),
 
   // Caminho, Direção
   makeTrack(54, 'A Vida Me Ensina',             'Caminho, Direção', 1,  'caminhodirecao/a-vida-me-ensina.mp3'),
