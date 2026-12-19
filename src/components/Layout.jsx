@@ -214,7 +214,7 @@ export default function Layout({
 
       {/* Conteúdo principal */}
       <main className="flex-1 min-h-screen overflow-y-auto relative z-10">
-        <div className={`pt-14 lg:pt-0 ${hasPlayer ? 'pb-28' : 'pb-6'}`}>{children}</div>
+        <div className={`pt-14 lg:pt-0 ${hasPlayer ? 'pb-56 sm:pb-28' : 'pb-6'}`}>{children}</div>
       </main>
     </div>
   );

@@ -28,7 +28,8 @@ export default function Toast({ toast, playerActive }) {
     <div
       aria-live="polite"
       className={`fixed right-4 sm:right-6 z-[70] ${
-        playerActive ? 'bottom-24' : 'bottom-6'
+        // Acima do cartão de player no celular (mais alto) e da barra no desktop.
+        playerActive ? 'bottom-[13rem] sm:bottom-24' : 'bottom-6'
       }`}
     >
       <div
