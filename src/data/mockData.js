@@ -87,7 +87,7 @@ export const INITIAL_TRACKS = [
   makeTrack(12, 'Desperto no Escuro',           'Abismo do Coração', 2,  'abismodocoracao/desperto-no-escuro.mp3'),
   makeTrack(13, 'Circunstanciado',              'Abismo do Coração', 3,  'abismodocoracao/circunstanciado.mp3'),
   makeTrack(14, 'Cortejo',                      'Abismo do Coração', 4,  'abismodocoracao/cortejo.mp3'),
-  makeTrack(15, 'Cárcere,                       'Abismo do Coração', 5,  'abismodocoracao/carcere.mp3'),
+  makeTrack(15, 'Cárcere',                      'Abismo do Coração', 5,  'abismodocoracao/carcere.mp3'),
   makeTrack(16, 'Modo de Viver',                'Abismo do Coração', 6,  'abismodocoracao/modo-de-viver.mp3'),
   makeTrack(17, 'Onde Estou?',                  'Abismo do Coração', 7,  'abismodocoracao/onde-estou.mp3'),
   makeTrack(18, 'Prisão da Razão',              'Abismo do Coração', 8,  'abismodocoracao/prisao-da-razao.mp3'),
