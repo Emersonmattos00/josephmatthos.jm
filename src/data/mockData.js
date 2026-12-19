@@ -252,7 +252,7 @@ export const INITIAL_TRACKS = [
   // Mentalidade de Ouro Vol. 2
   makeTrack(152, 'Avance',                      'Mentalidade de Ouro Vol. 2', 1,  'mentalidadedeourov2/avance.mp3'),
   makeTrack(153, 'Identidade?',                 'Mentalidade de Ouro Vol. 2', 2,  'mentalidadedeourov2/identidade.mp3'),
-  makeTrack(154, 'Inversodevalores',            'Mentalidade de Ouro Vol. 2', 3,  'mentalidadedeourov2/inversao-de-valores.mp3'),
+  makeTrack(154, 'Inversão de Valores',         'Mentalidade de Ouro Vol. 2', 3,  'mentalidadedeourov2/inversao-de-valores.mp3'),
   makeTrack(155, 'Meio do Tempo',               'Mentalidade de Ouro Vol. 2', 4,  'mentalidadedeourov2/meio-do-tempo.mp3'),
   makeTrack(156, 'Passo a Passo',               'Mentalidade de Ouro Vol. 2', 5,  'mentalidadedeourov2/passo-a-passo.mp3'),
   makeTrack(157, 'Razão vs Coração',            'Mentalidade de Ouro Vol. 2', 6,  'mentalidadedeourov2/razao-vs-coracao.mp3'),
