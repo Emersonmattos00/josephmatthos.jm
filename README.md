@@ -4,10 +4,46 @@ Site oficial do artista **Joseph Matthos** — catálogo de faixas e álbuns com
 de música, favoritos, loja oficial e painel administrativo, tudo em uma SPA
 React + Vite + Tailwind CSS.
 
-Versão 2.1.0 — resultado da **auditoria completa** do código: todos os bugs
-encontrados foram corrigidos e as melhorias abaixo foram implementadas.
+Versão 2.2.0 — resultado da **auditoria completa** do código (2ª rodada): todos os
+bugs encontrados foram corrigidos e as melhorias abaixo foram implementadas.
 Acesso restrito ao administrador, catálogo real servido do Cloudflare R2
 (áudios MP3, capas e imagens) e arte `tema.webp` na tela de entrada.
+
+### Corrigido nesta auditoria
+- **IDs duplicados de faixas** no catálogo publicado (coletânea `The Best Of`
+  usava IDs 399–423 que já existiam em outros álbuns) — renumerados para
+  500–524; o colchão quebrava favoritos, seleção e as chaves do React.
+- **41 endereços de MP3 quebrados (404 no R2)**, detectados verificando uma a
+  uma todas as faixas do catálogo:
+  - **13 arquivos estavam com o nome errado** e foram localizados no bucket
+    (ex.: `pa-lavra.mp3` → `palavra.mp3`, `anonimato-fama.mp3` →
+    `anonimato-e-fama.mp3`, `ser-pedra.mp3` → `ser-pedra-elly-matthos.mp3`,
+    `olhos.mp3` e `momento.mp3` que estavam em outra pasta do catálogo);
+  - **28 arquivos nunca foram enviados ao R2** (Íntima Relação, O Despertar,
+    Ocultos da Alma, Mentalidade de Ouro Vol. 5, Tornado da Arte, Razão do
+    Coração etc.) — as faixas foram mantidas no catálogo em **modo simulado**,
+    sem toast de erro a cada toque; a lista completa aparece ao rodar
+    `node scripts/verify-audio-urls.mjs`.
+- **Duração zerada** da faixa “20 Conquistar” (The Best) — preenchida com a
+  duração real do arquivo (178 s).
+- **Player mobile** redesenhado como cartão estilo notificação de mídia
+  (One UI/Spotify) com botão de fechar, corrigindo sobreposição de conteúdo.
+- Limpeza do repositório: `dist/` e CSS compilado na raiz removidos do
+  versionamento; `.gitignore` reforçado (`dist/`, `.env*`).
+
+### Melhorias nesta auditoria
+- **“Tocando agora”** no menu lateral e no cabeçalho mobile (ponto pulsante +
+  título da faixa em reprodução).
+- **Cartão do player mobile** estilo notificação de mídia do Android: capa de
+  fundo escurecida, artista no topo, progresso com tempos nas pontas e botão
+  circular branco de fechar.
+- **Atalhos de teclado** no desktop: `Espaço` tocar/pausar, `←`/`→` recuar/avançar 5 s
+  (desativados em campos de formulário e botões).
+- **Título da aba** sincronizado com a faixa em reprodução.
+- **Prévia em compartilhamento** (WhatsApp/redes): `og:image` 1200×630 gerada
+  (`public/og-image.jpg`), tags Twitter Card e `preconnect` ao CDN do R2.
+- Catálogo **versionado** (`CATALOG_VERSION`) e tratamento de erros de áudio
+  (AbortError descartado, faixa antiga não marca falha da atual).
 
 ## Como rodar
 
@@ -36,14 +72,18 @@ descartadas automaticamente ao carregar o site.
   `avatar.webp`) ficam em `public/` — vão junto no deploy, sem depender de
   serviço externo — com reserva automática para as cópias no Cloudflare R2
   e, por fim, o gradiente azul/roxo.
-- **Player estilo Spotify** (barra fixa no rodapé, conforme referência):
-  - progresso no topo (parte tocada branca), controles à esquerda
-    (aleatório, anterior, play/pause, próxima, repetir), capa, título/álbum,
-    tempo atual/total;
-  - fila de reprodução, volume com mudo e fechar;
+- **Player**:
+  - desktop: barra fixa no rodapé — progresso no topo (parte tocada branca),
+    controles à esquerda (aleatório, anterior, play/pause, próxima, repetir),
+    capa, título/álbum, tempo atual/total, fila de reprodução, volume com mudo
+    e fechar;
+  - celular: cartão no estilo da **notificação de mídia do Android**
+    (One UI/Spotify) com capa de fundo escurecida e botão de fechar;
   - faixas com **Endereço do áudio (MP3)** tocam o arquivo real do R2; sem
     áudio, o tempo é simulado a partir da duração cadastrada;
-  - **cada faixa tocada incrementa o contador de plays** de verdade.
+  - **cada faixa tocada incrementa o contador de plays** de verdade;
+  - **Media Session API**: controles e capa na notificação/tela de bloqueio do
+    celular, com posição animada e botão de fechar (`stop`).
 - **Faixas** com busca sem acentuação/caixa ("ouro" encontra "Ouro Puro").
 - **Álbuns** em grade + detalhe com faixas ordenadas por posição no álbum.
 - **Favoritos** persistidos por navegador (coração nas tabelas de faixas).
@@ -79,6 +119,9 @@ O catálogo (faixas, álbuns, produtos e configuração do site) também é salv
 ```
 api/
   save-data.js          # função Vercel que grava o catálogo no R2 (pendente de integração)
+scripts/
+  verify-audio-urls.mjs # confere se todos os MP3 cadastrados existem no R2
+  fill-durations.mjs    # preenche as durações reais dos MP3 no mockData.js
 src/
   App.jsx               # estado central, player, CRUD e navegação
   components/
