@@ -75,17 +75,17 @@ export const INITIAL_TRACKS = [
   makeTrack(148, 'Jornada (Elly Matthos)',      'Mentalidade de Ouro Vol. 1', 4, 'mentalidadedeourov1/jornada.mp3', { duration: 154, plays: 4 }),
   makeTrack(149, 'Minha Preta',                 'Mentalidade de Ouro Vol. 1', 5, 'mentalidadedeourov1/minha-preta.mp3', { duration: 212, plays: 2 }),
 
-  // Mentalidade de Ouro Vol. 2
-  makeTrack(155, 'Meio do Tempo',               'Mentalidade de Ouro Vol. 2', 1, 'mentalidadedeourov2/meio-do-tempo.mp3', { duration: 153 }),
-  makeTrack(159, 'Eis a Questão! (feat. Elly Matthos)', 'Mentalidade de Ouro Vol. 2', 2, 'mentalidadedeourov2/eis-a-questao.mp3', { duration: 30 }),
-  makeTrack(152, 'Avance',                      'Mentalidade de Ouro Vol. 2', 3, 'mentalidadedeourov2/avance.mp3', { duration: 88 }),
-  makeTrack(160, 'Toque',                       'Mentalidade de Ouro Vol. 2', 4, 'mentalidadedeourov2/toque.mp3', { duration: 62 }),
-  makeTrack(156, 'Passo a Passo',               'Mentalidade de Ouro Vol. 2', 5, 'mentalidadedeourov2/passo-a-passo.mp3', { duration: 133 }),
-  makeTrack(157, 'Razão vs Coração',            'Mentalidade de Ouro Vol. 2', 6, 'mentalidadedeourov2/razao-vs-coracao.mp3', { duration: 187 }),
-  makeTrack(153, 'Identidade?',                 'Mentalidade de Ouro Vol. 2', 7, 'mentalidadedeourov2/identidade.mp3', { duration: 130 }),
-  makeTrack(158, 'Relento',                     'Mentalidade de Ouro Vol. 2', 8, 'mentalidadedeourov2/relento.mp3', { duration: 78 }),
-  makeTrack(154, 'Inversão de Valores (feat. Elly Matthos)', 'Mentalidade de Ouro Vol. 2', 9, 'mentalidadedeourov2/inversao-de-valores.mp3', { duration: 151 }),
-  makeTrack(161, 'Uma Canção',                  'Mentalidade de Ouro Vol. 2', 10, 'mentalidadedeourov2/uma-cancao.mp3', { duration: 145 }),
+    // Mentalidade de Ouro Vol. 2
+  makeTrack(155, 'Meio do Tempo',                              'Mentalidade de Ouro Vol. 2', 1,  'mentalidadedeourov2/meio-do-tempo.mp3', { duration: 153 }),
+  makeTrack(159, 'Eis a Questão! (feat. Elly Matthos)',        'Mentalidade de Ouro Vol. 2', 2,  'mentalidadedeourov2/eis-a-questao.mp3', { duration: 74 }),
+  makeTrack(152, 'Avance',                                     'Mentalidade de Ouro Vol. 2', 3,  'mentalidadedeourov2/avance.mp3', { duration: 89 }),
+  makeTrack(160, 'Toque',                                      'Mentalidade de Ouro Vol. 2', 4,  'mentalidadedeourov2/toque.mp3', { duration: 63 }),
+  makeTrack(156, 'Passo a Passo',                              'Mentalidade de Ouro Vol. 2', 5,  'mentalidadedeourov2/passo-a-passo.mp3', { duration: 76 }),
+  makeTrack(157, 'Razão vs Coração',                           'Mentalidade de Ouro Vol. 2', 6,  'mentalidadedeourov2/razao-vs-coracao.mp3', { duration: 96 }),
+  makeTrack(153, 'Identidade?',                                'Mentalidade de Ouro Vol. 2', 7,  'mentalidadedeourov2/identidade.mp3', { duration: 130 }),
+  makeTrack(158, 'Relento',                                    'Mentalidade de Ouro Vol. 2', 8,  'mentalidadedeourov2/relento.mp3', { duration: 78 }),
+  makeTrack(154, 'Inversão de Valores (feat. Elly Matthos)',   'Mentalidade de Ouro Vol. 2', 9,  'mentalidadedeourov2/inversao-de-valores.mp3', { duration: 151 }),
+  makeTrack(161, 'Uma Canção',                                 'Mentalidade de Ouro Vol. 2', 10, 'mentalidadedeourov2/uma-cancao.mp3', { duration: 145 }),
 
   // Mentalidade de Ouro Vol. 3
   makeTrack(165, 'Mentalidade de Ouro',         'Mentalidade de Ouro Vol. 3', 1, 'mentalidadedeourov3/mentalidade-de-ouro.mp3', { duration: 163 }),
