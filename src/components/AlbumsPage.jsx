@@ -24,9 +24,15 @@ export default function AlbumsPage({
   const coverOf = (album) => album.cover || albumPlaceholder(album.title);
 
   const album = albums.find((a) => a.id === selectedAlbumId) || null;
+  // Relacionamento por albumId (estável em renomeação); fallback ao título
+  // para dados locais criados antes de albumId existir.
   const albumTracks = album
     ? tracks
-        .filter((t) => t.album === album.title && t.published !== false)
+        .filter(
+          (t) =>
+            (t.albumId === album.id || (t.albumId == null && t.album === album.title)) &&
+            t.published !== false
+        )
         .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
     : [];
 
@@ -104,7 +110,9 @@ export default function AlbumsPage({
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
           {publishedAlbums.map((album) => {
             const count = tracks.filter(
-              (t) => t.album === album.title && t.published !== false
+              (t) =>
+                (t.albumId === album.id || (t.albumId == null && t.album === album.title)) &&
+                t.published !== false
             ).length;
             return (
               <button

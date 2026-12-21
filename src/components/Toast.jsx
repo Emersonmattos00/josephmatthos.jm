@@ -1,11 +1,14 @@
 import React, { useEffect, useRef } from 'react';
-import { CheckCircle2, AlertCircle, Info } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 
 const STYLES = {
   success: { icon: CheckCircle2, border: 'border-emerald-500/40', iconClass: 'text-emerald-400' },
   error: { icon: AlertCircle, border: 'border-red-500/40', iconClass: 'text-red-400' },
   info: { icon: Info, border: 'border-purple-500/40', iconClass: 'text-purple-300' },
 };
+
+/** Limite de caracteres do texto da notificação (o texto integral fica no title). */
+const MAX_CHARS = 200;
 
 /**
  * Notificação flutuante única (padrão toast) com região aria-live,
@@ -29,6 +32,10 @@ export default function Toast({ toast, playerActive }) {
   if (!toast) return null;
 
   const { icon: Icon, border, iconClass } = STYLES[toast.type] || STYLES.info;
+  const text =
+    toast.message.length > MAX_CHARS
+      ? `${toast.message.slice(0, MAX_CHARS).trimEnd()}…`
+      : toast.message;
 
   return (
     <div
@@ -42,7 +49,20 @@ export default function Toast({ toast, playerActive }) {
         className={`flex items-center gap-2.5 bg-[#18181c] border ${border} rounded-xl px-4 py-3 shadow-2xl max-w-xs sm:max-w-sm`}
       >
         <Icon className={`w-4 h-4 shrink-0 ${iconClass}`} aria-hidden="true" />
-        <p className="text-xs text-white leading-snug">{toast.message}</p>
+        <p
+          className="text-xs text-white leading-snug break-words"
+          title={toast.message}
+        >
+          {text}
+        </p>
+        <button
+          type="button"
+          onClick={toast.onExpire}
+          aria-label="Fechar notificação"
+          className="shrink-0 -mr-1 w-6 h-6 rounded-md flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/10 transition"
+        >
+          <X className="w-3.5 h-3.5" aria-hidden="true" />
+        </button>
       </div>
     </div>
   );
