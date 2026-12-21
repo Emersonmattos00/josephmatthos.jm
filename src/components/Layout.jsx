@@ -111,16 +111,21 @@ export default function Layout({
       aria-label={`Início — ${artistName}`}
     >
       {avatar('w-10 h-10', 'w-5 h-5')}
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <span className="block font-bold text-sm text-white tracking-tight truncate">
           {artistName}
         </span>
-        {currentTrackTitle && (
+        {currentTrackTitle ? (
           <span
-            className="block text-[10px] text-purple-300 truncate"
-            title={currentTrackTitle}
+            className="mt-0.5 flex items-center gap-1.5 text-[11px] text-purple-300 truncate"
+            title={`Tocando agora: ${currentTrackTitle}`}
           >
-            ▶ {currentTrackTitle}
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse shrink-0" />
+            <span className="truncate">{currentTrackTitle}</span>
+          </span>
+        ) : (
+          <span className="block text-[10px] text-zinc-500 truncate">
+            Nenhuma faixa tocando
           </span>
         )}
       </div>
@@ -167,8 +172,12 @@ export default function Layout({
           <div className="min-w-0">
             <span className="block font-bold text-sm truncate">{artistName}</span>
             {currentTrackTitle && (
-              <span className="block text-[10px] text-purple-300 truncate">
-                ▶ {currentTrackTitle}
+              <span
+                className="flex items-center gap-1 text-[10px] text-purple-300 truncate"
+                title={`Tocando agora: ${currentTrackTitle}`}
+              >
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse shrink-0" />
+                <span className="truncate">{currentTrackTitle}</span>
               </span>
             )}
           </div>
