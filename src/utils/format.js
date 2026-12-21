@@ -38,7 +38,11 @@ export function parseDuration(duration) {
     .split(':')
     .map((part) => Number(part));
 
-  if (parts.some((n) => Number.isNaN(n))) return 0;
+  if (!parts.length || parts.some((n) => Number.isNaN(n) || n < 0)) return 0;
+  // Formato convencional m:ss / h:mm:ss: o último componente (segundos) vai
+  // de 0 a 59. "4:90" não é uma duração válida — dado errado, retorna 0.
+  // (Duração 0 no player não encadeia faixas instantaneamente; há guard.)
+  if (parts.length >= 2 && parts[parts.length - 1] >= 60) return 0;
 
   const total = parts.reduce((acc, part) => acc * 60 + part, 0);
   return Math.max(0, total);
