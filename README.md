@@ -4,10 +4,49 @@ Site oficial do artista **Joseph Matthos** — catálogo de faixas e álbuns com
 de música, favoritos, loja oficial e painel administrativo, tudo em uma SPA
 React + Vite + Tailwind CSS.
 
-Versão 2.2.1 — resultado da **auditoria completa** do código (2ª rodada): todos os
-bugs encontrados foram corrigidos e as melhorias abaixo foram implementadas.
-Acesso restrito ao administrador, catálogo real servido do Cloudflare R2
-(áudios MP3, capas e imagens) e arte `tema.webp` na tela de entrada.
+Versão 2.3.0 — **Fase 1 (Estabilização)** da auditoria técnica executada e
+concluída: site aberto ao público (visitante navega, ouve e favorita; só o
+Painel exige o login do administrador), sistema de persistência corrigido,
+catálogo validado endereço por endereço no R2 e player aprimorado.
+Autenticação real com servidor, banco de dados central e streaming protegido
+ficam para as Fases 2–3 (infraestrutura e monetização).
+
+### Corrigido na Fase 1
+- **Acesso público ao catálogo**: antes o site inteiro exigia login do
+  administrador — visitante não conseguia nem ver as faixas. Agora o
+  visitante navega por Início, Faixas, Álbuns, Favoritos e Loja; o item
+  "Painel" só aparece na sessão do administrador e "Entrar (admin)" abre a
+  tela de acesso sem interromper a música que está tocando.
+- **Botões sociais removidos da tela de acesso**: "Continue com Google /
+  Microsoft" autenticavam como administrador com um clique — qualquer
+  visitante entraria no painel. Voltam apenas com OAuth real (Fase 2).
+- **Persistência administrativa preservada**: ao mudar `CATALOG_VERSION` o
+  navegador não descarta mais o trabalho do painel — um "merge" incorpora o
+  catálogo novo mantendo edições, itens criados pelo admin e exclusões
+  (túmulos em `jm-musica:v2:tombstones`), sem ressuscitar faixas apagadas.
+- **Contagem de plays honesta**: a faixa só contabiliza 1 reprodução após
+  10 s contínuos de execução (clique + troca imediata não conta mais).
+- **Feedback em falhas de `play()`**: rejeições reais (404, rede) mostram
+  toast e caem para o modo simulado; AbortError da troca de faixa continua
+  sendo descartado.
+- **Toast**: id monótono e guard de expiração — notificações antigas não
+  removem mais notificações novas em atualizações rápidas.
+- **Script de verificação reescrito** (`scripts/verify-audio-urls.mjs`):
+  importa `mockData.js` como módulo ESM (fim das falhas de regex com
+  apóstrofos tipo "Let's Go!"), com timeout, retentativas, verificação de
+  capas, relatório de faixas pendentes/durações 30s/caminhos suspeitos.
+
+### Melhorias na Fase 1
+- **Volume e mudo persistidos** no navegador (sobrevivem ao refresh).
+- **Repetição em 3 modos** no player desktop: desligada → repetir fila →
+  repetir faixa atual (ícone `Repeat1`), com `aria-label`/`title` claros.
+- **`og:url` e imagens OG absolutas** para compartilhamento (trocar o domínio
+  em `index.html` se o site ganhar domínio próprio).
+- **`allowedHosts` restrito** no dev/preview do Vite (localhost, hosts do
+  preview e `.vercel.app`) — recomendação de segurança da auditoria.
+- **`format.js` blindado**: moeda/duração inválidas ou negativas viram zero,
+  `uid()` ignora ids não numéricos e o SVG placeholder escapa XML.
+- Menu mobile do visitante sem "Painel" e com botão "Entrar (admin)".
 
 ### Corrigido nesta auditoria
 - **IDs duplicados de faixas** no catálogo publicado (coletânea `The Best Of`
@@ -66,9 +105,13 @@ npm run preview  # serve o build de produção
 
 ## Acesso
 
-O login aceita apenas o e-mail do administrador (`emerson.mattos00@gmail.com`),
-definido em `Login.jsx` e `App.jsx`. Sessões salvas de outros e-mails são
-descartadas automaticamente ao carregar o site.
+O site é **público**: qualquer visitante navega pelo catálogo, ouve as faixas
+com MP3 cadastrado, favorita e compra na loja (demonstração). O **Painel**
+administrativo exige a sessão do administrador — o login aceita apenas o
+e-mail `emerson.mattos00@gmail.com`, definido em `Login.jsx` e `App.jsx`.
+Sessões salvas de outros e-mails são descartadas automaticamente ao carregar
+o site. A autenticação é local (demonstração); validação com servidor entra
+na Fase 2.
 
 ## Funcionalidades
 
