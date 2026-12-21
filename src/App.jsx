@@ -60,10 +60,10 @@ export default function App() {
   const currentTrack = tracks.find((t) => t.id === currentTrackId) || null;
   const isRealAudio = Boolean(currentTrack?.audioUrl) && !audioFailed;
 
-  // Duração total: usa a do áudio real quando carregado; senão cai no catálogo.
-  const totalSec = isRealAudio && audioDuration > 0
-    ? audioDuration
-    : parseDuration(currentTrack?.duration || 0);
+  const totalSec =
+    isRealAudio && audioDuration > 0
+      ? audioDuration
+      : parseDuration(currentTrack?.duration || 0);
 
   // ---- Trava de acesso: descarta sessão salva que não seja do administrador ----
   const isAdminUser =
@@ -113,6 +113,7 @@ export default function App() {
       setCurrentTrackId(track.id);
       setPositionSec(0);
       setAudioDuration(0);
+      setAudioFailed(false);
       setIsPlaying(true);
       setTracks((prev) =>
         prev.map((t) => (t.id === track.id ? { ...t, plays: (t.plays || 0) + 1 } : t))
@@ -197,7 +198,13 @@ export default function App() {
     const audio = audioRef.current;
     if (!audio || !currentTrack || !currentTrack.audioUrl) return;
     if (isPlaying) {
-      audio.play().catch(() => setAudioFailed(true));
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch((err) => {
+          console.warn('play() falhou:', err);
+          setAudioFailed(true);
+        });
+      }
     } else {
       audio.pause();
     }
@@ -217,9 +224,12 @@ export default function App() {
     }
   }, [currentTrackId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Volume sincronizado com o elemento de áudio.
+  // Volume e mute sincronizados com o elemento de áudio.
   useEffect(() => {
-    if (audioRef.current) audioRef.current.volume = muted ? 0 : volume;
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.muted = muted;
+    audio.volume = muted ? 0 : volume;
   }, [volume, muted]);
 
   // Modo simulado: o tempo avança 1s por segundo (sem arquivo de áudio).
@@ -574,7 +584,6 @@ export default function App() {
         ref={audioRef}
         hidden
         preload="metadata"
-        crossOrigin="anonymous"
         onLoadedMetadata={(e) => {
           const d = e.currentTarget.duration;
           if (Number.isFinite(d) && d > 0) {
@@ -589,6 +598,8 @@ export default function App() {
               );
             }
           }
+          e.currentTarget.muted = muted;
+          e.currentTarget.volume = muted ? 0 : volume;
         }}
         onDurationChange={(e) => {
           const d = e.currentTarget.duration;
@@ -596,7 +607,8 @@ export default function App() {
         }}
         onTimeUpdate={(e) => setPositionSec(e.target.currentTime)}
         onEnded={handleEnded}
-        onError={() => {
+        onError={(e) => {
+          console.warn('Erro no áudio:', currentTrack?.audioUrl, e);
           if (!currentTrack?.audioUrl) return;
           setAudioFailed(true);
           showToast('Não foi possível carregar o áudio — player em modo simulado.', 'info');
