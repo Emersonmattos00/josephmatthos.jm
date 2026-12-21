@@ -580,6 +580,17 @@ export const INITIAL_TRACKS = [
 ];
 
 // ------------------------------------------------------------
+// RELACIONAMENTO FAIXA → ÁLBUM POR IDENTIFICADOR
+// `albumId` é a chave do relacionamento (estável em renomeações); o campo
+// `album` (texto) permanece apenas para exibição. Anexado programaticamente
+// a partir do título — a importação ESM garante as 433 faixas mapeadas.
+// ------------------------------------------------------------
+const albumIdByTitle = new Map(INITIAL_ALBUMS.map((a) => [a.title, a.id]));
+INITIAL_TRACKS.forEach((t) => {
+  t.albumId = albumIdByTitle.get(t.album) ?? null;
+});
+
+// ------------------------------------------------------------
 // PRODUTOS, PEDIDOS E CONFIGURAÇÃO DO SITE
 // ------------------------------------------------------------
 export const INITIAL_PRODUCTS = [
