@@ -483,7 +483,7 @@ export const INITIAL_TRACKS = [
   makeTrack(7,  'Sociedade Vazia',              'A Lógica da Consciência', 10, 'alogicadaconsciencia/sociedade-vazia.mp3', { duration: 129 }),
 
     // O Elo da Trajetória
-  makeTrack(416, 'Sonho e Durmo (feat. Elly Matthos)', 'O Elo da Trajetória', 1,  'oelodatrajetoria/durmo-e-sonho.mp3', { duration: 194 }),
+  makeTrack(416, 'Sonho e Durmo (feat. Elly Matthos)', 'O Elo da Trajetória', 1,  'oelodatrajetoria/sonho-e-durmo.mp3', { duration: 194 }),
   makeTrack(402, 'A Questão!',                         'O Elo da Trajetória', 2,  'oelodatrajetoria/a-questao.mp3', { duration: 129 }),
   makeTrack(414, 'Resposta no Muro',                   'O Elo da Trajetória', 3,  'oelodatrajetoria/resposta-no-muro.mp3', { duration: 218 }),
   makeTrack(401, 'A Lucidez Não Se Curva',             'O Elo da Trajetória', 4,  'oelodatrajetoria/a-lucidez-nao-se-curva.mp3', { duration: 267 }),
@@ -557,7 +557,7 @@ export const INITIAL_TRACKS = [
   makeTrack(502, 'A Regua é de Quem?',                   'The Best Of Joseph Matthos', 3, 'conexaoperdida/a-regua-de-quem.mp3', { duration: 281 }),
   makeTrack(503, 'Ainda dá Tempo',                       'The Best Of Joseph Matthos', 4, 'aindadatempo/ainda-da-tempo.mp3', { duration: 187 }),
   makeTrack(504, 'Minha Preta',                          'The Best Of Joseph Matthos', 5, 'mentalidadedeourothebest/minha-preta-tb.mp3', { duration: 212 }),
-  makeTrack(505, 'Sonho e Durmo',                        'The Best Of Joseph Matthos', 6, 'oelodatrajetoria/durmo-e-sonho.mp3', { duration: 194 }),
+  makeTrack(505, 'Sonho e Durmo',                        'The Best Of Joseph Matthos', 6, 'oelodatrajetoria/sonho-e-durmo.mp3', { duration: 194 }),
   makeTrack(506, 'Sem Elo, Sem Direção',                 'The Best Of Joseph Matthos', 7, 'oelodatrajetoria/sem-elo-sem-direcao.mp3', { duration: 236 }),
   makeTrack(507, 'Pare de Morrer Vivendo',               'The Best Of Joseph Matthos', 8, 'oelodatrajetoria/pare-de-morrer-vivendo.mp3', { duration: 266 }),
   makeTrack(508, 'Não Pare de Viver',                    'The Best Of Joseph Matthos', 9, 'oelodatrajetoria/nao-pare-de-viver.mp3', { duration: 271 }),
