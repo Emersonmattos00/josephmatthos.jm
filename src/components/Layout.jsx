@@ -12,15 +12,11 @@ import {
   X,
 } from 'lucide-react';
 
-/**
- * Imagens de identidade visual: assets locais empacotados em public/
- * (garantidos no deploy) com fallback para as cópias no Cloudflare R2.
- */
-const AVATAR_LOCAL = '/avatar.webp';
-const AVATAR_REMOTE =
+const AVATAR_URL =
   'https://pub-9eaf26fd8c784a62bae2457a45edc7d2.r2.dev/assets/img/avatar.webp';
 
-const WATERMARK_URL = '/tema.webp';
+const WATERMARK_URL =
+  'https://pub-9eaf26fd8c784a62bae2457a45edc7d2.r2.dev/assets/img/tema.webp';
 
 const NAV_ITEMS = [
   { id: 'home', label: 'Início', icon: Home },
@@ -38,10 +34,11 @@ export default function Layout({
   artistName,
   userEmail,
   hasPlayer,
+  currentTrackTitle,
   children,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [avatarSrc, setAvatarSrc] = useState(AVATAR_LOCAL);
+  const [avatarError, setAvatarError] = useState(false);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -58,14 +55,12 @@ export default function Layout({
   };
 
   const avatar = (sizeClass = 'w-8 h-8', iconClass = 'w-4 h-4') => {
-    if (avatarSrc) {
+    if (!avatarError) {
       return (
         <img
-          src={avatarSrc}
+          src={AVATAR_URL}
           alt={artistName}
-          onError={() =>
-            setAvatarSrc(avatarSrc === AVATAR_LOCAL ? AVATAR_REMOTE : null)
-          }
+          onError={() => setAvatarError(true)}
           className={`${sizeClass} rounded-lg object-cover border border-[#2c2c34] shadow shrink-0`}
         />
       );
@@ -107,7 +102,7 @@ export default function Layout({
   const logo = (variant) => (
     <div
       onClick={() => navigate('home')}
-      className="p-5 flex items-center gap-2.5 cursor-pointer"
+      className="p-5 flex items-center gap-3 cursor-pointer"
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
@@ -115,8 +110,20 @@ export default function Layout({
       }}
       aria-label={`Início — ${artistName}`}
     >
-      {avatar('w-9 h-9', 'w-4 h-4')}
-      <span className="font-bold text-sm text-white tracking-tight">{artistName}</span>
+      {avatar('w-10 h-10', 'w-5 h-5')}
+      <div className="min-w-0">
+        <span className="block font-bold text-sm text-white tracking-tight truncate">
+          {artistName}
+        </span>
+        {currentTrackTitle && (
+          <span
+            className="block text-[10px] text-purple-300 truncate"
+            title={currentTrackTitle}
+          >
+            ▶ {currentTrackTitle}
+          </span>
+        )}
+      </div>
     </div>
   );
 
@@ -155,9 +162,16 @@ export default function Layout({
 
       {/* Barra superior (somente mobile) */}
       <header className="lg:hidden fixed top-0 inset-x-0 z-40 h-14 bg-[#111114]/95 backdrop-blur border-b border-[#1f1f24] flex items-center justify-between px-4">
-        <div className="flex items-center gap-2.5">
-          {avatar('w-7 h-7', 'w-3.5 h-3.5')}
-          <span className="font-bold text-sm">{artistName}</span>
+        <div className="flex items-center gap-2.5 min-w-0">
+          {avatar('w-8 h-8', 'w-4 h-4')}
+          <div className="min-w-0">
+            <span className="block font-bold text-sm truncate">{artistName}</span>
+            {currentTrackTitle && (
+              <span className="block text-[10px] text-purple-300 truncate">
+                ▶ {currentTrackTitle}
+              </span>
+            )}
+          </div>
         </div>
         <button
           type="button"
@@ -214,7 +228,7 @@ export default function Layout({
 
       {/* Conteúdo principal */}
       <main className="flex-1 min-h-screen overflow-y-auto relative z-10">
-        <div className={`pt-14 lg:pt-0 ${hasPlayer ? 'pb-56 sm:pb-28' : 'pb-6'}`}>{children}</div>
+        <div className={`pt-14 lg:pt-0 ${hasPlayer ? 'pb-28' : 'pb-6'}`}>{children}</div>
       </main>
     </div>
   );
