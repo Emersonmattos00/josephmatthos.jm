@@ -4,7 +4,7 @@ Site oficial do artista **Joseph Matthos** — catálogo de faixas e álbuns com
 de música, favoritos, loja oficial e painel administrativo, tudo em uma SPA
 React + Vite + Tailwind CSS.
 
-Versão 2.2.0 — resultado da **auditoria completa** do código (2ª rodada): todos os
+Versão 2.2.1 — resultado da **auditoria completa** do código (2ª rodada): todos os
 bugs encontrados foram corrigidos e as melhorias abaixo foram implementadas.
 Acesso restrito ao administrador, catálogo real servido do Cloudflare R2
 (áudios MP3, capas e imagens) e arte `tema.webp` na tela de entrada.
@@ -44,6 +44,11 @@ Acesso restrito ao administrador, catálogo real servido do Cloudflare R2
   (`public/og-image.jpg`), tags Twitter Card e `preconnect` ao CDN do R2.
 - Catálogo **versionado** (`CATALOG_VERSION`) e tratamento de erros de áudio
   (AbortError descartado, faixa antiga não marca falha da atual).
+- **Favicon com o avatar do artista**: o ícone azul de música da aba do
+  navegador (e do aviso "esta guia está reproduzindo áudio" do Chrome) foi
+  substituído pelo avatar de Joseph Matthos — `favicon.ico` multiresolução,
+  PNGs 16/32/48/96 e `apple-touch-icon.png` gerados a partir de
+  `public/avatar.webp`.
 
 ## Como rodar
 
