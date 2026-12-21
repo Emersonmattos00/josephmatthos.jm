@@ -4,12 +4,36 @@ Site oficial do artista **Joseph Matthos** — catálogo de faixas e álbuns com
 de música, favoritos, loja oficial e painel administrativo, tudo em uma SPA
 React + Vite + Tailwind CSS.
 
-Versão 2.3.0 — **Fase 1 (Estabilização)** da auditoria técnica executada e
-concluída: site aberto ao público (visitante navega, ouve e favorita; só o
+Versão 2.3.1 — **Fase 1 (Estabilização)** da auditoria técnica executada e
+concluída, incluindo a continuação (persistência, dados e regras de negócio):
+site aberto ao público (visitante navega, ouve e favorita; só o
 Painel exige o login do administrador), sistema de persistência corrigido,
-catálogo validado endereço por endereço no R2 e player aprimorado.
+catálogo validado endereço por endereço no R2, relacionamento faixa→álbum por
+`albumId` e player aprimorado.
 Autenticação real com servidor, banco de dados central e streaming protegido
 ficam para as Fases 2–3 (infraestrutura e monetização).
+
+### Corrigido na continuação da auditoria (13–15)
+- **Álbum oculto não vaza mais faixas**: a fila de reprodução e a página de
+  Faixas agora respeitam também a publicação do álbum (por `albumId`, com
+  fallback ao título) — antes `t.published !== false` olhava só a faixa.
+- **Relacionamento faixa→álbum por `albumId`**: os 433 registros recebem o
+  id do álbum no catálogo; renomear/excluir álbum usa o id (estável) e o
+  texto `album` fica só para exibição. Faixas criadas no painel recebem
+  `albumId` automaticamente.
+- **Compra sem duplo clique**: trava por produto (1 s), verificação de
+  estoque no estado atual, id do pedido com verificação de colisão e
+  decremento que nunca fica negativo. Reserva de estoque transacional no
+  backend continua para a Fase C.
+- **Favoritos órfãos podados**: ids que não existem mais no catálogo são
+  removidos automaticamente ao carregar/atualizar.
+- **`parseDuration` estrito**: `"4:90"` (segundos ≥ 60) retorna 0 e durações
+  negativas são rejeitadas; o fim da faixa simulada tem guard para duração
+  zerada — não encadeia faixas em cascata.
+- **Toast com botão de fechar**, limite de 200 caracteres (texto integral no
+  `title`) e quebra de palavra para telas pequenas.
+- **Busca de faixas persistente** (sobrevive à navegação) + **filtro de
+  disponibilidade**: Todas / Com áudio (MP3) / Modo simulado.
 
 ### Corrigido na Fase 1
 - **Acesso público ao catálogo**: antes o site inteiro exigia login do

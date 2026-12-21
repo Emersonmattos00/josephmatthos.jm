@@ -1,9 +1,34 @@
-# Relatório da Fase 1 — Estabilização (v2.3.0)
+# Relatório da Fase 1 — Estabilização (v2.3.1)
 
-Execução integral da Fase 1 do plano de correção, sobre os arquivos originais,
-sem eliminar funcionalidades existentes. Este relatório lista o que foi
-corrigido, o que foi validado no catálogo (com o R2 acessível) e os testes
-realizados em navegador real.
+Execução integral da Fase 1 do plano de correção — incluindo a continuação
+da auditoria (persistência, dados e regras de negócio) — sobre os arquivos
+originais, sem eliminar funcionalidades existentes. Este relatório lista o
+que foi corrigido, o que foi validado no catálogo (com o R2 acessível) e os
+testes realizados em navegador real.
+
+## 0. Continuação da auditoria (itens 13–15) — implementado e testado
+
+Itens já cobertos pela v2.3.0 (confirmados): 13.1 (versionamento que apagava
+alterações — substituído pelo merge com túmulos), 13.2 parcial (moeda,
+segundos, uid, escape do SVG), 15.2 (contagem de plays — agora pós-10 s) e
+15.3 (repetição em três estados). Novos na v2.3.1:
+
+| # | Correção | Teste realizado |
+| - | -------- | --------------- |
+| 15.1 | Faixas de álbum oculto saem da fila e da página de Faixas (por `albumId` + fallback título) | Álbum "Mundo Atual" marcado `published: false` via localStorage → contagem 433 → 423 faixas na página |
+| 15.4/13.6 | Relacionamento por `albumId`: 433/433 faixas mapeadas no mockData; renomeação/exclusão de álbum pelo id; `saveTrack` resolve `albumId` automaticamente | Import ESM: `albumId != null` em 433 de 433 |
+| 15.5 | Compra: trava anti-duplo-clique por produto (1 s), estoque nunca negativo (`Math.max(0, …)`), id do pedido com checagem de colisão | Revisão de código + fluxo de compra funcionando |
+| 13.4 | Favoritos órfãos podados ao carregar | Favorito inexistente (id 999999) injetado → removido no reload |
+| 13.2 | `parseDuration` estrito: `"4:90"` → 0, negativos → 0; guard `dur > 0` no fim simulado (sem cascata) | Teste direto: `4:90→0`, `4:03→243`, `1:02:03→3723`, `-3:00→0` |
+| 13.3 | Toast: botão "Fechar notificação", limite de 200 caracteres + `title` integral, `break-words` | Toast aberto → botão fechar clica → toast some |
+| 13.5 | Busca de faixas persistente + filtro de disponibilidade (Todas/Com áudio/Modo simulado) | Busca "aprendizado" sobrevive a navegação (localStorage) |
+
+Observação: "Tocar álbum" toca a 1ª faixa e a fila global segue a ordem do
+catálogo (álbuns em sequência) — comportamento mantido; fila contextual por
+álbum fica para a Fase B de interface. Regras de negócio que exigem backend
+(carrinho, reserva de estoque, estorno, comprovante, histórico central)
+permanecem documentadas para a Fase C — nenhuma venda deve ser tratada como
+receita real nesta versão demonstrativa.
 
 ## 1. Correções implementadas (código)
 
