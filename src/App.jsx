@@ -21,13 +21,6 @@ import {
 const PAGES = ['home', 'tracks', 'albums', 'favorites', 'store', 'admin'];
 const ADMIN_EMAIL = 'emerson.mattos00@gmail.com';
 
-/**
- * Aplicação principal. Centraliza todo o estado (antes espalhado/duplicado),
- * persiste os dados no localStorage (sobrevivem ao F5) e alimenta o player,
- * a loja e o painel administrativo.
- *
- * Acesso restrito: apenas o e-mail do administrador pode autenticar.
- */
 export default function App() {
   // ---- Estado persistido (localStorage) ----
   const [user, setUser] = useLocalStorage('user', null);
@@ -55,10 +48,17 @@ export default function App() {
   const [volume, setVolume] = useState(0.8);
   const [muted, setMuted] = useState(false);
   const [audioFailed, setAudioFailed] = useState(false);
+  const [audioDuration, setAudioDuration] = useState(0);
   const audioRef = useRef(null);
+  const preloadRef = useRef(null);
 
   const currentTrack = tracks.find((t) => t.id === currentTrackId) || null;
   const isRealAudio = Boolean(currentTrack?.audioUrl) && !audioFailed;
+
+  const totalSec =
+    isRealAudio && audioDuration > 0
+      ? audioDuration
+      : parseDuration(currentTrack?.duration || 0);
 
   // ---- Trava de acesso: descarta sessão salva que não seja do administrador ----
   const isAdminUser =
@@ -107,6 +107,8 @@ export default function App() {
       if (!track) return;
       setCurrentTrackId(track.id);
       setPositionSec(0);
+      setAudioDuration(0);
+      setAudioFailed(false);
       setIsPlaying(true);
       setTracks((prev) =>
         prev.map((t) => (t.id === track.id ? { ...t, plays: (t.plays || 0) + 1 } : t))
@@ -173,7 +175,6 @@ export default function App() {
   );
 
   const goToPrev = useCallback(() => {
-    // Comportamento padrão de players: mais de 3s, volta ao início da faixa.
     if (positionSec > 3) {
       handleSeek(0);
       return;
@@ -187,32 +188,71 @@ export default function App() {
 
   const handleEnded = useCallback(() => goToNext(true), [goToNext]);
 
-  // Controle de play/pause do áudio real.
+  // Controle de play/pause do áudio real (evita duplo play).
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio || !currentTrack || !currentTrack.audioUrl) return;
     if (isPlaying) {
-      audio.play().catch(() => setAudioFailed(true));
+      if (audio.paused) {
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch((err) => {
+            console.warn('play() falhou:', err);
+            if (err?.name !== 'NotAllowedError') setAudioFailed(true);
+          });
+        }
+      }
     } else {
       audio.pause();
     }
-  }, [isPlaying, currentTrackId, audioFailed]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isPlaying, audioFailed, currentTrack, currentTrackId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Troca de faixa: recarrega a fonte de áudio (ou remove, no modo simulado).
+  // Troca de faixa: define src, carrega e já toca se isPlaying.
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
     setAudioFailed(false);
-    if (currentTrack?.audioUrl) {
-      audio.src = currentTrack.audioUrl;
-    } else {
+    setAudioDuration(0);
+
+    if (!currentTrack?.audioUrl) {
       audio.removeAttribute('src');
+      return;
+    }
+
+    audio.src = currentTrack.audioUrl;
+    audio.load();
+
+    if (isPlaying) {
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch((err) => {
+          console.warn('play() falhou:', err);
+          if (err?.name !== 'NotAllowedError') setAudioFailed(true);
+        });
+      }
     }
   }, [currentTrackId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Volume sincronizado com o elemento de áudio.
+  // Pré-carrega a próxima faixa da fila para reduzir o delay.
   useEffect(() => {
-    if (audioRef.current) audioRef.current.volume = muted ? 0 : volume;
+    const pre = preloadRef.current;
+    if (!pre) return;
+    const idx = playableQueue.findIndex((t) => t.id === currentTrackId);
+    const next = idx !== -1 ? playableQueue[idx + 1] : null;
+    if (next?.audioUrl) {
+      pre.src = next.audioUrl;
+      pre.load();
+    } else {
+      pre.removeAttribute('src');
+    }
+  }, [currentTrackId, playableQueue]);
+
+  // Volume e mute sincronizados com o elemento de áudio.
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.muted = muted;
+    audio.volume = muted ? 0 : volume;
   }, [volume, muted]);
 
   // Modo simulado: o tempo avança 1s por segundo (sem arquivo de áudio).
@@ -224,14 +264,15 @@ export default function App() {
 
   // Fim da faixa (simulada): encadeia a próxima conforme repeat/shuffle.
   useEffect(() => {
-    if (!currentTrack || !isPlaying) return;
+    if (!currentTrack || !isPlaying || isRealAudio) return;
     if (positionSec >= parseDuration(currentTrack.duration)) handleEnded();
-  }, [positionSec, currentTrackId, isPlaying, handleEnded]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [positionSec, currentTrackId, isPlaying, isRealAudio, handleEnded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const closePlayer = () => {
     setCurrentTrackId(null);
     setIsPlaying(false);
     setPositionSec(0);
+    setAudioDuration(0);
     setAudioFailed(false);
   };
 
@@ -271,7 +312,7 @@ export default function App() {
     showToast(has ? 'Removido dos favoritos.' : 'Adicionado aos favoritos!', has ? 'info' : 'success');
   };
 
-  // ---- Loja: fluxo de compra (estoque + pedido + feedback) ----
+  // ---- Loja ----
   const buyProduct = (product) => {
     if (product.stock <= 0) {
       showToast('Produto esgotado.', 'error');
@@ -312,7 +353,6 @@ export default function App() {
 
   const saveAlbum = (data, id) => {
     if (id) {
-      // Renomeia o álbum nas faixas que o referenciam.
       const old = albums.find((a) => a.id === id);
       setTracks((prev) =>
         prev.map((t) => (t.album === old?.title ? { ...t, album: data.title } : t))
@@ -376,6 +416,70 @@ export default function App() {
   };
 
   const safePage = PAGES.includes(page) ? page : 'home';
+
+  // ---- Media Session API (notificações do celular) ----
+  useEffect(() => {
+    if (!('mediaSession' in navigator)) return;
+    const ms = navigator.mediaSession;
+
+    if (!currentTrack) {
+      ms.metadata = null;
+      ms.playbackState = 'none';
+      return undefined;
+    }
+
+    const coverUrl = coverFor(currentTrack) || '';
+    ms.metadata = new window.MediaMetadata({
+      title: currentTrack.title || 'Joseph Matthos',
+      artist: currentTrack.album || 'Joseph Matthos',
+      album: currentTrack.album || 'Joseph Matthos',
+      artwork: coverUrl
+        ? [
+            { src: coverUrl, sizes: '96x96', type: 'image/webp' },
+            { src: coverUrl, sizes: '128x128', type: 'image/webp' },
+            { src: coverUrl, sizes: '256x256', type: 'image/webp' },
+            { src: coverUrl, sizes: '512x512', type: 'image/webp' },
+          ]
+        : [],
+    });
+
+    ms.playbackState = isPlaying ? 'playing' : 'paused';
+
+    const safeSet = (action, handler) => {
+      try {
+        ms.setActionHandler(action, handler);
+      } catch {
+        /* ação não suportada */
+      }
+    };
+
+    safeSet('play', () => setIsPlaying(true));
+    safeSet('pause', () => setIsPlaying(false));
+    safeSet('previoustrack', () => goToPrev());
+    safeSet('nexttrack', () => goToNext(false));
+    safeSet('seekbackward', (d) => handleSeek(Math.max(0, positionSec - (d?.seekOffset || 10))));
+    safeSet('seekforward', (d) => handleSeek(Math.min(totalSec, positionSec + (d?.seekOffset || 10))));
+    safeSet('seekto', (d) => { if (d?.seekTime != null) handleSeek(d.seekTime); });
+    safeSet('stop', () => { setIsPlaying(false); closePlayer(); });
+
+    return () => {
+      ['play', 'pause', 'previoustrack', 'nexttrack', 'seekbackward', 'seekforward', 'seekto', 'stop'].forEach((a) => {
+        try { ms.setActionHandler(a, null); } catch {}
+      });
+    };
+  }, [currentTrack, isPlaying, positionSec, totalSec, goToPrev, goToNext, handleSeek, closePlayer, coverFor]);
+
+  useEffect(() => {
+    if (!('mediaSession' in navigator)) return;
+    if (!currentTrack || !Number.isFinite(totalSec) || totalSec <= 0) return;
+    try {
+      navigator.mediaSession.setPositionState({
+        duration: totalSec,
+        playbackRate: 1,
+        position: Math.min(Math.max(positionSec, 0), totalSec),
+      });
+    } catch {}
+  }, [currentTrack, positionSec, totalSec]);
 
   // ---- Render ----
   if (!user || !isAdminUser) {
@@ -498,19 +602,44 @@ export default function App() {
         </footer>
       </Layout>
 
-      {/* Elemento de áudio: usado apenas quando a faixa tem MP3 cadastrado */}
+      {/* Elemento de áudio principal */}
       <audio
         ref={audioRef}
         hidden
-        preload="none"
+        preload="auto"
+        onLoadedMetadata={(e) => {
+          const d = e.currentTarget.duration;
+          if (Number.isFinite(d) && d > 0) {
+            setAudioDuration(d);
+            if (currentTrackId) {
+              setTracks((prev) =>
+                prev.map((t) =>
+                  t.id === currentTrackId && Math.round(t.duration || 0) !== Math.round(d)
+                    ? { ...t, duration: Math.round(d) }
+                    : t
+                )
+              );
+            }
+          }
+          e.currentTarget.muted = muted;
+          e.currentTarget.volume = muted ? 0 : volume;
+        }}
+        onDurationChange={(e) => {
+          const d = e.currentTarget.duration;
+          if (Number.isFinite(d) && d > 0) setAudioDuration(d);
+        }}
         onTimeUpdate={(e) => setPositionSec(e.target.currentTime)}
         onEnded={handleEnded}
-        onError={() => {
+        onError={(e) => {
+          console.warn('Erro no áudio:', currentTrack?.audioUrl, e);
           if (!currentTrack?.audioUrl) return;
           setAudioFailed(true);
           showToast('Não foi possível carregar o áudio — player em modo simulado.', 'info');
         }}
       />
+
+      {/* Pré-carregamento da próxima faixa */}
+      <audio ref={preloadRef} hidden preload="auto" />
 
       {playerTrack && (
         <PlayerBar
@@ -518,7 +647,7 @@ export default function App() {
           queue={playableQueue}
           isPlaying={isPlaying}
           positionSec={positionSec}
-          totalSec={parseDuration(currentTrack.duration)}
+          totalSec={totalSec}
           onTogglePlay={() => setIsPlaying((p) => !p)}
           onNext={() => goToNext(false)}
           onPrev={goToPrev}
