@@ -595,6 +595,7 @@ export default function App() {
         artistName={siteConfig.artistName}
         userEmail={user.email}
         hasPlayer={Boolean(playerTrack)}
+        currentTrackTitle={currentTrack?.title || ''}
       >
         {renderPage()}
         <footer className="px-4 sm:px-6 lg:px-8 py-6 text-[11px] text-zinc-500 max-w-6xl mx-auto">
