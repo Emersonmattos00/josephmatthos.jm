@@ -10,7 +10,7 @@ body {
 
 /* Foco visível para navegação por teclado (antes inexistente no projeto) */
 :focus-visible {
-  outline: 2px solid #7c3aed;
+  outline: 2px solid #3aed7f;
   outline-offset: 2px;
 }
 
