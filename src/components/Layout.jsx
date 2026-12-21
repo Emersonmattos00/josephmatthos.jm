@@ -8,6 +8,7 @@ import {
   ShoppingBag,
   Settings,
   LogOut,
+  LogIn,
   Menu,
   X,
 } from 'lucide-react';
@@ -35,6 +36,8 @@ export default function Layout({
   currentPage,
   setCurrentPage,
   onLogout,
+  onNavigate,
+  isAdmin = false,
   artistName,
   userEmail,
   hasPlayer,
@@ -57,6 +60,9 @@ export default function Layout({
     setCurrentPage(page);
     setMenuOpen(false);
   };
+
+  // Visitantes não veem o Painel — ele exige a sessão do administrador.
+  const visibleNavItems = NAV_ITEMS.filter((item) => item.id !== 'admin' || isAdmin);
 
   const avatar = (sizeClass = 'w-8 h-8', iconClass = 'w-4 h-4') => {
     if (avatarSrc) {
@@ -82,7 +88,7 @@ export default function Layout({
 
   const navList = (variant) => (
     <nav className="px-3 space-y-1 mt-2" aria-label="Navegação principal">
-      {NAV_ITEMS.map((item) => {
+      {visibleNavItems.map((item) => {
         const Icon = item.icon;
         const active = currentPage === item.id;
         return (
@@ -138,21 +144,34 @@ export default function Layout({
     </div>
   );
 
-  const logoutButton = (variant) => (
+  // Rodapé do menu: admin conectado vê o e-mail e "Sair";
+  // visitante vê o botão "Entrar" (acesso administrativo).
+  const accountButton = (variant) => (
     <div className="p-3">
-      {userEmail && (
+      {isAdmin && userEmail && (
         <p className="px-3.5 pb-2 text-[10px] text-zinc-500 truncate" title={userEmail}>
           Conectado: {userEmail}
         </p>
       )}
-      <button
-        type="button"
-        onClick={onLogout}
-        className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-[#18181c] transition"
-      >
-        <LogOut className="w-4 h-4" aria-hidden="true" />
-        <span>Sair</span>
-      </button>
+      {isAdmin ? (
+        <button
+          type="button"
+          onClick={onLogout}
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-[#18181c] transition"
+        >
+          <LogOut className="w-4 h-4" aria-hidden="true" />
+          <span>Sair</span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => (onNavigate ? onNavigate('login') : navigate('login'))}
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-[#18181c] transition"
+        >
+          <LogIn className="w-4 h-4" aria-hidden="true" />
+          <span>Entrar (admin)</span>
+        </button>
+      )}
     </div>
   );
 
@@ -214,7 +233,7 @@ export default function Layout({
           {logo('desktop')}
           {navList('desktop')}
         </div>
-        {logoutButton('desktop')}
+        {accountButton('desktop')}
       </aside>
 
       {/* Gaveta mobile */}
@@ -238,7 +257,7 @@ export default function Layout({
           </div>
           {navList('mobile')}
         </div>
-        {logoutButton('mobile')}
+        {accountButton('mobile')}
       </aside>
 
       {/* Conteúdo principal */}

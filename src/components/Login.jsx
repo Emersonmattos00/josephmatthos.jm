@@ -15,10 +15,13 @@ const THEME_IMAGE_REMOTE =
   'https://pub-9eaf26fd8c784a62bae2457a45edc7d2.r2.dev/assets/img/tema.webp';
 
 /**
- * Tela de entrada (autenticação simulada, ambiente de demonstração).
- * Restringe o acesso ao e-mail do administrador.
+ * Tela de acesso do administrador (autenticação de demonstração).
+ * O site é público — esta tela existe apenas para liberar o Painel.
+ * Os botões sociais simulados foram removidos: sem OAuth real eles
+ * permitiam entrar como administrador com um clique (falha de segurança).
+ * Autenticação com servidor fica para a Fase 2.
  */
-export default function Login({ onLogin, artistName = 'Joseph Matthos' }) {
+export default function Login({ onLogin, onSkip, artistName = 'Joseph Matthos' }) {
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [themeSrc, setThemeSrc] = useState(THEME_IMAGE_LOCAL);
@@ -105,49 +108,10 @@ export default function Login({ onLogin, artistName = 'Joseph Matthos' }) {
       <div className="lg:w-1/2 bg-[#09090b] flex items-center justify-center p-6 flex-1">
         <div className="w-full max-w-[380px] bg-[#121215] border border-[#222227] rounded-2xl p-7 shadow-2xl">
           <div className="text-center mb-6">
-            <h2 className="text-lg font-bold text-white">{artistName}</h2>
+            <h2 className="text-lg font-bold text-white">Acesso administrativo</h2>
             <p className="text-xs text-zinc-400 mt-1">
-              Entre para ouvir e salvar seus favoritos
+              Entre com o e-mail do administrador para gerenciar o site
             </p>
-          </div>
-
-          <div className="space-y-3">
-            <button
-              type="button"
-              onClick={() => validateAndLogin(ADMIN_EMAIL)}
-              className="w-full flex items-center justify-center gap-2.5 bg-[#18181c] hover:bg-[#222228] border border-[#2c2c34] text-white text-xs font-medium py-3 px-4 rounded-xl transition"
-            >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
-                <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
-                <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.9z"/>
-                <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5L1.6 17c1.9 3.9 5.8 7 10.4 7z"/>
-              </svg>
-              Continue com Google
-            </button>
-
-            <button
-              type="button"
-              onClick={() => validateAndLogin(ADMIN_EMAIL)}
-              className="w-full flex items-center justify-center gap-2.5 bg-[#18181c] hover:bg-[#222228] border border-[#2c2c34] text-white text-xs font-medium py-3 px-4 rounded-xl transition"
-            >
-              <svg className="w-4 h-4" viewBox="0 0 21 21" aria-hidden="true">
-                <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
-                <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>
-                <rect x="11" y="1" width="9" height="9" fill="#7fba00"/>
-                <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
-              </svg>
-              Continue com Microsoft
-            </button>
-          </div>
-
-          <div className="relative my-5">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-[#222227]" />
-            </div>
-            <div className="relative flex justify-center text-[11px] text-zinc-500">
-              <span className="bg-[#121215] px-2">ou</span>
-            </div>
           </div>
 
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
@@ -166,7 +130,7 @@ export default function Login({ onLogin, artistName = 'Joseph Matthos' }) {
                 }}
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? 'login-email-error' : undefined}
-                placeholder="emerson.mattos00@gmail.com"
+                placeholder="voce@exemplo.com"
                 className={`w-full bg-[#0d0d10] border rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none transition ${
                   error ? 'border-red-500/60' : 'border-[#27272e] focus:border-purple-500'
                 }`}
@@ -182,12 +146,22 @@ export default function Login({ onLogin, artistName = 'Joseph Matthos' }) {
               type="submit"
               className="w-full bg-[#6d28d9] hover:bg-[#7c3aed] text-white/90 text-xs font-medium py-3 rounded-xl transition"
             >
-              Continuar com e-mail
+              Entrar como administrador
             </button>
 
             <p className="text-[10px] text-zinc-500 text-center">
-              Ambiente de demonstração — nenhum dado é enviado a servidores.
+              Ambiente de demonstração — a validação real com servidor entra na Fase 2.
             </p>
+
+            {onSkip && (
+              <button
+                type="button"
+                onClick={onSkip}
+                className="w-full text-center text-[11px] text-zinc-400 hover:text-white transition"
+              >
+                Voltar ao site sem entrar
+              </button>
+            )}
           </form>
         </div>
       </div>

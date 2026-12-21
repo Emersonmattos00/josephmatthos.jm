@@ -13,10 +13,16 @@ const STYLES = {
  */
 export default function Toast({ toast, playerActive }) {
   const timerRef = useRef(null);
+  // Guarda o toast em exibição: se um toast novo substituir o atual antes do
+  // temporizador disparar, a expiração do antigo não remove o novo.
+  const currentRef = useRef(null);
+  currentRef.current = toast;
 
   useEffect(() => {
     if (!toast) return undefined;
-    timerRef.current = setTimeout(() => toast.onExpire(), 3200);
+    timerRef.current = setTimeout(() => {
+      if (currentRef.current === toast) toast.onExpire();
+    }, 3200);
     return () => clearTimeout(timerRef.current);
   }, [toast]);
 

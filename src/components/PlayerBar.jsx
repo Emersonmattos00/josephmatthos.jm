@@ -8,6 +8,7 @@ import {
   Music2,
   Shuffle,
   Repeat,
+  Repeat1,
   ListMusic,
   Volume2,
   Volume1,
@@ -59,7 +60,7 @@ export default function PlayerBar({
   isRealAudio = false,
   shuffle = false,
   onToggleShuffle,
-  repeat = false,
+  repeatMode = 'off',
   onToggleRepeat,
   volume = 0.8,
   muted = false,
@@ -333,15 +334,32 @@ export default function PlayerBar({
             <button
               type="button"
               onClick={onToggleRepeat}
-              aria-pressed={repeat}
-              aria-label="Repetir"
+              aria-pressed={repeatMode !== 'off'}
+              aria-label={
+                repeatMode === 'one'
+                  ? 'Repetir faixa atual (ativo)'
+                  : repeatMode === 'all'
+                    ? 'Repetir fila inteira (ativo)'
+                    : 'Repetir desligado'
+              }
+              title={
+                repeatMode === 'one'
+                  ? 'Repetindo a faixa atual — clique para desligar'
+                  : repeatMode === 'all'
+                    ? 'Repetindo a fila — clique para repetir só a faixa'
+                    : 'Repetição desligada — clique para repetir a fila'
+              }
               className={`hidden sm:flex w-8 h-8 rounded-full items-center justify-center transition ${
-                repeat
+                repeatMode !== 'off'
                   ? 'text-purple-400 bg-[#2e1065]/50 hover:text-purple-300'
                   : 'text-zinc-400 hover:text-white hover:bg-[#1e1e24]'
               }`}
             >
-              <Repeat className="w-4 h-4" aria-hidden="true" />
+              {repeatMode === 'one' ? (
+                <Repeat1 className="w-4 h-4" aria-hidden="true" />
+              ) : (
+                <Repeat className="w-4 h-4" aria-hidden="true" />
+              )}
             </button>
           </div>
 
