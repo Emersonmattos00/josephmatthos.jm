@@ -170,13 +170,24 @@ export default function App() {
     : parseDuration(currentTrack?.duration ?? 0);
 
   // Fila: faixas publicadas ordenadas por álbum e ordem no álbum.
+  // Faixas de álbuns ocultados pelo admin também ficam de fora (15.1):
+  // o relacionamento é por albumId, com fallback ao título para dados antigos.
   const playableQueue = useMemo(() => {
     const albumIndex = {};
+    const hiddenAlbumIds = new Set();
+    const hiddenAlbumTitles = new Set();
     albums.forEach((album, index) => {
       albumIndex[album.title] = index;
+      if (album.published === false) {
+        hiddenAlbumIds.add(album.id);
+        hiddenAlbumTitles.add(album.title);
+      }
     });
+    const albumVisible = (t) =>
+      t.albumId == null ? !hiddenAlbumTitles.has(t.album) : !hiddenAlbumIds.has(t.albumId);
     return [...tracks]
       .filter((t) => t.published !== false)
+      .filter(albumVisible)
       .sort((a, b) => {
         const ia = albumIndex[a.album] ?? 999;
         const ib = albumIndex[b.album] ?? 999;
@@ -369,7 +380,10 @@ export default function App() {
   // a duração cadastrada pode ser menor que a do arquivo e pularia antes da hora.
   useEffect(() => {
     if (!currentTrack || !isPlaying || isRealAudio) return;
-    if (positionSec >= parseDuration(currentTrack.duration)) handleEnded();
+    const dur = parseDuration(currentTrack.duration);
+    // Duração zerada/inválida não encadeia instantaneamente (evita cascata).
+    if (dur <= 0) return;
+    if (positionSec >= dur) handleEnded();
   }, [positionSec, currentTrackId, isPlaying, isRealAudio, handleEnded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const closePlayer = () => {
@@ -584,17 +598,37 @@ export default function App() {
     showToast(has ? 'Removido dos favoritos.' : 'Adicionado aos favoritos!', has ? 'info' : 'success');
   };
 
+  // Poda de órfãos: remove dos favoritos ids que não existem mais no catálogo
+  // (faixa excluída ou renumerada em uma nova versão do catálogo).
+  useEffect(() => {
+    setFavorites((prev) => {
+      const valid = new Set(tracks.map((t) => t.id));
+      const pruned = prev.filter((id) => valid.has(id));
+      return pruned.length === prev.length ? prev : pruned;
+    });
+  }, [tracks, setFavorites]);
+
   // ---- Loja: fluxo de compra (estoque + pedido + feedback) ----
+  // Proteção contra duplo clique/compra duplicada (15.5): um ref trava novas
+  // compras do mesmo produto por 1s. No backend (Fase C) a reserva de estoque
+  // e o id do pedido serão transacionais e únicos no banco de dados.
+  const buyingRef = useRef(new Set());
   const buyProduct = (product) => {
-    if (product.stock <= 0) {
+    if (buyingRef.current.has(product.id)) return;
+    const current = products.find((p) => p.id === product.id) || product;
+    if (current.stock <= 0) {
       showToast('Produto esgotado.', 'error');
       return;
     }
+    buyingRef.current.add(product.id);
+    setTimeout(() => buyingRef.current.delete(product.id), 1000);
     setProducts((prev) =>
-      prev.map((p) => (p.id === product.id ? { ...p, stock: p.stock - 1 } : p))
+      prev.map((p) => (p.id === product.id ? { ...p, stock: Math.max(0, (p.stock ?? 0) - 1) } : p))
     );
+    let orderId = uid(orders);
+    while (orders.some((o) => o.id === orderId)) orderId += 1;
     const order = {
-      id: uid(orders),
+      id: orderId,
       buyer: user?.email || 'visitante',
       items: [{ productId: product.id, name: product.name, price: product.price, qty: 1 }],
       total: product.price,
@@ -606,13 +640,19 @@ export default function App() {
   };
 
   // ---- CRUD do painel ----
+  // Relacionamento faixa→álbum por id: `albumId` é resolvido do título
+  // escolhido no formulário; o texto segue para exibição.
   const saveTrack = (data, id) => {
+    const payload = {
+      ...data,
+      albumId: albums.find((a) => a.title === data.album)?.id ?? null,
+    };
     if (id) {
-      setTracks((prev) => prev.map((t) => (t.id === id ? { ...t, ...data } : t)));
+      setTracks((prev) => prev.map((t) => (t.id === id ? { ...t, ...payload } : t)));
       showToast('Faixa atualizada.');
     } else {
       const newId = uid(tracks);
-      setTracks((prev) => [...prev, { id: newId, plays: 0, ...data }]);
+      setTracks((prev) => [...prev, { id: newId, plays: 0, ...payload }]);
       // Journal de criação: o item sobrevive à próxima troca de CATALOG_VERSION.
       setAdminAdded((prev) => ({ ...prev, tracks: [...new Set([...prev.tracks, newId])] }));
       showToast('Faixa adicionada.');
@@ -630,10 +670,15 @@ export default function App() {
 
   const saveAlbum = (data, id) => {
     if (id) {
-      // Renomeia o álbum nas faixas que o referenciam.
+      // Renomeação pelo id do álbum (estável); fallback ao título antigo para
+      // dados locais criados antes de albumId existir.
       const old = albums.find((a) => a.id === id);
       setTracks((prev) =>
-        prev.map((t) => (t.album === old?.title ? { ...t, album: data.title } : t))
+        prev.map((t) =>
+          t.albumId === id || (t.albumId == null && t.album === old?.title)
+            ? { ...t, album: data.title }
+            : t
+        )
       );
       setAlbums((prev) => prev.map((a) => (a.id === id ? { ...a, ...data } : a)));
       showToast('Álbum atualizado.');
@@ -647,7 +692,13 @@ export default function App() {
 
   const deleteAlbum = (album) => {
     setAlbums((prev) => prev.filter((a) => a.id !== album.id));
-    setTracks((prev) => prev.map((t) => (t.album === album.title ? { ...t, album: '' } : t)));
+    setTracks((prev) =>
+      prev.map((t) =>
+        t.albumId === album.id || (t.albumId == null && t.album === album.title)
+          ? { ...t, album: '', albumId: null }
+          : t
+      )
+    );
     setTombstones((prev) => ({ ...prev, albums: [...new Set([...prev.albums, album.id])] }));
     if (selectedAlbumId === album.id) setSelectedAlbumId(null);
     showToast(`Álbum "${album.title}" excluído — as faixas ficaram sem álbum.`, 'info');
@@ -766,6 +817,7 @@ export default function App() {
         return (
           <TracksPage
             tracks={tracks}
+            albums={albums}
             favorites={favorites}
             onToggleFavorite={toggleFavorite}
             onPlayTrack={playTrack}
