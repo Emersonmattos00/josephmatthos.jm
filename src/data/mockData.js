@@ -95,17 +95,17 @@ export const INITIAL_TRACKS = [
   makeTrack(20, 'Sentimento Sepultado',         'Abismo do Coração', 10, 'abismodocoracao/sentimento-sepultado.mp3'),
 
   // Ainda Dá Tempo
-  makeTrack(21, 'Ainda Dá Tempo',               'Ainda Dá Tempo', 1,  'aindadatempo/ainda-da-tempo.mp3'),
-  makeTrack(22, 'Apreensivo',                   'Ainda Dá Tempo', 2,  'aindadatempo/apreensivo.mp3'),
-  makeTrack(23, 'Aqui Jaz Um Sentimento',       'Ainda Dá Tempo', 3,  'aindadatempo/aqui-jaz-um-sentimento.mp3'),
-  makeTrack(24, 'Ciclo',                        'Ainda Dá Tempo', 4,  'aindadatempo/ciclo.mp3'),
-  makeTrack(25, 'Eu Lamento',                   'Ainda Dá Tempo', 5,  'aindadatempo/eu-lamento.mp3'),
-  makeTrack(26, 'Loucura Sana',                 'Ainda Dá Tempo', 6,  'aindadatempo/loucura-sana.mp3'),
-  makeTrack(27, 'O Fechar Das Cortinas',        'Ainda Dá Tempo', 7,  'aindadatempo/o-fechar-das-cortinas.mp3'),
-  makeTrack(28, 'Pra Amar',                     'Ainda Dá Tempo', 8,  'aindadatempo/pra-amar.mp3'),
-  makeTrack(29, 'Psiquê Insana',                'Ainda Dá Tempo', 9,  'aindadatempo/psique-insana.mp3'),
-  makeTrack(30, 'Saudade De Você',              'Ainda Dá Tempo', 10, 'aindadatempo/saudade-de-voce.mp3'),
-  makeTrack(31, 'Servo',                        'Ainda Dá Tempo', 11, 'aindadatempo/servo.mp3'),
+  makeTrack(21, 'Ainda dá Tempo',               'Ainda dá Tempo', 1,  'aindadatempo/ainda-da-tempo.mp3'),
+  makeTrack(22, 'Apreensivo',                   'Ainda dá Tempo', 2,  'aindadatempo/apreensivo.mp3'),
+  makeTrack(23, 'Aqui Jaz Um Sentimento',       'Ainda dá Tempo', 3,  'aindadatempo/aqui-jaz-um-sentimento.mp3'),
+  makeTrack(24, 'Ciclo',                        'Ainda dá Tempo', 4,  'aindadatempo/ciclo.mp3'),
+  makeTrack(25, 'Eu Lamento',                   'Ainda dá Tempo', 5,  'aindadatempo/eu-lamento.mp3'),
+  makeTrack(26, 'Loucura Sana',                 'Ainda dá Tempo', 6,  'aindadatempo/loucura-sana.mp3'),
+  makeTrack(27, 'O Fechar Das Cortinas',        'Ainda dá Tempo', 7,  'aindadatempo/o-fechar-das-cortinas.mp3'),
+  makeTrack(28, 'Pra Amar',                     'Ainda dá Tempo', 8,  'aindadatempo/pra-amar.mp3'),
+  makeTrack(29, 'Psiquê Insana',                'Ainda dá Tempo', 9,  'aindadatempo/psique-insana.mp3'),
+  makeTrack(30, 'Saudade De Você',              'Ainda dá Tempo', 10, 'aindadatempo/saudade-de-voce.mp3'),
+  makeTrack(31, 'Servo',                        'Ainda dá Tempo', 11, 'aindadatempo/servo.mp3'),
 
   // Apocalipse da Emoção
   makeTrack(32, 'A Velha',                      'Apocalipse da Emoção', 1,  'apocalipsedaemocao/a-velha.mp3'),
@@ -146,7 +146,7 @@ export const INITIAL_TRACKS = [
   makeTrack(63, 'Tempos Antigos',               'Caminho, Direção', 10, 'caminhodirecao/tempos-antigos.mp3'),
 
   // Contraditório
-  makeTrack(64, 'Anonimato Fama',               'Contraditório', 1,  'contraditorio/anonimato-fama.mp3'),
+  makeTrack(64, 'Anonimato e Fama',             'Contraditório', 1,  'contraditorio/anonimato-fama.mp3'),
   makeTrack(65, 'Carpindo',                     'Contraditório', 2,  'contraditorio/carpindo.mp3'),
   makeTrack(66, 'Confuso',                      'Contraditório', 3,  'contraditorio/confuso.mp3'),
   makeTrack(67, 'Contraditório',                'Contraditório', 4,  'contraditorio/contraditorio.mp3'),
@@ -362,11 +362,11 @@ export const INITIAL_TRACKS = [
   makeTrack(235, 'Cubículo',                    'O Despertar', 2,  'odespertar/cubiculo.mp3'),
   makeTrack(236, 'Fique Fora da Vitrine',       'O Despertar', 3,  'odespertar/fique-fora-da-vitrine.mp3'),
   makeTrack(237, 'Interação',                   'O Despertar', 4,  'odespertar/interacao.mp3'),
-  makeTrack(238, 'O Despertar',                 'O Despertar', 5,  'eucomigo/o-despertar.mp3'),
+  makeTrack(238, 'O Despertar',                 'O Despertar', 5,  'odespertar/o-despertar.mp3'),
   makeTrack(239, 'Outra Versão',                'O Despertar', 6,  'odespertar/outra-versao.mp3'),
   makeTrack(240, 'Pense',                       'O Despertar', 7,  'odespertar/pense.mp3'),
   makeTrack(241, 'Presta Atenção',              'O Despertar', 8,  'odespertar/presta-atencao.mp3'),
-  makeTrack(242, 'Quem?',                       'O Despertar', 9,  'apocalipsedaemocao/quem.mp3'),
+  makeTrack(242, 'Quem?',                       'O Despertar', 9,  'odespertar/quem.mp3'),
   makeTrack(243, 'Queria Ser Alguém',           'O Despertar', 10, 'odespertar/queria-ser-alguem.mp3'),
   makeTrack(244, 'Reflexão',                    'O Despertar', 11, 'odespertar/reflexao.mp3'),
   makeTrack(245, 'Vivendo a Reflexão',          'O Despertar', 12, 'odespertar/vivendo-a-reflexao.mp3'),
@@ -499,19 +499,19 @@ export const INITIAL_TRACKS = [
   makeTrack(352, 'Íntima Relação',              'Íntima Relação', 11, 'intimarelacao/intima-relacao.mp3'),
 
   // O Tempo é Tempo
-  makeTrack(353, 'A Verdade Mente?', 'O Tempo é Tempo', 1, 'otempoetempo/a-verdade-mente.mp3'),
-  makeTrack(354, 'Ilusão da Razão', 'O Tempo é Tempo', 2, 'otempoetempo/ilusao-da-razao.mp3'),
-  makeTrack(355, 'Manual da Lucidez', 'O Tempo é Tempo', 3, 'otempoetempo/manual-da-lucidez.mp3'),
-  makeTrack(356, 'Manual do Absurdo', 'O Tempo é Tempo', 4, 'otempoetempo/manual-do-absurdo.mp3'),
-  makeTrack(357, 'O Tempo é Tempo', 'O Tempo é Tempo', 5, 'otempoetempo/o-tempo-e-tempo.mp3'),
-  makeTrack(358, 'Olhos da Memória', 'O Tempo é Tempo', 6, 'otempoetempo/olhos-da-memoria.mp3'),
-  makeTrack(359, 'Prisioneiro da Memória', 'O Tempo é Tempo', 7, 'otempoetempo/prisioneiro-da-memoria.mp3'),
-  makeTrack(360, 'Relógio, Meu Amigo', 'O Tempo é Tempo', 8, 'otempoetempo/relogio-meu-amigo.mp3'),
-  makeTrack(361, 'Só Deus Sabe', 'O Tempo é Tempo', 9, 'otempoetempo/so-deus-sabe.mp3'),
-  makeTrack(362, 'Verdade Verdadeira', 'O Tempo é Tempo', 10, 'otempoetempo/verdade-verdadeira.mp3'),
+  makeTrack(353, 'A Verdade Mente?',            'O Tempo é Tempo', 1, 'otempoetempo/a-verdade-mente.mp3'),
+  makeTrack(354, 'Ilusão da Razão',             'O Tempo é Tempo', 2, 'otempoetempo/ilusao-da-razao.mp3'),
+  makeTrack(355, 'Manual da Lucidez',           'O Tempo é Tempo', 3, 'otempoetempo/manual-da-lucidez.mp3'),
+  makeTrack(356, 'Manual do Absurdo',           'O Tempo é Tempo', 4, 'otempoetempo/manual-do-absurdo.mp3'),
+  makeTrack(357, 'O Tempo é Tempo',             'O Tempo é Tempo', 5, 'otempoetempo/o-tempo-e-tempo.mp3'),
+  makeTrack(358, 'Olhos da Memória',            'O Tempo é Tempo', 6, 'otempoetempo/olhos-da-memoria.mp3'),
+  makeTrack(359, 'Prisioneiro da Memória',      'O Tempo é Tempo', 7, 'otempoetempo/prisioneiro-da-memoria.mp3'),
+  makeTrack(360, 'Relógio, Meu Amigo',          'O Tempo é Tempo', 8, 'otempoetempo/relogio-meu-amigo.mp3'),
+  makeTrack(361, 'Só Deus Sabe',                'O Tempo é Tempo', 9, 'otempoetempo/so-deus-sabe.mp3'),
+  makeTrack(362, 'Verdade Verdadeira',          'O Tempo é Tempo', 10, 'otempoetempo/verdade-verdadeira.mp3'),
 
   // Conexão Perdida
-  makeTrack(363, 'A Rédea de Quem',              'Conexão Perdida', 1,  'conexaoperdida/a-redea-de-quem.mp3'),
+  makeTrack(363, 'A Régua de Quem',              'Conexão Perdida', 1,  'conexaoperdida/a-regua-de-quem.mp3'),
   makeTrack(364, 'Alojamento da Cabeça',         'Conexão Perdida', 2,  'conexaoperdida/alojamento-da-cabeca.mp3'),
   makeTrack(365, 'Conexão Perdida',              'Conexão Perdida', 3,  'conexaoperdida/conexao-perdida.mp3'),
   makeTrack(366, 'Ditado',                       'Conexão Perdida', 4,  'conexaoperdida/ditado.mp3'),
@@ -524,7 +524,7 @@ export const INITIAL_TRACKS = [
 
   // O Elo da Trajetória (slug correto: oelodatrajetoria)
   makeTrack(401, 'A Lucidez Não Se Curva',              'O Elo da Trajetória', 1,  'oelodatrajetoria/a-lucidez-nao-se-curva.mp3'),
-  makeTrack(402, 'A Questão!',                           'O Elo da Trajetória', 2,  'oelodatrajetoria/a-questao.mp3'),
+  makeTrack(402, 'A Questão!',                          'O Elo da Trajetória', 2,  'oelodatrajetoria/a-questao.mp3'),
   makeTrack(403, 'Despertos para a Verdade',            'O Elo da Trajetória', 3,  'oelodatrajetoria/despertos-para-a-verdade.mp3'),
   makeTrack(404, 'Enfeitiçados pela Cegueira',          'O Elo da Trajetória', 4,  'oelodatrajetoria/enfeiticados-pela-cegueira.mp3'),
   makeTrack(405, 'Faca de Barro',                       'O Elo da Trajetória', 5,  'oelodatrajetoria/faca-de-barro.mp3'),
@@ -542,9 +542,9 @@ export const INITIAL_TRACKS = [
 
   // Ou Não Será?
   makeTrack(389, 'Sumidouro',                    'Ou Não Será?', 1,  'ounaosera/Sumidouro.mp3'),
-  makeTrack(390, 'E Se...?',                         'Ou Não Será?', 2,  'ounaosera/e-se.mp3'),
+  makeTrack(390, 'E Se...?',                     'Ou Não Será?', 2,  'ounaosera/e-se.mp3'),
   makeTrack(391, 'Eu Não Consigo',               'Ou Não Será?', 3,  'ounaosera/eu-nao-consigo.mp3'),
-  makeTrack(392, 'Lets Go!',                      'Ou Não Será?', 4,  'ounaosera/lets-go.mp3'),
+  makeTrack(392, 'Lets Go!',                     'Ou Não Será?', 4,  'ounaosera/lets-go.mp3'),
   makeTrack(393, 'Medo Noturno',                 'Ou Não Será?', 5,  'ounaosera/medo-noturno.mp3'),
   makeTrack(394, 'Minha Escolha',                'Ou Não Será?', 6,  'ounaosera/minha-escolha.mp3'),
   makeTrack(395, 'Ou Não Será?',                 'Ou Não Será?', 7,  'ounaosera/ou-nao-sera.mp3'),
