@@ -19,34 +19,93 @@ import {
   CATALOG_VERSION,
 } from './data/mockData';
 
-const PAGES = ['home', 'tracks', 'albums', 'favorites', 'store', 'admin'];
+const PAGES = ['home', 'tracks', 'albums', 'favorites', 'store', 'login', 'admin'];
 const ADMIN_EMAIL = 'emerson.mattos00@gmail.com';
+/** Tempo mínimo de execução (s) para uma faixa contabilizar 1 reprodução. */
+const MIN_PLAY_SEC = 10;
 
 /**
  * Aplicação principal. Centraliza todo o estado (antes espalhado/duplicado),
  * persiste os dados no localStorage (sobrevivem ao F5) e alimenta o player,
  * a loja e o painel administrativo.
  *
- * Acesso restrito: apenas o e-mail do administrador pode autenticar.
+ * Acesso: o site é público (visitante navega, ouve e favorita); apenas o
+ * Painel exige o e-mail do administrador (autenticação de demonstração —
+ * autenticação real com servidor fica para a Fase 2).
  */
 export default function App() {
   // ---- Estado persistido (localStorage) ----
   const [user, setUser] = useLocalStorage('user', null);
   const [page, setPage] = useLocalStorage('page', 'home');
-  // Catálogo versionado: quando CATALOG_VERSION muda no código, o cache
-  // antigo do visitante é descartado e o novo catálogo entra no lugar.
-  const [tracks, setTracks] = useLocalStorage('tracks', INITIAL_TRACKS, { version: CATALOG_VERSION });
-  const [albums, setAlbums] = useLocalStorage('albums', INITIAL_ALBUMS, { version: CATALOG_VERSION });
-  const [products, setProducts] = useLocalStorage('products', INITIAL_PRODUCTS, { version: CATALOG_VERSION });
+  // Catálogo embutido + camada administrativa: em vez de descartar tudo quando
+  // CATALOG_VERSION muda (perdia edições do painel), o catálogo novo é
+  // incorporado por um "merge" que preserva edições, itens criados pelo admin
+  // e exclusões (túmulos). Veja o efeito de incorporação mais abaixo.
+  const [tracks, setTracks] = useLocalStorage('tracks', INITIAL_TRACKS);
+  const [albums, setAlbums] = useLocalStorage('albums', INITIAL_ALBUMS);
+  const [products, setProducts] = useLocalStorage('products', INITIAL_PRODUCTS);
   const [orders, setOrders] = useLocalStorage('orders', []);
   const [favorites, setFavorites] = useLocalStorage('favorites', []);
-  const [siteConfig, setSiteConfig] = useLocalStorage('siteConfig', INITIAL_SITE_CONFIG, { version: CATALOG_VERSION });
+  const [siteConfig, setSiteConfig] = useLocalStorage('siteConfig', INITIAL_SITE_CONFIG);
+  // Itens criados no painel (sobrevivem à troca de CATALOG_VERSION).
+  const [adminAdded, setAdminAdded] = useLocalStorage('adminAdded', { tracks: [], albums: [], products: [] });
+  // Itens excluídos pelo admin — impedem que o catálogo novo os recrie.
+  const [tombstones, setTombstones] = useLocalStorage('tombstones', { tracks: [], albums: [], products: [] });
+  // Última versão do catálogo incorporada neste navegador.
+  const [seededVersion, setSeededVersion] = useLocalStorage('catalogVersion', '');
   const [selectedAlbumId, setSelectedAlbumId] = useState(null);
+
+  // ---- Incorporação do catálogo embutido (uma vez por CATALOG_VERSION) ----
+  // Ao mudar a versão no código, os itens novos/renumerados entram SEM apagar
+  // o trabalho do administrador: edições em itens existentes vencem (são mais
+  // recentes), itens criados no painel permanecem e exclusões são respeitadas.
+  const mergedRef = useRef(false);
+  useEffect(() => {
+    if (mergedRef.current) return;
+    mergedRef.current = true;
+    if (seededVersion === CATALOG_VERSION) return;
+    // Formatos antigos gravavam { v, data } — desembrulha se necessário.
+    const unwrapArr = (v) => (Array.isArray(v) ? v : Array.isArray(v?.data) ? v.data : []);
+    setTracks((prev) => {
+      const stored = unwrapArr(prev);
+      const byId = new Map(stored.map((t) => [t.id, t]));
+      const merged = INITIAL_TRACKS.map((t) => byId.get(t.id) || t);
+      const added = (adminAdded.tracks || []).map((id) => byId.get(id)).filter(Boolean);
+      return [...merged, ...added].filter((t) => !(tombstones.tracks || []).includes(t.id));
+    });
+    setAlbums((prev) => {
+      const stored = unwrapArr(prev);
+      const byId = new Map(stored.map((a) => [a.id, a]));
+      const merged = INITIAL_ALBUMS.map((a) => byId.get(a.id) || a);
+      const added = (adminAdded.albums || []).map((id) => byId.get(id)).filter(Boolean);
+      return [...merged, ...added].filter((a) => !(tombstones.albums || []).includes(a.id));
+    });
+    setProducts((prev) => {
+      const stored = unwrapArr(prev);
+      const byId = new Map(stored.map((p) => [p.id, p]));
+      const merged = INITIAL_PRODUCTS.map((p) => byId.get(p.id) || p);
+      const added = (adminAdded.products || []).map((id) => byId.get(id)).filter(Boolean);
+      return [...merged, ...added].filter((p) => !(tombstones.products || []).includes(p.id));
+    });
+    setSiteConfig((prev) => {
+      const stored =
+        prev && typeof prev === 'object' && 'data' in prev && prev.data && typeof prev.data === 'object'
+          ? prev.data
+          : prev;
+      return { ...INITIAL_SITE_CONFIG, ...(stored && typeof stored === 'object' ? stored : {}) };
+    });
+    setSeededVersion(CATALOG_VERSION);
+    // Executa uma única vez, na montagem — lê apenas o estado salvo no storage.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // ---- Toast ----
   const [toast, setToast] = useState(null);
+  // Contador monótono: dois toasts no mesmo milissegundo nunca dividem id.
+  const toastIdRef = useRef(0);
   const showToast = useCallback((message, type = 'success') => {
-    setToast({ id: Date.now(), message, type, onExpire: () => setToast(null) });
+    toastIdRef.current += 1;
+    setToast({ id: toastIdRef.current, message, type, onExpire: () => setToast(null) });
   }, []);
 
   // ---- Player ----
@@ -54,13 +113,17 @@ export default function App() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [positionSec, setPositionSec] = useState(0);
   const [shuffle, setShuffle] = useState(false);
-  const [repeat, setRepeat] = useState(false);
-  const [volume, setVolume] = useState(0.8);
-  const [muted, setMuted] = useState(false);
+  // Repetição em três modos: 'off' | 'all' (fila) | 'one' (faixa atual).
+  const [repeatMode, setRepeatMode] = useState('off');
+  // Volume e mudo persistidos — a preferência sobrevive ao refresh.
+  const [volume, setVolume] = useLocalStorage('volume', 0.8);
+  const [muted, setMuted] = useLocalStorage('muted', false);
   const [audioFailed, setAudioFailed] = useState(false);
   const audioRef = useRef(null);
   /** URL realmente atribuída ao elemento — usada para descartar erros antigos. */
   const srcRef = useRef('');
+  /** Faixa cuja reprodução já foi contabilizada nesta sessão de execução. */
+  const countedPlayRef = useRef(null);
   /** Duração real do MP3 carregado (pode divergir da duração cadastrada). */
   const [audioDurationSec, setAudioDurationSec] = useState(null);
 
@@ -122,7 +185,8 @@ export default function App() {
       });
   }, [tracks, albums]);
 
-  /** Toca uma faixa: define a atual, reinicia o tempo e conta 1 play. */
+  /** Toca uma faixa: define a atual, reinicia o tempo e prepara a contagem.
+   *  O play só é contabilizado após MIN_PLAY_SEC de execução (efeito abaixo). */
   const playTrack = useCallback(
     (track) => {
       if (!track) return;
@@ -139,11 +203,9 @@ export default function App() {
           /* metadados ainda não carregados */
         }
       }
-      setTracks((prev) =>
-        prev.map((t) => (t.id === track.id ? { ...t, plays: (t.plays || 0) + 1 } : t))
-      );
+      countedPlayRef.current = null;
     },
-    [setTracks]
+    []
   );
 
   const playTrackById = useCallback(
@@ -191,7 +253,7 @@ export default function App() {
         playTrackById(queue[idx + 1].id);
         return;
       }
-      if (repeat) {
+      if (repeatMode === 'all') {
         playTrackById(queue[0].id);
         return;
       }
@@ -200,7 +262,7 @@ export default function App() {
         setPositionSec(0);
       }
     },
-    [playableQueue, currentTrackId, shuffle, repeat, playTrackById]
+    [playableQueue, currentTrackId, shuffle, repeatMode, playTrackById]
   );
 
   const goToPrev = useCallback(() => {
@@ -216,7 +278,46 @@ export default function App() {
     else playTrackById(queue[idx - 1].id);
   }, [positionSec, handleSeek, playableQueue, currentTrackId, playTrackById]);
 
-  const handleEnded = useCallback(() => goToNext(true), [goToNext]);
+  /** Fim da faixa: com repetição 'one' recomeça a própria faixa; senão segue a fila. */
+  const handleEnded = useCallback(() => {
+    if (repeatMode === 'one' && currentTrackId) {
+      // Áudio real: reinicia o elemento diretamente — o efeito de controle não
+      // roda de novo porque nem isPlaying nem currentTrackId mudaram.
+      const audio = audioRef.current;
+      if (currentTrack?.audioUrl && audio) {
+        try {
+          audio.currentTime = 0;
+          const req = audio.play();
+          if (req) req.catch(() => setAudioFailed(true));
+        } catch {
+          /* elemento indisponível */
+        }
+      }
+      countedPlayRef.current = null;
+      setPositionSec(0);
+      setIsPlaying(true);
+      return;
+    }
+    goToNext(true);
+  }, [repeatMode, currentTrackId, currentTrack, goToNext]);
+
+  // Nova sessão de reprodução ao trocar de faixa (permite contar de novo).
+  useEffect(() => {
+    countedPlayRef.current = null;
+  }, [currentTrackId]);
+
+  // Contagem de reprodução válida: só depois de MIN_PLAY_SEC de execução
+  // contínua (áudio real ou simulado) — clicar e trocar em 2s não conta.
+  useEffect(() => {
+    if (!currentTrackId || !isPlaying) return;
+    if (countedPlayRef.current === currentTrackId) return;
+    if (positionSec >= MIN_PLAY_SEC) {
+      countedPlayRef.current = currentTrackId;
+      setTracks((prev) =>
+        prev.map((t) => (t.id === currentTrackId ? { ...t, plays: (t.plays || 0) + 1 } : t))
+      );
+    }
+  }, [positionSec, currentTrackId, isPlaying, setTracks]);
 
   // Controle do áudio real: define a fonte e sincroniza play/pause num
   // único efeito (antes play() rodava antes do src ser trocado e o
@@ -242,6 +343,7 @@ export default function App() {
           // AbortError: a troca de faixa interrompeu o play() — não é falha.
           if (err?.name === 'AbortError' || srcRef.current !== url) return;
           setAudioFailed(true);
+          showToast('Falha ao reproduzir o áudio — faixa em modo simulado.', 'error');
         });
       }
     } else {
@@ -509,7 +611,10 @@ export default function App() {
       setTracks((prev) => prev.map((t) => (t.id === id ? { ...t, ...data } : t)));
       showToast('Faixa atualizada.');
     } else {
-      setTracks((prev) => [...prev, { id: uid(prev), plays: 0, ...data }]);
+      const newId = uid(tracks);
+      setTracks((prev) => [...prev, { id: newId, plays: 0, ...data }]);
+      // Journal de criação: o item sobrevive à próxima troca de CATALOG_VERSION.
+      setAdminAdded((prev) => ({ ...prev, tracks: [...new Set([...prev.tracks, newId])] }));
       showToast('Faixa adicionada.');
     }
   };
@@ -517,6 +622,8 @@ export default function App() {
   const deleteTrack = (track) => {
     setTracks((prev) => prev.filter((t) => t.id !== track.id));
     setFavorites((prev) => prev.filter((f) => f !== track.id));
+    // Túmulo: impede que uma futura versão do catálogo recrie a faixa.
+    setTombstones((prev) => ({ ...prev, tracks: [...new Set([...prev.tracks, track.id])] }));
     if (currentTrackId === track.id) closePlayer();
     showToast(`Faixa "${track.title}" excluída.`, 'info');
   };
@@ -531,7 +638,9 @@ export default function App() {
       setAlbums((prev) => prev.map((a) => (a.id === id ? { ...a, ...data } : a)));
       showToast('Álbum atualizado.');
     } else {
-      setAlbums((prev) => [...prev, { id: uid(prev), ...data }]);
+      const newId = uid(albums);
+      setAlbums((prev) => [...prev, { id: newId, ...data }]);
+      setAdminAdded((prev) => ({ ...prev, albums: [...new Set([...prev.albums, newId])] }));
       showToast('Álbum adicionado.');
     }
   };
@@ -539,6 +648,7 @@ export default function App() {
   const deleteAlbum = (album) => {
     setAlbums((prev) => prev.filter((a) => a.id !== album.id));
     setTracks((prev) => prev.map((t) => (t.album === album.title ? { ...t, album: '' } : t)));
+    setTombstones((prev) => ({ ...prev, albums: [...new Set([...prev.albums, album.id])] }));
     if (selectedAlbumId === album.id) setSelectedAlbumId(null);
     showToast(`Álbum "${album.title}" excluído — as faixas ficaram sem álbum.`, 'info');
   };
@@ -548,13 +658,16 @@ export default function App() {
       setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, ...data } : p)));
       showToast('Produto atualizado.');
     } else {
-      setProducts((prev) => [...prev, { id: uid(prev), ...data }]);
+      const newId = uid(products);
+      setProducts((prev) => [...prev, { id: newId, ...data }]);
+      setAdminAdded((prev) => ({ ...prev, products: [...new Set([...prev.products, newId])] }));
       showToast('Produto adicionado.');
     }
   };
 
   const deleteProduct = (product) => {
     setProducts((prev) => prev.filter((p) => p.id !== product.id));
+    setTombstones((prev) => ({ ...prev, products: [...new Set([...prev.products, product.id])] }));
     showToast(`Produto "${product.name}" excluído.`, 'info');
   };
 
@@ -588,18 +701,67 @@ export default function App() {
 
   const safePage = PAGES.includes(page) ? page : 'home';
 
+  // ---- Controle de acesso por página ----
+  // Visitante (sem login): navega livremente por todo o site; só o Painel
+  // exige a sessão do administrador. "login" vira "admin" se já autenticado.
+  const effectivePage =
+    safePage === 'admin' && !isAdminUser
+      ? 'home'
+      : safePage === 'login' && isAdminUser
+        ? 'admin'
+        : safePage;
+  const loginScreen = effectivePage === 'login' && !isAdminUser;
+
+  // Elemento de áudio definido uma única vez e usado nos dois retornos abaixo —
+  // assim a tela de login não desmonta o player e o som não é interrompido.
+  const audioElement = (
+    <audio
+      ref={audioRef}
+      hidden
+      preload="none"
+      onTimeUpdate={(e) => setPositionSec(e.target.currentTime)}
+      onLoadedMetadata={(e) => {
+        const d = e.target.duration;
+        setAudioDurationSec(Number.isFinite(d) && d > 0 ? d : null);
+      }}
+      onEnded={handleEnded}
+      onError={() => {
+        // Ignora erros de fontes antigas: o usuário pode ter trocado de
+        // faixa antes deste erro assíncrono chegar ao elemento.
+        if (!currentTrack?.audioUrl) return;
+        if (srcRef.current !== currentTrack.audioUrl) return;
+        setAudioFailed(true);
+        showToast('Não foi possível carregar o áudio — player em modo simulado.', 'info');
+      }}
+    />
+  );
+
   // ---- Render ----
-  if (!user || !isAdminUser) {
-    return <Login onLogin={handleLogin} artistName={siteConfig.artistName} />;
+  // Tela de login (acesso do administrador): sobreposta ao app, mantendo o
+  // elemento de áudio montado para não interromper o que estava tocando.
+  if (loginScreen) {
+    return (
+      <>
+        {audioElement}
+        <Login
+          onLogin={handleLogin}
+          onSkip={() => setPage('home')}
+          artistName={siteConfig.artistName}
+        />
+        <Toast toast={toast} playerActive={false} />
+      </>
+    );
   }
 
   const queueIdx = playableQueue.findIndex((t) => t.id === currentTrackId);
   const hasNext =
-    shuffle ? playableQueue.length > 1 : queueIdx !== -1 && (queueIdx < playableQueue.length - 1 || repeat);
+    shuffle
+      ? playableQueue.length > 1
+      : queueIdx !== -1 && (queueIdx < playableQueue.length - 1 || repeatMode === 'all');
   const hasPrev = playableQueue.length > 0;
 
   const renderPage = () => {
-    switch (safePage) {
+    switch (effectivePage) {
       case 'tracks':
         return (
           <TracksPage
@@ -646,7 +808,7 @@ export default function App() {
           <StorePage
             products={products}
             orders={orders}
-            userEmail={user.email}
+            userEmail={user?.email || ''}
             onBuy={buyProduct}
           />
         );
@@ -693,11 +855,13 @@ export default function App() {
   return (
     <>
       <Layout
-        currentPage={safePage}
+        currentPage={effectivePage}
         setCurrentPage={navigate}
         onLogout={handleLogout}
+        onNavigate={navigate}
+        isAdmin={isAdminUser}
         artistName={siteConfig.artistName}
-        userEmail={user.email}
+        userEmail={user?.email || ''}
         hasPlayer={Boolean(playerTrack)}
         currentTrackTitle={currentTrack?.title || ''}
       >
@@ -708,25 +872,7 @@ export default function App() {
       </Layout>
 
       {/* Elemento de áudio: usado apenas quando a faixa tem MP3 cadastrado */}
-      <audio
-        ref={audioRef}
-        hidden
-        preload="none"
-        onTimeUpdate={(e) => setPositionSec(e.target.currentTime)}
-        onLoadedMetadata={(e) => {
-          const d = e.target.duration;
-          setAudioDurationSec(Number.isFinite(d) && d > 0 ? d : null);
-        }}
-        onEnded={handleEnded}
-        onError={() => {
-          // Ignora erros de fontes antigas: o usuário pode ter trocado de
-          // faixa antes deste erro assíncrono chegar ao elemento.
-          if (!currentTrack?.audioUrl) return;
-          if (srcRef.current !== currentTrack.audioUrl) return;
-          setAudioFailed(true);
-          showToast('Não foi possível carregar o áudio — player em modo simulado.', 'info');
-        }}
-      />
+      {audioElement}
 
       {playerTrack && (
         <PlayerBar
@@ -745,8 +891,10 @@ export default function App() {
           isRealAudio={isRealAudio}
           shuffle={shuffle}
           onToggleShuffle={() => setShuffle((s) => !s)}
-          repeat={repeat}
-          onToggleRepeat={() => setRepeat((r) => !r)}
+          repeatMode={repeatMode}
+          onToggleRepeat={() =>
+            setRepeatMode((m) => (m === 'off' ? 'all' : m === 'all' ? 'one' : 'off'))
+          }
           volume={volume}
           muted={muted}
           onVolumeChange={handleVolumeChange}
