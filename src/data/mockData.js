@@ -62,6 +62,7 @@ export const INITIAL_ALBUMS = [
   { id: 35, title: 'Conexão Perdida',                year: 2026, cover: cover('conexaoperdida.webp'),           featured: false, published: true },
   { id: 37, title: 'Ou Não Será?',                   year: 2026, cover: cover('ounaosera.webp'),               featured: false, published: true },
   { id: 34, title: 'O Tempo é Tempo',                year: 2026, cover: cover('otempoetempo.webp'),            featured: true,  published: true },
+  { id: 38, title: 'The Best Of Joseph Matthos',     year: 2026, cover: cover('thebestofjosephmatthos.webp'),  featured: true,  published: true },
 ];
 
 // ------------------------------------------------------------
@@ -208,7 +209,7 @@ export const INITIAL_TRACKS = [
   makeTrack(24, 'Ciclo',                        'Ainda Dá Tempo', 3,  'aindadatempo/ciclo.mp3', { duration: 130 }),
   makeTrack(21, 'Ainda dá Tempo',               'Ainda Dá Tempo', 4,  'aindadatempo/ainda-da-tempo.mp3', { duration: 186 }),
   makeTrack(29, 'Psiquê Insana',                'Ainda Dá Tempo', 5,  'aindadatempo/psique-insana.mp3', { duration: 154 }),
-  makeTrack(28, 'Pra Amar',                     'Ainda Dá Tempo', 6,  'aindadatempo/pra-amar.mp3', { duration: 30 }),
+  makeTrack(28, 'Pra Amar',                     'Ainda Dá Tempo', 6,  'aindadatempo/pra-amar.mp3', { duration: 186 }),
   makeTrack(23, 'Aqui Jaz Um Sentimento',       'Ainda Dá Tempo', 7,  'aindadatempo/aqui-jaz-um-sentimento.mp3', { duration: 225 }),
   makeTrack(27, 'O Fechar das Cortinas',        'Ainda Dá Tempo', 8,  'aindadatempo/o-fechar-das-cortinas.mp3', { duration: 152 }),
   makeTrack(26, 'Loucura Sana',                 'Ainda Dá Tempo', 9,  'aindadatempo/loucura-sana.mp3', { duration: 126 }),
@@ -549,6 +550,33 @@ export const INITIAL_TRACKS = [
   makeTrack(360, 'Relógio, Meu Amigo (Elly Matthos)',     'O Tempo é Tempo', 8, 'otempoetempo/relogio-meu-amigo.mp3', { duration: 395 }),
   makeTrack(361, 'Só Deus Sabe (feat. Elly Matthos)',     'O Tempo é Tempo', 9, 'otempoetempo/so-deus-sabe.mp3', { duration: 345 }),
   makeTrack(362, 'Verdade Verdadeira',                    'O Tempo é Tempo', 10, 'otempoetempo/verdade-verdadeira.mp3', { duration: 175 }),
+
+  // The Best Of Joseph Matthos
+  makeTrack(399, 'Ainda há Sonhos',                      'The Best Of Joseph Matthos', 1, 'prisoesinvisiveis/ainda-ha-sonhos.mp3', { duration: 183 }),
+  makeTrack(400, 'Eu Não Consigo',                       'The Best Of Joseph Matthos', 2, 'ounaosera/eu-nao-consigo.mp3', { duration: 264 }),
+  makeTrack(401, 'A Regua é de Quem?',                   'The Best Of Joseph Matthos', 3, 'conexaoperdida/a-regua-de-quem.mp3', { duration: 281 }),
+  makeTrack(402, 'Ainda dá Tempo',                       'The Best Of Joseph Matthos', 4, 'aindadatempo/ainda-da-tempo.mp3', { duration: 186 }),
+  makeTrack(403, 'Minha Preta',                          'The Best Of Joseph Matthos', 5, 'mentalidadedeourothebest/minha-preta-tb.mp3', { duration: 212 }),
+  makeTrack(404, 'Sonho e Durmo',                        'The Best Of Joseph Matthos', 6, 'oelodatrajetoria/sonho-e-durmo.mp3', { duration: 194 }),
+  makeTrack(405, 'Sem Elo, Sem Direção',                 'The Best Of Joseph Matthos', 7, 'oelodatrajetoria/sem-elo-sem-direcao.mp3', { duration: 236 }),
+  makeTrack(406, 'Pare de Morrer Vivendo',               'The Best Of Joseph Matthos', 8, 'oelodatrajetoria/pare-de-morrer-vivendo.mp3', { duration: 266 }),
+  makeTrack(407, 'Não Pare de Viver',                    'The Best Of Joseph Matthos', 9, 'oelodatrajetoria/nao-pare-de-viver.mp3', { duration: 271 }),
+  makeTrack(408, 'O Mundo Virou',                        'The Best Of Joseph Matthos', 10, 'razaodocoracao/o-mundo-virou.mp3', { duration: 191 }),
+  makeTrack(409, 'É Difícil Voar',                       'The Best Of Joseph Matthos', 11, 'prisoesinvisiveis/e-dificil-voar.mp3', { duration: 203 }),
+  makeTrack(410, 'Queria Sossego',                       'The Best Of Joseph Matthos', 12, 'razaodocoracao/queria-sossego.mp3', { duration: 305 }),
+  makeTrack(411, 'Pareço o Mesmo',                       'The Best Of Joseph Matthos', 13, 'razaodocoracao/pareco-o-mesmo.mp3', { duration: 209 }),
+  makeTrack(412, 'Assim',                                'The Best Of Joseph Matthos', 14, 'dilemas/assim.mp3', { duration: 236 }),
+  makeTrack(413, 'Queria Voar',                          'The Best Of Joseph Matthos', 15, 'nadaacabou/queria-voar.mp3', { duration: 196 }),
+  makeTrack(414, 'Tomada de Decisão',                    'The Best Of Joseph Matthos', 16, 'prisoesinvisiveis/tomada-de-decisao.mp3', { duration: 240 }),
+  makeTrack(415, 'Porão da Alma',                        'The Best Of Joseph Matthos', 17, 'prisoesinvisiveis/o-porao-da-alma.mp3', { duration: 218 }),
+  makeTrack(416, 'Tríade',                               'The Best Of Joseph Matthos', 18, 'mentalidadedeourothebest/triade-tb.mp3', { duration: 141 }),
+  makeTrack(417, 'Eu Lamento',                           'The Best Of Joseph Matthos', 19, 'aindadatempo/eu-lamento.mp3', { duration: 186 }),
+  makeTrack(418, 'Aqui Jaz Um Sentimento',               'The Best Of Joseph Matthos', 20, 'aindadatempo/aqui-jaz-um-sentimento.mp3', { duration: 225 }),
+  makeTrack(419, 'Vou Amar',                             'The Best Of Joseph Matthos', 21, 'oinstante/vou-amar.mp3', { duration: 222 }),
+  makeTrack(420, 'Se Estou Com Você',                    'The Best Of Joseph Matthos', 22, 'dilemas/se-estou-com-voce.mp3', { duration: 246 }),
+  makeTrack(421, 'O Elo da Trajetória',                  'The Best Of Joseph Matthos', 23, 'oelodatrajetoria/o-elo-da-trajetoria.mp3', { duration: 252 }),
+  makeTrack(422, 'Nesse Mundo Atual',                    'The Best Of Joseph Matthos', 24, 'mentalidadedeourothebest/nesse-mundo-atual-tb.mp3', { duration: 243 }),
+  makeTrack(423, 'Normal',                               'The Best Of Joseph Matthos', 25, 'mentalidadedeourothebest/normal-tb.mp3', { duration: 217 }),
 ];
 
 // ------------------------------------------------------------
