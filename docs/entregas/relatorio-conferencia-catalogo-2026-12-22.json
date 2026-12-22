@@ -1,0 +1,818 @@
+{
+  "gerado_em": "2026-12-21T19:21:24.131Z",
+  "modo": "dry-run",
+  "catalogo": {
+    "versao": "2026-12-21-v8",
+    "fonte": "src/data/mockData.js",
+    "albuns": 38,
+    "faixas": 433,
+    "faixas_com_audio": 404,
+    "faixas_sem_audio": 29,
+    "audio_keys_distintos": 375,
+    "faixas_com_capa_propria": 0
+  },
+  "validacoes": [
+    {
+      "label": "Faixas no catálogo = 433",
+      "ok": true,
+      "detail": "433"
+    },
+    {
+      "label": "Álbuns no catálogo = 38",
+      "ok": true,
+      "detail": "38"
+    },
+    {
+      "label": "Relação faixa→álbum mapeada (433/433)",
+      "ok": true,
+      "detail": "433/433"
+    },
+    {
+      "label": "Sem ids duplicados (faixas)",
+      "ok": true,
+      "detail": "433/433"
+    },
+    {
+      "label": "Sem ids duplicados (álbuns)",
+      "ok": true,
+      "detail": "38/38"
+    },
+    {
+      "label": "Sem slugs de álbum duplicados",
+      "ok": true,
+      "detail": "38"
+    },
+    {
+      "label": "Sem posições repetidas dentro do álbum",
+      "ok": true,
+      "detail": "433/433"
+    },
+    {
+      "label": "Chaves de áudio seguras (sem traversal)",
+      "ok": true,
+      "detail": "375 chaves distintas"
+    },
+    {
+      "label": "Faixas com MP3 cadastrado = 404",
+      "ok": true,
+      "detail": "404"
+    },
+    {
+      "label": "Faixas sem MP3 (modo simulado) = 29",
+      "ok": true,
+      "detail": "29"
+    },
+    {
+      "label": "Nenhuma faixa com capa própria (herdam capa do álbum)",
+      "ok": true,
+      "detail": "0 faixas com capa própria"
+    }
+  ],
+  "avisos": [],
+  "erros_bloqueantes": [],
+  "albuns": [
+    {
+      "id": 14,
+      "title": "Mentalidade de Ouro Vol. 1",
+      "slug": "mentalidade-de-ouro-vol-1",
+      "description": null,
+      "cover_key": "assets/img/mentalidadedeourov1.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 5,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 15,
+      "title": "Mentalidade de Ouro Vol. 2",
+      "slug": "mentalidade-de-ouro-vol-2",
+      "description": null,
+      "cover_key": "assets/img/mentalidadedeourov2.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 10,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 16,
+      "title": "Mentalidade de Ouro Vol. 3",
+      "slug": "mentalidade-de-ouro-vol-3",
+      "description": null,
+      "cover_key": "assets/img/mentalidadedeourov3.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 10,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 17,
+      "title": "Mentalidade de Ouro Vol. 4",
+      "slug": "mentalidade-de-ouro-vol-4",
+      "description": null,
+      "cover_key": "assets/img/mentalidadedeourov4.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 10,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 18,
+      "title": "Mentalidade de Ouro Vol. 5",
+      "slug": "mentalidade-de-ouro-vol-5",
+      "description": null,
+      "cover_key": "assets/img/mentalidadedeourov5.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 17,
+      "faixas_sem_audio": 4
+    },
+    {
+      "id": 27,
+      "title": "Poesia Viva",
+      "slug": "poesia-viva",
+      "description": null,
+      "cover_key": "assets/img/poesiaviva.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 9,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 12,
+      "title": "Jardim do Coração",
+      "slug": "jardim-do-coracao",
+      "description": null,
+      "cover_key": "assets/img/jardimdocoracao.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 11,
+      "faixas_sem_audio": 1
+    },
+    {
+      "id": 6,
+      "title": "Caminho, Direção",
+      "slug": "caminho-direcao",
+      "description": null,
+      "cover_key": "assets/img/caminhodirecao.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 10,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 30,
+      "title": "Ressignifique!",
+      "slug": "ressignifique",
+      "description": null,
+      "cover_key": "assets/img/ressignifique.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 10,
+      "faixas_sem_audio": 1
+    },
+    {
+      "id": 2,
+      "title": "Abismo do Coração",
+      "slug": "abismo-do-coracao",
+      "description": null,
+      "cover_key": "assets/img/abismodocoracao.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 10,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 25,
+      "title": "Ocultos da Alma",
+      "slug": "ocultos-da-alma",
+      "description": null,
+      "cover_key": "assets/img/ocultosdaalma.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 10,
+      "faixas_sem_audio": 4
+    },
+    {
+      "id": 3,
+      "title": "Ainda Dá Tempo",
+      "slug": "ainda-da-tempo",
+      "description": null,
+      "cover_key": "assets/img/aindadatempo.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 11,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 24,
+      "title": "O Instante",
+      "slug": "o-instante",
+      "description": null,
+      "cover_key": "assets/img/oinstante.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 15,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 9,
+      "title": "Espelho da Alma",
+      "slug": "espelho-da-alma",
+      "description": null,
+      "cover_key": "assets/img/espelhodaalma.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 14,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 28,
+      "title": "Prisões Invisíveis",
+      "slug": "prisoes-invisiveis",
+      "description": null,
+      "cover_key": "assets/img/prisoesinvisiveis.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 12,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 4,
+      "title": "Apocalipse da Emoção",
+      "slug": "apocalipse-da-emocao",
+      "description": null,
+      "cover_key": "assets/img/apocalipsedaemocao.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 12,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 11,
+      "title": "História Infinita",
+      "slug": "historia-infinita",
+      "description": null,
+      "cover_key": "assets/img/historiainfinita.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 11,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 33,
+      "title": "Íntima Relação",
+      "slug": "intima-relacao",
+      "description": null,
+      "cover_key": "assets/img/intimarelacao.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 11,
+      "faixas_sem_audio": 3
+    },
+    {
+      "id": 8,
+      "title": "Dilemas",
+      "slug": "dilemas",
+      "description": null,
+      "cover_key": "assets/img/dilemas.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 12,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 29,
+      "title": "Razão do Coração",
+      "slug": "razao-do-coracao",
+      "description": null,
+      "cover_key": "assets/img/razaodocoracao.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 12,
+      "faixas_sem_audio": 3
+    },
+    {
+      "id": 22,
+      "title": "Nada Acabou",
+      "slug": "nada-acabou",
+      "description": null,
+      "cover_key": "assets/img/nadaacabou.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 12,
+      "faixas_sem_audio": 1
+    },
+    {
+      "id": 26,
+      "title": "Peso da Caneta",
+      "slug": "peso-da-caneta",
+      "description": null,
+      "cover_key": "assets/img/pesodacaneta.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 10,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 21,
+      "title": "Máquina do Tempo",
+      "slug": "maquina-do-tempo",
+      "description": null,
+      "cover_key": "assets/img/maquinadotempo.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 10,
+      "faixas_sem_audio": 1
+    },
+    {
+      "id": 5,
+      "title": "Boom, Boom, Bap",
+      "slug": "boom-boom-bap",
+      "description": null,
+      "cover_key": "assets/img/boomboombap.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 10,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 23,
+      "title": "O Despertar",
+      "slug": "o-despertar",
+      "description": null,
+      "cover_key": "assets/img/odespertar.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 12,
+      "faixas_sem_audio": 4
+    },
+    {
+      "id": 10,
+      "title": "Eu Comigo",
+      "slug": "eu-comigo",
+      "description": null,
+      "cover_key": "assets/img/eucomigo.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 10,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 13,
+      "title": "Mar de Inquirições",
+      "slug": "mar-de-inquiricoes",
+      "description": null,
+      "cover_key": "assets/img/mardeinquiricoes.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 10,
+      "faixas_sem_audio": 2
+    },
+    {
+      "id": 7,
+      "title": "Contraditório",
+      "slug": "contraditorio",
+      "description": null,
+      "cover_key": "assets/img/contraditorio.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 15,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 20,
+      "title": "Mundo Atual",
+      "slug": "mundo-atual",
+      "description": null,
+      "cover_key": "assets/img/mundoatual.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 10,
+      "faixas_sem_audio": 1
+    },
+    {
+      "id": 32,
+      "title": "Tornado da Arte",
+      "slug": "tornado-da-arte",
+      "description": null,
+      "cover_key": "assets/img/tornadodaarte.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 9,
+      "faixas_sem_audio": 2
+    },
+    {
+      "id": 31,
+      "title": "Tempo Indomável",
+      "slug": "tempo-indomavel",
+      "description": null,
+      "cover_key": "assets/img/tempoindomavel.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 9,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 1,
+      "title": "A Lógica da Consciência",
+      "slug": "a-logica-da-consciencia",
+      "description": null,
+      "cover_key": "assets/img/alogicadaconsciencia.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 10,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 36,
+      "title": "O Elo da Trajetória",
+      "slug": "o-elo-da-trajetoria",
+      "description": null,
+      "cover_key": "assets/img/oelodatrajetoria.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 16,
+      "faixas_sem_audio": 1
+    },
+    {
+      "id": 19,
+      "title": "Mentalidade de Ouro (The Best)",
+      "slug": "mentalidade-de-ouro-the-best",
+      "description": null,
+      "cover_key": "assets/img/mentalidadedeourothebest.webp",
+      "release_year": 2026,
+      "featured": true,
+      "published": true,
+      "faixas": 13,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 35,
+      "title": "Conexão Perdida",
+      "slug": "conexao-perdida",
+      "description": null,
+      "cover_key": "assets/img/conexaoperdida.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 10,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 37,
+      "title": "Ou Não Será?",
+      "slug": "ou-nao-sera",
+      "description": null,
+      "cover_key": "assets/img/ounaosera.webp",
+      "release_year": 2026,
+      "featured": false,
+      "published": true,
+      "faixas": 10,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 34,
+      "title": "O Tempo é Tempo",
+      "slug": "o-tempo-e-tempo",
+      "description": null,
+      "cover_key": "assets/img/otempoetempo.webp",
+      "release_year": 2026,
+      "featured": true,
+      "published": true,
+      "faixas": 10,
+      "faixas_sem_audio": 0
+    },
+    {
+      "id": 38,
+      "title": "The Best Of Joseph Matthos",
+      "slug": "the-best-of-joseph-matthos",
+      "description": null,
+      "cover_key": "assets/img/thebestofjosephmatthos.webp",
+      "release_year": 2026,
+      "featured": true,
+      "published": true,
+      "faixas": 25,
+      "faixas_sem_audio": 1
+    }
+  ],
+  "faixas_sem_audio": [
+    {
+      "id": 187,
+      "titulo": "Fique Perto de Mim (Elly Matthos)",
+      "album_id": 18,
+      "album": "Mentalidade de Ouro Vol. 5",
+      "duracao_segundos": 158
+    },
+    {
+      "id": 198,
+      "titulo": "Um Lindo Momento",
+      "album_id": 18,
+      "album": "Mentalidade de Ouro Vol. 5",
+      "duracao_segundos": 30
+    },
+    {
+      "id": 183,
+      "titulo": "A Questão É! Full (feat. Elly Matthos)",
+      "album_id": 18,
+      "album": "Mentalidade de Ouro Vol. 5",
+      "duracao_segundos": 211
+    },
+    {
+      "id": 196,
+      "titulo": "Saudosa Lembrança (feat. Elly Matthos)",
+      "album_id": 18,
+      "album": "Mentalidade de Ouro Vol. 5",
+      "duracao_segundos": 144
+    },
+    {
+      "id": 131,
+      "titulo": "Jardim do Coração",
+      "album_id": 12,
+      "album": "Jardim do Coração",
+      "duracao_segundos": 198
+    },
+    {
+      "id": 317,
+      "titulo": "Homem",
+      "album_id": 30,
+      "album": "Ressignifique!",
+      "duracao_segundos": 343
+    },
+    {
+      "id": 261,
+      "titulo": "Amor no Céu (Elly Matthos)",
+      "album_id": 25,
+      "album": "Ocultos da Alma",
+      "duracao_segundos": 297
+    },
+    {
+      "id": 263,
+      "titulo": "Eclipse (Elly Matthos)",
+      "album_id": 25,
+      "album": "Ocultos da Alma",
+      "duracao_segundos": 136
+    },
+    {
+      "id": 269,
+      "titulo": "Sua Consciência (Elly Matthos)",
+      "album_id": 25,
+      "album": "Ocultos da Alma",
+      "duracao_segundos": 253
+    },
+    {
+      "id": 265,
+      "titulo": "Onde Está o Homem? (Elly Matthos)",
+      "album_id": 25,
+      "album": "Ocultos da Alma",
+      "duracao_segundos": 266
+    },
+    {
+      "id": 349,
+      "titulo": "Sentinela (feat. Elly Matthos)",
+      "album_id": 33,
+      "album": "Íntima Relação",
+      "duracao_segundos": 215
+    },
+    {
+      "id": 350,
+      "titulo": "Ser ou Não Ser",
+      "album_id": 33,
+      "album": "Íntima Relação",
+      "duracao_segundos": 30
+    },
+    {
+      "id": 342,
+      "titulo": "Até Quando? (feat. Elly Matthos)",
+      "album_id": 33,
+      "album": "Íntima Relação",
+      "duracao_segundos": 244
+    },
+    {
+      "id": 303,
+      "titulo": "Apressado",
+      "album_id": 29,
+      "album": "Razão do Coração",
+      "duracao_segundos": 261
+    },
+    {
+      "id": 312,
+      "titulo": "Razão do Coração",
+      "album_id": 29,
+      "album": "Razão do Coração",
+      "duracao_segundos": 30
+    },
+    {
+      "id": 313,
+      "titulo": "Tac, Clique",
+      "album_id": 29,
+      "album": "Razão do Coração",
+      "duracao_segundos": 214
+    },
+    {
+      "id": 226,
+      "titulo": "Meu Lugar No Mundo",
+      "album_id": 22,
+      "album": "Nada Acabou",
+      "duracao_segundos": 311
+    },
+    {
+      "id": 212,
+      "titulo": "A Natureza Ensina",
+      "album_id": 21,
+      "album": "Máquina do Tempo",
+      "duracao_segundos": 30
+    },
+    {
+      "id": 236,
+      "titulo": "Fique Fora da Vitrine",
+      "album_id": 23,
+      "album": "O Despertar",
+      "duracao_segundos": 312
+    },
+    {
+      "id": 237,
+      "titulo": "Interação",
+      "album_id": 23,
+      "album": "O Despertar",
+      "duracao_segundos": 246
+    },
+    {
+      "id": 239,
+      "titulo": "Outra Versão",
+      "album_id": 23,
+      "album": "O Despertar",
+      "duracao_segundos": 287
+    },
+    {
+      "id": 243,
+      "titulo": "Queria Ser Alguém",
+      "album_id": 23,
+      "album": "O Despertar",
+      "duracao_segundos": 180
+    },
+    {
+      "id": 141,
+      "titulo": "Gritos Silenciosos",
+      "album_id": 13,
+      "album": "Mar de Inquirições",
+      "duracao_segundos": 174
+    },
+    {
+      "id": 142,
+      "titulo": "Mar de Inquirições",
+      "album_id": 13,
+      "album": "Mar de Inquirições",
+      "duracao_segundos": 137
+    },
+    {
+      "id": 202,
+      "titulo": "Aprendizado",
+      "album_id": 20,
+      "album": "Mundo Atual",
+      "duracao_segundos": 211
+    },
+    {
+      "id": 337,
+      "titulo": "Incoerente",
+      "album_id": 32,
+      "album": "Tornado da Arte",
+      "duracao_segundos": 220
+    },
+    {
+      "id": 341,
+      "titulo": "Tornado da Arte",
+      "album_id": 32,
+      "album": "Tornado da Arte",
+      "duracao_segundos": 197
+    },
+    {
+      "id": 416,
+      "titulo": "Sonho e Durmo (feat. Elly Matthos)",
+      "album_id": 36,
+      "album": "O Elo da Trajetória",
+      "duracao_segundos": 194
+    },
+    {
+      "id": 505,
+      "titulo": "Sonho e Durmo",
+      "album_id": 38,
+      "album": "The Best Of Joseph Matthos",
+      "duracao_segundos": 194
+    }
+  ],
+  "duracoes_30s_a_conferir": [
+    {
+      "id": 198,
+      "titulo": "Um Lindo Momento",
+      "album": "Mentalidade de Ouro Vol. 5"
+    },
+    {
+      "id": 248,
+      "titulo": "Cotejo da Vida",
+      "album": "O Instante"
+    },
+    {
+      "id": 100,
+      "titulo": "Olhos de Prazer",
+      "album": "Espelho da Alma"
+    },
+    {
+      "id": 40,
+      "titulo": "Quem Ama Vive",
+      "album": "Apocalipse da Emoção"
+    },
+    {
+      "id": 35,
+      "titulo": "Comigo Mesmo (feat. Elly Matthos)",
+      "album": "Apocalipse da Emoção"
+    },
+    {
+      "id": 350,
+      "titulo": "Ser ou Não Ser",
+      "album": "Íntima Relação"
+    },
+    {
+      "id": 79,
+      "titulo": "Amor Importante",
+      "album": "Dilemas"
+    },
+    {
+      "id": 312,
+      "titulo": "Razão do Coração",
+      "album": "Razão do Coração"
+    },
+    {
+      "id": 212,
+      "titulo": "A Natureza Ensina",
+      "album": "Máquina do Tempo"
+    },
+    {
+      "id": 53,
+      "titulo": "Velho Homem",
+      "album": "Boom, Boom, Bap"
+    },
+    {
+      "id": 108,
+      "titulo": "Instante do Momento",
+      "album": "Eu Comigo"
+    },
+    {
+      "id": 146,
+      "titulo": "Único, Singular",
+      "album": "Mar de Inquirições"
+    },
+    {
+      "id": 64,
+      "titulo": "Anonimato e Fama",
+      "album": "Contraditório"
+    },
+    {
+      "id": 211,
+      "titulo": "Sonhar Insano",
+      "album": "Mundo Atual"
+    },
+    {
+      "id": 4,
+      "titulo": "Favela Viva",
+      "album": "A Lógica da Consciência"
+    }
+  ],
+  "arquivos_gerados": [
+    "server/db/migrations/002_seed_albums.sql",
+    "server/db/migrations/003_seed_tracks.sql"
+  ],
+  "proximo_passo": "Nada foi gravado no Neon. Criar o projeto, aplicar 001_schema.sql e conferir este relatório antes de rodar com --apply."
+}

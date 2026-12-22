@@ -1,0 +1,85 @@
+MP3s NÃO ENCONTRADOS no bucket R2 (premium/) — catálogo 2026-12-21-v7
+Bucket: https://pub-9eaf26fd8c784a62bae2457a45edc7d2.r2.dev
+Enquanto o arquivo não for enviado, a faixa toca em MODO SIMULADO (sem som).
+São 39 arquivos / 40 faixas afetadas.
+======================================================================
+
+premium/mentalidadedeourov5/fique-perto-de-mim.mp3
+      #187 "Fique Perto de Mim (Elly Matthos)" (Mentalidade de Ouro Vol. 5) — duração 158s
+premium/mentalidadedeourov5/um-lindo-momento.mp3
+      #198 "Um Lindo Momento" (Mentalidade de Ouro Vol. 5) — duração 30s
+premium/mentalidadedeourov5/a-questao-e.mp3
+      #183 "A Questão É! Full (feat. Elly Matthos)" (Mentalidade de Ouro Vol. 5) — duração 211s
+premium/mentalidadedeourov5/saudosa-lembranca.mp3
+      #196 "Saudosa Lembrança (feat. Elly Matthos)" (Mentalidade de Ouro Vol. 5) — duração 144s
+premium/poesiaviva/ser-pedra.mp3
+      #289 "Ser Pedra (Elly Matthos)" (Poesia Viva) — duração 124s
+premium/jardimdocoracao/jardim-do-coracao.mp3
+      #131 "Jardim do Coração" (Jardim do Coração) — duração 198s
+premium/jardimdocoracao/pa-lavra.mp3
+      #134 "Pá Lavra" (Jardim do Coração) — duração 71s
+premium/ressignifique/homem.mp3
+      #317 "Homem" (Ressignifique!) — duração 343s
+premium/ocultosdaalma/amor-no-ceu.mp3
+      #261 "Amor no Céu (Elly Matthos)" (Ocultos da Alma) — duração 297s
+premium/ocultosdaalma/eclipse.mp3
+      #263 "Eclipse (Elly Matthos)" (Ocultos da Alma) — duração 136s
+premium/ocultosdaalma/sua-consciencia.mp3
+      #269 "Sua Consciência (Elly Matthos)" (Ocultos da Alma) — duração 253s
+premium/ocultosdaalma/poder-da-palavra.mp3
+      #266 "O Poder da Palavra" (Ocultos da Alma) — duração 229s
+premium/ocultosdaalma/onde-esta-o-homem.mp3
+      #265 "Onde Está o Homem? (Elly Matthos)" (Ocultos da Alma) — duração 266s
+premium/espelhodaalma/olhos.mp3
+      #100 "Olhos de Prazer" (Espelho da Alma) — duração 30s
+premium/apocalipsedaemocao/comeco-meio-e-fim.mp3
+      #34 "Começo, Meio e Fim (feat. Elly Matthos)" (Apocalipse da Emoção) — duração 213s
+premium/historiainfinita/sera.mp3
+      #124 "Será!" (História Infinita) — duração 285s
+premium/historiainfinita/historia.mp3
+      #120 "História Infinita" (História Infinita) — duração 191s
+premium/intimarelacao/sentinela.mp3
+      #349 "Sentinela (feat. Elly Matthos)" (Íntima Relação) — duração 215s
+premium/intimarelacao/ser-ou-nao-ser.mp3
+      #350 "Ser ou Não Ser" (Íntima Relação) — duração 30s
+premium/intimarelacao/ate-quando.mp3
+      #342 "Até Quando? (feat. Elly Matthos)" (Íntima Relação) — duração 244s
+premium/razaodocoracao/apressado.mp3
+      #303 "Apressado" (Razão do Coração) — duração 261s
+premium/razaodocoracao/razao-do-coracao.mp3
+      #312 "Razão do Coração" (Razão do Coração) — duração 30s
+premium/razaodocoracao/tac-clique.mp3
+      #313 "Tac, Clique" (Razão do Coração) — duração 214s
+premium/nadaacabou/meu-lugar-no-mundo.mp3
+      #226 "Meu Lugar No Mundo" (Nada Acabou) — duração 311s
+premium/maquinadotempo/a-natureza-ensina.mp3
+      #212 "A Natureza Ensina" (Máquina do Tempo) — duração 30s
+premium/boomboombap/barulho-do-silencio.mp3
+      #44 "Barulho do Silêncio" (Boom, Boom, Bap) — duração 216s
+premium/odespertar/fique-fora-da-vitrine.mp3
+      #236 "Fique Fora da Vitrine" (O Despertar) — duração 312s
+premium/odespertar/interacao.mp3
+      #237 "Interação" (O Despertar) — duração 246s
+premium/odespertar/outra-versao.mp3
+      #239 "Outra Versão" (O Despertar) — duração 287s
+premium/odespertar/queria-ser-alguem.mp3
+      #243 "Queria Ser Alguém" (O Despertar) — duração 180s
+premium/eucomigo/o-despertar.mp3
+      #111 "O Despertar da Consciência" (Eu Comigo) — duração 146s
+premium/eucomigo/momento.mp3
+      #108 "Instante do Momento" (Eu Comigo) — duração 30s
+premium/mardeinquiricoes/gritos-silenciosos.mp3
+      #141 "Gritos Silenciosos" (Mar de Inquirições) — duração 174s
+premium/mardeinquiricoes/mar-de-inquiricoes.mp3
+      #142 "Mar de Inquirições" (Mar de Inquirições) — duração 137s
+premium/contraditorio/anonimato-fama.mp3
+      #64 "Anonimato e Fama" (Contraditório) — duração 30s
+premium/mundoatual/aprendizado.mp3
+      #202 "Aprendizado" (Mundo Atual) — duração 211s
+premium/tornadodaarte/incoerente.mp3
+      #337 "Incoerente" (Tornado da Arte) — duração 220s
+premium/tornadodaarte/tornado-da-arte.mp3
+      #341 "Tornado da Arte" (Tornado da Arte) — duração 197s
+premium/oelodatrajetoria/sonho-e-durmo.mp3
+      #416 "Sonho e Durmo (feat. Elly Matthos)" (O Elo da Trajetória) — duração 194s
+      #505 "Sonho e Durmo" (The Best Of Joseph Matthos) — duração 194s
