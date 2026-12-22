@@ -143,7 +143,7 @@ export const INITIAL_TRACKS = [
   makeTrack(281, 'Coração',                     'Poesia Viva', 9, 'poesiaviva/coracao.mp3', { duration: 347 }),
 
     // Jardim do Coração
-  makeTrack(131, 'Jardim do Coração',         'Jardim do Coração', 1,  '', { duration: 198 }),
+  makeTrack(131, 'Jardim do Coração',         'Jardim do Coração', 1,  'jardimdocoracao/jardim-jardim-do-coracao.mp3', { duration: 198 }),
   makeTrack(136, 'Suplício Aflito',           'Jardim do Coração', 2,  'jardimdocoracao/suplicio-aflito.mp3', { duration: 150 }),
   makeTrack(127, 'Ilação',                    'Jardim do Coração', 3,  'jardimdocoracao/ilacao.mp3', { duration: 120 }),
   makeTrack(133, 'Pedra, Meio, Caminho',      'Jardim do Coração', 4,  'jardimdocoracao/pedra-meio-caminho.mp3', { duration: 106 }),
