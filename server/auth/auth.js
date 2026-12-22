@@ -14,10 +14,20 @@
 import { betterAuth } from 'better-auth';
 import { pool } from '../db/neon.js';
 
+// Origens confiáveis para o navegador (Fase 3 — front em :3000 falando com a
+// API via proxy de mesma origem). O Better Auth valida o cabeçalho Origin em
+// POSTs; sem esta lista, o login pelo site seria rejeitado como CSRF.
+// Configure em .env: BETTER_AUTH_TRUSTED_ORIGINS=http://localhost:3000,https://seu-dominio
+const trustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+
 export const auth = betterAuth({
   database: pool, // Better Auth aceita o Pool do node-postgres diretamente
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:8787',
+  ...(trustedOrigins.length ? { trustedOrigins } : {}),
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
