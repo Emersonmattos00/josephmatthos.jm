@@ -1,13 +1,16 @@
 import React from 'react';
-import { ShoppingBag, Receipt, ShoppingBasket } from 'lucide-react';
+import { ShoppingBag, Receipt, ShoppingBasket, Crown } from 'lucide-react';
 import { formatPrice, formatDate, albumPlaceholder } from '../utils/format';
 
 /**
  * Loja oficial com fluxo de compra funcional: ao comprar, o estoque é
  * decrementado, o pedido é registrado e aparece tanto na seção
  * "Seus pedidos" quanto no painel admin (antes o botão era morto).
+ *
+ * Fase 3: com a API no ar, um banner leva a ouvidoria de assinaturas/aluguéis
+ * da página Conta (planos reais do servidor). Sem API o banner não aparece.
  */
-export default function StorePage({ products, orders, userEmail, onBuy }) {
+export default function StorePage({ products, orders, userEmail, onBuy, onNavigatePlans }) {
   const published = products.filter((p) => p.published !== false);
   const myOrders = orders
     .filter((o) => o.buyer === userEmail)
@@ -24,6 +27,25 @@ export default function StorePage({ products, orders, userEmail, onBuy }) {
           hora.
         </p>
       </header>
+
+      {onNavigatePlans && (
+        <button
+          type="button"
+          onClick={onNavigatePlans}
+          className="w-full bg-gradient-to-r from-[#2e1065] via-[#1e1b4b] to-[#172554] border border-purple-500/40 rounded-2xl px-5 py-4 flex flex-wrap items-center gap-3 text-left hover:border-purple-400/70 transition"
+        >
+          <Crown className="w-5 h-5 text-purple-300 shrink-0" aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold text-white">
+              Ouça tudo com assinatura ou alugue faixas por tempo limitado
+            </span>
+            <span className="block text-[11px] text-zinc-400 mt-0.5">
+              4 planos de assinatura e 6 prazos de aluguel — veja na sua Conta.
+            </span>
+          </span>
+          <span className="text-xs font-semibold text-purple-300 shrink-0">Ver planos</span>
+        </button>
+      )}
 
       {published.length === 0 ? (
         <div className="bg-[#121215] border border-[#1f1f24] rounded-2xl py-14 text-center">

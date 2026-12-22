@@ -6,6 +6,7 @@ import {
   Disc,
   Heart,
   ShoppingBag,
+  UserRound,
   Settings,
   LogOut,
   LogIn,
@@ -29,6 +30,7 @@ const NAV_ITEMS = [
   { id: 'albums', label: 'Álbuns', icon: Disc },
   { id: 'favorites', label: 'Favoritos', icon: Heart },
   { id: 'store', label: 'Loja', icon: ShoppingBag },
+  { id: 'account', label: 'Conta', icon: UserRound, loggedOnly: true },
   { id: 'admin', label: 'Painel', icon: Settings },
 ];
 
@@ -38,6 +40,8 @@ export default function Layout({
   onLogout,
   onNavigate,
   isAdmin = false,
+  isLogged = false,
+  apiReady = false,
   artistName,
   userEmail,
   hasPlayer,
@@ -61,8 +65,13 @@ export default function Layout({
     setMenuOpen(false);
   };
 
-  // Visitantes não veem o Painel — ele exige a sessão do administrador.
-  const visibleNavItems = NAV_ITEMS.filter((item) => item.id !== 'admin' || isAdmin);
+  // Visitantes não veem o Painel (exige role 'admin' do servidor) nem a Conta
+  // (exige sessão) — o filtro mantém o menu honesto em cada modo.
+  const visibleNavItems = NAV_ITEMS.filter(
+    (item) =>
+      (item.id !== 'admin' || isAdmin) &&
+      (!item.loggedOnly || isLogged)
+  );
 
   const avatar = (sizeClass = 'w-8 h-8', iconClass = 'w-4 h-4') => {
     if (avatarSrc) {
@@ -144,16 +153,16 @@ export default function Layout({
     </div>
   );
 
-  // Rodapé do menu: admin conectado vê o e-mail e "Sair";
-  // visitante vê o botão "Entrar" (acesso administrativo).
+  // Rodapé do menu: usuário logado vê o e-mail e "Sair" (admin ou ouvinte);
+  // visitante vê "Entrar" — conta real com API no ar, administrativo sem.
   const accountButton = (variant) => (
     <div className="p-3">
-      {isAdmin && userEmail && (
+      {isLogged && userEmail && (
         <p className="px-3.5 pb-2 text-[10px] text-zinc-500 truncate" title={userEmail}>
           Conectado: {userEmail}
         </p>
       )}
-      {isAdmin ? (
+      {isLogged ? (
         <button
           type="button"
           onClick={onLogout}
@@ -169,7 +178,7 @@ export default function Layout({
           className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-[#18181c] transition"
         >
           <LogIn className="w-4 h-4" aria-hidden="true" />
-          <span>Entrar (admin)</span>
+          <span>{apiReady ? 'Entrar / Criar conta' : 'Entrar (admin)'}</span>
         </button>
       )}
     </div>
