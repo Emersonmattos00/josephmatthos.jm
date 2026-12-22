@@ -216,6 +216,28 @@ src/
     mockData.js         # catálogo real (R2) + CATALOG_VERSION
 ```
 
+## Infraestrutura — Neon PostgreSQL (v2.4.0)
+
+Decisão arquitetural vigente: o navegador conversa com a **API Node**
+(`server/`), que conversa com o **Neon (PostgreSQL)**; áudio, capas e prévias
+ficam no **Cloudflare R2** (URL assinada após autorização). A fonte atual do
+catálogo continua sendo `mockData.js` até a migração ser conferida no Neon.
+
+- Guia completo do zero ao catálogo no banco: `docs/GUIA-MIGRACAO-NEON.md`
+- Relatório da preparação e dos testes: `docs/RELATORIO-PREPARACAO-NEON.md`
+- Conferência do catálogo (433 faixas / 38 álbuns): `docs/relatorio-conferencia-catalogo.md`
+
+```bash
+npm run migrate:report   # valida o catálogo e (re)gera relatório + seeds
+npm run migrate:schema   # aplica server/db/migrations/001_schema.sql (exige .env)
+npm run migrate:apply    # grava o catálogo no Neon (IDs preservados)
+npm run server           # sobe a API em http://localhost:8787
+```
+
+Autenticação via **Better Auth** integrado ao Neon (tabelas no PostgreSQL,
+perfis sincronizados em `profiles`); assinaturas e aluguéis com validade
+SEMPRE calculada no servidor (6 níveis de aluguel — seção 22 da auditoria).
+
 ## Autor
 
 © Emerson José de Mello Mattos — Joseph Matthos. Todos os direitos reservados.
