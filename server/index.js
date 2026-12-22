@@ -14,14 +14,19 @@
 //   Variáveis em .env na RAIZ do projeto (ver .env.example).
 // ----------------------------------------------------------------------------
 
-import 'dotenv/config';
+// PRIMEIRO import: garante o .env da raiz carregado antes de qualquer módulo
+// que leia variáveis na avaliação (db/neon.js, auth/auth.js). Ver env.js.
+import './env.js';
+
 import express from 'express';
 import { toNodeHandler } from 'better-auth/node';
+
 import { auth } from './auth/auth.js';
 import { assertDatabaseUrl, query } from './db/neon.js';
 import { rateLimit } from './middleware/rateLimit.js';
 import albumsRouter from './routes/albums.js';
 import tracksRouter from './routes/tracks.js';
+import meRouter from './routes/me.js';
 import streamingRouter from './routes/streaming.js';
 import favoritesRouter from './routes/favorites.js';
 import playlistsRouter from './routes/playlists.js';
@@ -87,6 +92,7 @@ api.get('/health', async (req, res) => {
   });
 });
 
+api.use('/me', meRouter);
 api.use('/albums', albumsRouter);
 api.use('/tracks', tracksRouter);
 api.use('/stream', streamingRouter);
@@ -115,5 +121,6 @@ app.listen(PORT, () => {
   console.log('  Saúde:      GET  /api/health');
   console.log('  Catálogo:   GET  /api/albums · /api/tracks');
   console.log('  Streaming:  GET  /api/stream/:trackId  (URL assinada R2, pós-autorização)');
+  console.log('  Sessão:     GET  /api/me (usuário, papel, assinatura ativa)');
   console.log('  Auth:       /api/auth/sign-up · /api/auth/sign-in (Better Auth)\n');
 });
