@@ -1,7 +1,7 @@
 # Relatório de conferência do catálogo — migração para Neon
 
-Gerado em **2026-12-21T19:21:24.131Z** (UTC) · modo: **dry-run** · catálogo **v2026-12-21-v8**
-Fonte: `src/data/mockData.js` — **nenhum dado foi gravado no Neon nesta execução.**
+Gerado em **2026-12-22T15:31:11.415Z** (UTC) · modo: **apply** · catálogo **v2026-12-22-v9**
+Fonte: `src/data/mockData.js` — **nenhum dado foi gravado no Neon nesta execução… exceto com --apply ativo acima.**
 
 ## 1. Resumo
 
@@ -9,9 +9,9 @@ Fonte: `src/data/mockData.js` — **nenhum dado foi gravado no Neon nesta execu�
 | --- | --- |
 | Álbuns | **38** |
 | Faixas | **433** |
-| Faixas com MP3 cadastrado | 404 |
-| Faixas sem MP3 (modo simulado) | 29 |
-| Chaves de áudio distintas | 375 |
+| Faixas com MP3 cadastrado | 406 |
+| Faixas sem MP3 (modo simulado) | 27 |
+| Chaves de áudio distintas | 377 |
 | Faixas com capa própria | 0 (todas herdam a capa do álbum) |
 | Relacionamento por `album_id` | 433/433 |
 | IDs preservados | faixas 1–1013 · álbuns 1–38 |
@@ -27,9 +27,9 @@ Fonte: `src/data/mockData.js` — **nenhum dado foi gravado no Neon nesta execu�
 | Sem ids duplicados (álbuns) | OK | 38/38 |
 | Sem slugs de álbum duplicados | OK | 38 |
 | Sem posições repetidas dentro do álbum | OK | 433/433 |
-| Chaves de áudio seguras (sem traversal) | OK | 375 chaves distintas |
-| Faixas com MP3 cadastrado = 404 | OK | 404 |
-| Faixas sem MP3 (modo simulado) = 29 | OK | 29 |
+| Chaves de áudio seguras (sem traversal) | OK | 377 chaves distintas |
+| Faixas com MP3 = soma bate com mockData | OK | 406 com · 27 sem |
+| Chaves de áudio distintas ≤ faixas com MP3 | OK | 377/406 |
 | Nenhuma faixa com capa própria (herdam capa do álbum) | OK | 0 faixas com capa própria |
 
 
@@ -47,7 +47,7 @@ Fonte: `src/data/mockData.js` — **nenhum dado foi gravado no Neon nesta execu�
 | 6 | Caminho, Direção | caminho-direcao | 2026 | `assets/img/caminhodirecao.webp` | 10 | 0 |
 | 30 | Ressignifique! | ressignifique | 2026 | `assets/img/ressignifique.webp` | 10 | 1 |
 | 2 | Abismo do Coração | abismo-do-coracao | 2026 | `assets/img/abismodocoracao.webp` | 10 | 0 |
-| 25 | Ocultos da Alma | ocultos-da-alma | 2026 | `assets/img/ocultosdaalma.webp` | 10 | 4 |
+| 25 | Ocultos da Alma | ocultos-da-alma | 2026 | `assets/img/ocultosdaalma.webp` | 10 | 2 |
 | 3 | Ainda Dá Tempo | ainda-da-tempo | 2026 | `assets/img/aindadatempo.webp` | 11 | 0 |
 | 24 | O Instante | o-instante | 2026 | `assets/img/oinstante.webp` | 15 | 0 |
 | 9 | Espelho da Alma | espelho-da-alma | 2026 | `assets/img/espelhodaalma.webp` | 14 | 0 |
@@ -76,7 +76,7 @@ Fonte: `src/data/mockData.js` — **nenhum dado foi gravado no Neon nesta execu�
 | 34 | O Tempo é Tempo | o-tempo-e-tempo | 2026 | `assets/img/otempoetempo.webp` | 10 | 0 |
 | 38 | The Best Of Joseph Matthos | the-best-of-joseph-matthos | 2026 | `assets/img/thebestofjosephmatthos.webp` | 25 | 1 |
 
-## 4. Faixas sem endereço de áudio (29) — modo simulado
+## 4. Faixas sem endereço de áudio (27) — modo simulado
 
 | id | Título | Álbum | Duração |
 | --- | --- | --- | --- |
@@ -87,8 +87,6 @@ Fonte: `src/data/mockData.js` — **nenhum dado foi gravado no Neon nesta execu�
 | 131 | Jardim do Coração | Jardim do Coração | 198s |
 | 317 | Homem | Ressignifique! | 343s |
 | 261 | Amor no Céu (Elly Matthos) | Ocultos da Alma | 297s |
-| 263 | Eclipse (Elly Matthos) | Ocultos da Alma | 136s |
-| 269 | Sua Consciência (Elly Matthos) | Ocultos da Alma | 253s |
 | 265 | Onde Está o Homem? (Elly Matthos) | Ocultos da Alma | 266s |
 | 349 | Sentinela (feat. Elly Matthos) | Íntima Relação | 215s |
 | 350 | Ser ou Não Ser | Íntima Relação | 30s |

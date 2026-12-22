@@ -11,11 +11,11 @@ de ser a fonte da verdade depois que a conferência no Neon for aprovada.
 
 | Item | Onde | Situação |
 | --- | --- | --- |
-| Schema definitivo (Better Auth + catálogo + assinaturas + aluguéis + loja) | `server/db/migrations/001_schema.sql` | Testado em PostgreSQL em memória (10/10) |
+| Schema definitivo (Better Auth 1.7 + catálogo + assinaturas + aluguéis + loja) | `server/db/migrations/001_schema.sql` | Testado em PostgreSQL 17 real; zero drift contra o gerador oficial do Better Auth |
 | Seeds com IDs preservados (38 álbuns / 433 faixas) | `server/db/migrations/002_seed_albums.sql`, `003_seed_tracks.sql` | Gerados pelo dry-run |
 | Relatório de conferência do catálogo | `docs/relatorio-conferencia-catalogo.md` (+ `.json`) | Gerado — revisar antes do apply |
 | Consultas de verificação pós-seed | `server/db/migrations/004_verify.sql` | Pronto |
-| API (auth, catálogo, streaming, favoritos, playlists, assinaturas, aluguéis, admin, webhook) | `server/` | Smoke test 6/6 |
+| API (auth, catálogo, streaming, favoritos, playlists, assinaturas, aluguéis, admin, webhook) | `server/` | Smoke test 26/26 contra PostgreSQL real (`npm run test:server`) |
 | Script de migração (dry-run/apply) | `scripts/migrate-catalog-to-neon.mjs` | Testado |
 | Executor de migrações | `scripts/run-migrations.mjs` | Testado |
 | Variáveis de ambiente de referência | `.env.example` | Pronto |
@@ -63,9 +63,11 @@ node scripts/run-migrations.mjs
 
 Abrir `docs/relatorio-conferencia-catalogo.md` e conferir:
 
-* Contagens: 38 álbuns / 433 faixas / 404 com áudio / 29 sem áudio / 375 chaves.
+* Contagens do catálogo v2026-12-22-v9: 38 álbuns / 433 faixas / 406 com áudio /
+  27 sem áudio / 377 chaves distintas (conferir com o relatório gerado — ele
+  segue o mockData corrente).
 * Tabela de álbuns (slug, capa, nº de faixas, faixas sem áudio).
-* Lista das 29 faixas sem MP3 e das 15 durações de 30 s.
+* Lista das 27 faixas sem MP3 e das durações de 30 s.
 
 Se algo divergir, NÃO aplicar o seed — corrigir o catálogo e regenerar:
 
@@ -87,7 +89,7 @@ npm run migrate:apply     # exige DATABASE_URL no .env
 
 Rodar `server/db/migrations/004_verify.sql` no SQL Editor do Neon:
 
-* Contagens = relatório (38/433/404/29/375/15).
+* Contagens = relatório (38/433/406/27/377).
 * Zero linhas na consulta de posições duplicadas.
 * Sequências `albums_id_seq`/`tracks_id_seq` acima do maior id preservado.
 
@@ -130,7 +132,7 @@ gera automaticamente o perfil em `profiles` (com `role`).
 1. No Cloudflare, criar bucket **privado** `jm-music-media` (mesma conta).
 2. Criar API Token R2 (Object Read) e preencher `R2_*` no `.env`.
 3. Copiar os MP3 do domínio público para o bucket privado mantendo os
-   caminhos (`premium/<álbum>/<faixa>.mp3`) — 375 arquivos distintos hoje.
+   caminhos (`premium/<álbum>/<faixa>.mp3`) — 377 arquivos distintos hoje.
 4. Capas/imagens seguem no domínio público atual (`assets/img/…`).
 5. Prévias de 30 s (opcional, Fase 3): bucket `previas/<álbum>/<faixa>.mp3`
    → coluna `preview_key` já existe.

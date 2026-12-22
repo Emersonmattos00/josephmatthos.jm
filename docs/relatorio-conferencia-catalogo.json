@@ -1,14 +1,14 @@
 {
-  "gerado_em": "2026-12-21T19:21:24.131Z",
-  "modo": "dry-run",
+  "gerado_em": "2026-12-22T15:31:11.415Z",
+  "modo": "apply",
   "catalogo": {
-    "versao": "2026-12-21-v8",
+    "versao": "2026-12-22-v9",
     "fonte": "src/data/mockData.js",
     "albuns": 38,
     "faixas": 433,
-    "faixas_com_audio": 404,
-    "faixas_sem_audio": 29,
-    "audio_keys_distintos": 375,
+    "faixas_com_audio": 406,
+    "faixas_sem_audio": 27,
+    "audio_keys_distintos": 377,
     "faixas_com_capa_propria": 0
   },
   "validacoes": [
@@ -50,17 +50,17 @@
     {
       "label": "Chaves de áudio seguras (sem traversal)",
       "ok": true,
-      "detail": "375 chaves distintas"
+      "detail": "377 chaves distintas"
     },
     {
-      "label": "Faixas com MP3 cadastrado = 404",
+      "label": "Faixas com MP3 = soma bate com mockData",
       "ok": true,
-      "detail": "404"
+      "detail": "406 com · 27 sem"
     },
     {
-      "label": "Faixas sem MP3 (modo simulado) = 29",
+      "label": "Chaves de áudio distintas ≤ faixas com MP3",
       "ok": true,
-      "detail": "29"
+      "detail": "377/406"
     },
     {
       "label": "Nenhuma faixa com capa própria (herdam capa do álbum)",
@@ -201,7 +201,7 @@
       "featured": false,
       "published": true,
       "faixas": 10,
-      "faixas_sem_audio": 4
+      "faixas_sem_audio": 2
     },
     {
       "id": 3,
@@ -579,20 +579,6 @@
       "duracao_segundos": 297
     },
     {
-      "id": 263,
-      "titulo": "Eclipse (Elly Matthos)",
-      "album_id": 25,
-      "album": "Ocultos da Alma",
-      "duracao_segundos": 136
-    },
-    {
-      "id": 269,
-      "titulo": "Sua Consciência (Elly Matthos)",
-      "album_id": 25,
-      "album": "Ocultos da Alma",
-      "duracao_segundos": 253
-    },
-    {
       "id": 265,
       "titulo": "Onde Está o Homem? (Elly Matthos)",
       "album_id": 25,
@@ -814,5 +800,5 @@
     "server/db/migrations/002_seed_albums.sql",
     "server/db/migrations/003_seed_tracks.sql"
   ],
-  "proximo_passo": "Nada foi gravado no Neon. Criar o projeto, aplicar 001_schema.sql e conferir este relatório antes de rodar com --apply."
+  "proximo_passo": "Dados GRAVADOS no Neon. Conferir com 004_verify.sql."
 }
