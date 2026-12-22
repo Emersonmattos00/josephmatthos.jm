@@ -6,11 +6,13 @@ import TracksPage from './components/TracksPage';
 import AlbumsPage from './components/AlbumsPage';
 import FavoritesPage from './components/FavoritesPage';
 import StorePage from './components/StorePage';
+import AccountPage from './components/AccountPage';
 import AdminPanel from './components/AdminPanel';
 import PlayerBar from './components/PlayerBar';
 import Toast from './components/Toast';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { parseDuration, uid } from './utils/format';
+import api, { ApiError, ApiUnavailableError, probeHealth } from './lib/api';
 import {
   INITIAL_ALBUMS,
   INITIAL_TRACKS,
@@ -19,7 +21,7 @@ import {
   CATALOG_VERSION,
 } from './data/mockData';
 
-const PAGES = ['home', 'tracks', 'albums', 'favorites', 'store', 'login', 'admin'];
+const PAGES = ['home', 'tracks', 'albums', 'favorites', 'store', 'account', 'login', 'admin'];
 const ADMIN_EMAIL = 'emerson.mattos00@gmail.com';
 /** Tempo mínimo de execução (s) para uma faixa contabilizar 1 reprodução. */
 const MIN_PLAY_SEC = 10;
@@ -29,13 +31,16 @@ const MIN_PLAY_SEC = 10;
  * persiste os dados no localStorage (sobrevivem ao F5) e alimenta o player,
  * a loja e o painel administrativo.
  *
- * Acesso: o site é público (visitante navega, ouve e favorita); apenas o
- * Painel exige o e-mail do administrador (autenticação de demonstração —
- * autenticação real com servidor fica para a Fase 2).
+ * Acesso (Fase 3 — híbrido): com a API no ar, o site usa sessão real do
+ * Better Auth, favoritos no banco (Neon), histórico central e streaming por
+ * URL assinada. Sem API, tudo continua como nas Fases 1-2: catálogo embutido,
+ * persistência local e acesso administrativo de demonstração.
  */
 export default function App() {
   // ---- Estado persistido (localStorage) ----
-  const [user, setUser] = useLocalStorage('user', null);
+  // Sessão de demonstração (modo local, API fora do ar). Com a API no ar o
+  // App usa authUser (servidor) e esta cópia é limpa ao entrar/sair.
+  const [legacyUser, setLegacyUser] = useLocalStorage('user', null);
   const [page, setPage] = useLocalStorage('page', 'home');
   // Catálogo embutido + camada administrativa: em vez de descartar tudo quando
   // CATALOG_VERSION muda (perdia edições do painel), o catálogo novo é
@@ -108,6 +113,52 @@ export default function App() {
     setToast({ id: toastIdRef.current, message, type, onExpire: () => setToast(null) });
   }, []);
 
+  // ---- API (Fase 3): sonda de saúde + sessão real ----
+  // 'checking' → sondando /api/health; 'ok' → API no ar; 'off' → modo local.
+  // A sonda roda uma única vez na montagem: se a API não respondeu, o site
+  // segue 100% local (comportamento das Fases 1-2, sem regressão).
+  const [apiStatus, setApiStatus] = useState('checking');
+  const [authUser, setAuthUser] = useState(null); // sessão do servidor (/api/me)
+
+  useEffect(() => {
+    let alive = true;
+    probeHealth()
+      .then((ok) => {
+        if (alive) setApiStatus(ok ? 'ok' : 'off');
+      })
+      .catch(() => {
+        if (alive) setApiStatus('off');
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  /** Recarrega a sessão no servidor (/api/me): usuário, papel, assinatura. */
+  const refreshMe = useCallback(async () => {
+    try {
+      const me = await api.me();
+      setAuthUser(
+        me
+          ? {
+              ...me.user,
+              role: me.role,
+              subscription: me.subscription ?? null,
+              activeRentals: me.activeRentals ?? 0,
+            }
+          : null
+      );
+      return me;
+    } catch {
+      // 401 → visitante; rede/timeout → segue como visitante até a próxima
+      return null;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (apiStatus === 'ok') refreshMe();
+  }, [apiStatus, refreshMe]);
+
   // ---- Player ----
   const [currentTrackId, setCurrentTrackId] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -126,21 +177,52 @@ export default function App() {
   const countedPlayRef = useRef(null);
   /** Duração real do MP3 carregado (pode divergir da duração cadastrada). */
   const [audioDurationSec, setAudioDurationSec] = useState(null);
+  // Streaming autorizado (Fase 3): com sessão e API no ar, o áudio sai de
+  // /api/stream/:id (URL assinada do R2 via 302 — prévia ou faixa completa
+  // conforme a matriz de acesso validada NO SERVIDOR). Se essa origem falhar
+  // (sem direito, prévia ausente, rede), volta para a URL pública — o catálogo
+  // aberto atual permanece como base, sem regressão para o visitante.
+  const [streamBlocked, setStreamBlocked] = useState(false);
+  const audioSrcMode = apiStatus === 'ok' && authUser ? 'stream' : 'public';
+  useEffect(() => {
+    setStreamBlocked(false);
+  }, [currentTrackId, audioSrcMode]);
 
   const currentTrack = tracks.find((t) => t.id === currentTrackId) || null;
   const isRealAudio = Boolean(currentTrack?.audioUrl) && !audioFailed;
 
-  // ---- Trava de acesso: descarta sessão salva que não seja do administrador ----
-  const isAdminUser =
-    Boolean(user) &&
-    String(user?.email || '').trim().toLowerCase() === ADMIN_EMAIL.toLowerCase();
+  // ---- Identidade do usuário ----
+  // API no ar: a sessão do servidor é a única verdade (papel e assinatura
+  // vêm de /api/me — o navegador nunca decide autorização). API fora do ar:
+  // mantém o acesso administrativo de demonstração das Fases 1-2.
+  const legacyUserIsAdmin =
+    Boolean(legacyUser) &&
+    String(legacyUser?.email || '').trim().toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
+  const apiOn = apiStatus === 'ok';
+  const isAdminUser = apiOn ? authUser?.role === 'admin' : legacyUserIsAdmin;
+  const currentUser = apiOn
+    ? authUser
+      ? {
+          email: authUser.email,
+          name: authUser.name || String(authUser.email || '').split('@')[0],
+          role: authUser.role,
+        }
+      : null
+    : legacyUser && legacyUserIsAdmin
+      ? legacyUser
+      : null;
+  const isLogged = Boolean(currentUser);
+
+  // Trava do modo de demonstração: sessão salva que não seja do administrador
+  // é descartada (só no modo local — com API quem decide é o servidor).
   useEffect(() => {
-    if (user && !isAdminUser) {
-      setUser(null);
+    if (apiStatus !== 'off') return;
+    if (legacyUser && !legacyUserIsAdmin) {
+      setLegacyUser(null);
       if (page === 'admin') setPage('home');
     }
-  }, [user, isAdminUser, setUser, page, setPage]);
+  }, [apiStatus, legacyUser, legacyUserIsAdmin, setLegacyUser, page, setPage]);
 
   const albumCoverByTitle = useMemo(() => {
     const map = {};
@@ -327,8 +409,12 @@ export default function App() {
       setTracks((prev) =>
         prev.map((t) => (t.id === currentTrackId ? { ...t, plays: (t.plays || 0) + 1 } : t))
       );
+      // Histórico central (Fase 3): registro no servidor — o visitante também
+      // registra (user_id NULL no schema); falha é silenciosa, o contador
+      // local continua sendo a fonte exibida nesta versão.
+      if (apiOn) api.reportPlay(currentTrackId).catch(() => {});
     }
-  }, [positionSec, currentTrackId, isPlaying, setTracks]);
+  }, [positionSec, currentTrackId, isPlaying, setTracks, apiOn]);
 
   // Controle do áudio real: define a fonte e sincroniza play/pause num
   // único efeito (antes play() rodava antes do src ser trocado e o
@@ -338,7 +424,9 @@ export default function App() {
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio || !currentTrack) return undefined;
-    const url = currentTrack.audioUrl || '';
+    const publicUrl = currentTrack.audioUrl || '';
+    const useStream = audioSrcMode === 'stream' && publicUrl !== '' && !streamBlocked;
+    const url = useStream ? api.streamUrl(currentTrack.id) : publicUrl;
     if (srcRef.current !== url) {
       srcRef.current = url;
       setAudioFailed(false);
@@ -361,7 +449,7 @@ export default function App() {
       audio.pause();
     }
     return undefined;
-  }, [isPlaying, currentTrackId, audioFailed, currentTrack]);
+  }, [isPlaying, currentTrackId, audioFailed, currentTrack, audioSrcMode, streamBlocked, showToast]);
 
   // Volume sincronizado com o elemento de áudio.
   useEffect(() => {
@@ -569,14 +657,16 @@ export default function App() {
     if (value > 0) setMuted(false);
   };
 
-  // ---- Autenticação restrita ao administrador ----
+  // ---- Autenticação ----
+  // Modo local (API fora do ar): e-mail do administrador — demonstração da
+  // Fase 1, mantida para que o painel continue acessável sem servidor.
   const handleLogin = (email) => {
     const normalized = String(email || '').trim().toLowerCase();
     if (normalized !== ADMIN_EMAIL.toLowerCase()) {
       showToast('Acesso restrito ao e-mail do administrador.', 'error');
       return;
     }
-    setUser({
+    setLegacyUser({
       email: normalized,
       name: normalized.split('@')[0],
       role: 'admin',
@@ -585,18 +675,100 @@ export default function App() {
     showToast(`Bem-vindo(a), ${normalized.split('@')[0]}!`);
   };
 
+  // Sessão real (Better Auth, API no ar): /api/me confirma papel e assinatura
+  // no SERVIDOR e leva o usuário à Conta (o Painel aparece se o papel for
+  // 'admin' — e-mail sozinho nunca concede acesso).
+  const handleAuthSuccess = (sessionUser) => {
+    setLegacyUser(null); // limpa a sessão de demonstração antiga, se houver
+    refreshMe().then((me) => {
+      const name = me?.user?.name || String(sessionUser?.email || '').split('@')[0];
+      showToast(`Bem-vindo(a), ${name}!`, 'success');
+      setPage(me?.role === 'admin' ? 'admin' : 'account');
+    });
+  };
+
   const handleLogout = () => {
-    setUser(null);
-    if (page === 'admin') setPage('home');
+    setLegacyUser(null);
+    if (apiOn) {
+      api
+        .signOut()
+        .catch(() => {})
+        .finally(() => {
+          setAuthUser(null);
+          favSyncedForRef.current = null;
+        });
+    } else {
+      setAuthUser(null);
+    }
+    if (page === 'admin' || page === 'account') setPage('home');
     showToast('Sessão encerrada.', 'info');
   };
 
   // ---- Favoritos ----
+  // Cópia corrente para os efeitos (sincronização lê o valor mais recente).
+  const favoritesRef = useRef(favorites);
+  favoritesRef.current = favorites;
+  /** Usuário já sincronizado nesta sessão (evita re-merge a cada render). */
+  const favSyncedForRef = useRef(null);
+
   const toggleFavorite = (id) => {
     const has = favorites.includes(id);
     setFavorites(has ? favorites.filter((f) => f !== id) : [...favorites, id]);
     showToast(has ? 'Removido dos favoritos.' : 'Adicionado aos favoritos!', has ? 'info' : 'success');
+    // Persistência real no banco quando há sessão (Fase 3). A cópia local
+    // segue como base: offline, o favorito continua funcionando neste
+    // navegador e sincroniza na próxima vez que entrar.
+    if (apiOn && authUser) {
+      const req = has ? api.removeFavorite(id) : api.addFavorite(id);
+      req.catch((err) => {
+        if (err instanceof ApiUnavailableError) {
+          showToast('API indisponível — favorito salvo apenas neste navegador.', 'info');
+        } else if (err instanceof ApiError && err.status === 401) {
+          setAuthUser(null);
+          favSyncedForRef.current = null;
+          showToast('Sua sessão expirou — favorito mantido neste navegador. Entre novamente para sincronizar.', 'info');
+        } else {
+          showToast('Favorito salvo localmente — sincronização com a conta falhou.', 'info');
+        }
+      });
+    }
   };
+
+  // Sincronização ao entrar (Fase 3): une o que estava no navegador com o que
+  // está no banco e envia os itens só-locais para a API (união — nada é
+  // apagado em silêncio; remoções são explícitas pelo próprio usuário).
+  useEffect(() => {
+    if (!apiOn || !authUser?.id) {
+      favSyncedForRef.current = null;
+      return;
+    }
+    if (favSyncedForRef.current === authUser.id) return;
+    favSyncedForRef.current = authUser.id;
+    (async () => {
+      try {
+        const serverIds = await api.favorites();
+        const local = (favoritesRef.current || []).map(Number);
+        const union = Array.from(new Set([...serverIds, ...local]));
+        const onlyLocal = local.filter((id) => !serverIds.includes(id));
+        setFavorites(union);
+        for (const id of onlyLocal) {
+          try {
+            await api.addFavorite(id);
+          } catch {
+            /* segue local; tentará de novo no próximo login */
+          }
+        }
+        if (onlyLocal.length > 0) {
+          showToast(
+            `${onlyLocal.length} favorito(s) do navegador sincronizado(s) na conta.`,
+            'info'
+          );
+        }
+      } catch {
+        /* API falhou após o login — favoritos permanecem locais */
+      }
+    })();
+  }, [apiOn, authUser, setFavorites, showToast]);
 
   // Poda de órfãos: remove dos favoritos ids que não existem mais no catálogo
   // (faixa excluída ou renumerada em uma nova versão do catálogo).
@@ -629,7 +801,7 @@ export default function App() {
     while (orders.some((o) => o.id === orderId)) orderId += 1;
     const order = {
       id: orderId,
-      buyer: user?.email || 'visitante',
+      buyer: currentUser?.email || 'visitante',
       items: [{ productId: product.id, name: product.name, price: product.price, qty: 1 }],
       total: product.price,
       date: new Date().toISOString(),
@@ -753,15 +925,21 @@ export default function App() {
   const safePage = PAGES.includes(page) ? page : 'home';
 
   // ---- Controle de acesso por página ----
-  // Visitante (sem login): navega livremente por todo o site; só o Painel
-  // exige a sessão do administrador. "login" vira "admin" se já autenticado.
+  // Visitante (sem login): navega livremente por todo o site; o Painel exige
+  // papel 'admin' (servidor, ou demonstração sem API) e a Conta exige sessão.
+  // "login" leva à tela de acesso; para quem já está logado vira Conta
+  // (ou Painel, no caso do administrador).
   const effectivePage =
     safePage === 'admin' && !isAdminUser
       ? 'home'
-      : safePage === 'login' && isAdminUser
-        ? 'admin'
-        : safePage;
-  const loginScreen = effectivePage === 'login' && !isAdminUser;
+      : safePage === 'account' && !isLogged
+        ? 'login'
+        : safePage === 'login' && isLogged
+          ? isAdminUser
+            ? 'admin'
+            : 'account'
+          : safePage;
+  const loginScreen = effectivePage === 'login' && !isLogged;
 
   // Elemento de áudio definido uma única vez e usado nos dois retornos abaixo —
   // assim a tela de login não desmonta o player e o som não é interrompido.
@@ -780,7 +958,12 @@ export default function App() {
         // Ignora erros de fontes antigas: o usuário pode ter trocado de
         // faixa antes deste erro assíncrono chegar ao elemento.
         if (!currentTrack?.audioUrl) return;
-        if (srcRef.current !== currentTrack.audioUrl) return;
+        // Origem autorizada (/api/stream) falhou (401/403/404/rede) → tenta
+        // a URL pública antes de cair no modo simulado.
+        if (srcRef.current !== currentTrack.audioUrl) {
+          setStreamBlocked(true);
+          return;
+        }
         setAudioFailed(true);
         showToast('Não foi possível carregar o áudio — player em modo simulado.', 'info');
       }}
@@ -788,16 +971,20 @@ export default function App() {
   );
 
   // ---- Render ----
-  // Tela de login (acesso do administrador): sobreposta ao app, mantendo o
-  // elemento de áudio montado para não interromper o que estava tocando.
+  // Tela de acesso: sobreposta ao app, mantendo o elemento de áudio montado
+  // para não interromper o que estava tocando. Com API: entrar/criar conta
+  // (Better Auth). Sem API: acesso administrativo de demonstração.
   if (loginScreen) {
     return (
       <>
         {audioElement}
         <Login
           onLogin={handleLogin}
+          onAuthSuccess={handleAuthSuccess}
           onSkip={() => setPage('home')}
           artistName={siteConfig.artistName}
+          apiReady={apiOn}
+          apiChecking={apiStatus === 'checking'}
         />
         <Toast toast={toast} playerActive={false} />
       </>
@@ -860,8 +1047,20 @@ export default function App() {
           <StorePage
             products={products}
             orders={orders}
-            userEmail={user?.email || ''}
+            userEmail={currentUser?.email || ''}
             onBuy={buyProduct}
+            onNavigatePlans={apiOn ? () => navigate('account') : undefined}
+          />
+        );
+      case 'account':
+        return (
+          <AccountPage
+            user={currentUser}
+            apiReady={apiOn}
+            tracks={playableQueue}
+            albums={albums}
+            onNavigate={navigate}
+            showToast={showToast}
           />
         );
       case 'admin':
@@ -913,7 +1112,9 @@ export default function App() {
         onNavigate={navigate}
         isAdmin={isAdminUser}
         artistName={siteConfig.artistName}
-        userEmail={user?.email || ''}
+        userEmail={currentUser?.email || ''}
+        isLogged={isLogged}
+        apiReady={apiOn}
         hasPlayer={Boolean(playerTrack)}
         currentTrackTitle={currentTrack?.title || ''}
       >
