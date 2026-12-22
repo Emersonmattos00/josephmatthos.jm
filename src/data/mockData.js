@@ -192,16 +192,16 @@ export const INITIAL_TRACKS = [
   makeTrack(20, 'Cortejo',                 'Abismo do Coração', 10, 'abismodocoracao/cortejo.mp3', { duration: 155 }),
 
     // Ocultos da Alma
-  makeTrack(261, 'Amor no Céu (Elly Matthos)',       'Ocultos da Alma', 1,  '', { duration: 297 }),
-  makeTrack(263, 'Eclipse (Elly Matthos)',           'Ocultos da Alma', 2,  '', { duration: 136 }),
+  makeTrack(261, 'Amor no Céu (Elly Matthos)',       'Ocultos da Alma', 1,  'ocultosdaalma/amor-no-amor-no-ceu-no-alma.mp3', { duration: 297 }),
+  makeTrack(263, 'Eclipse (Elly Matthos)',           'Ocultos da Alma', 2,  'ocultosdaalma/eclipse.mp3', { duration: 136 }),
   makeTrack(264, 'Ocultos da Alma',                  'Ocultos da Alma', 3,  'ocultosdaalma/ocultos-da-alma.mp3', { duration: 357 }),
-  makeTrack(269, 'Sua Consciência (Elly Matthos)',   'Ocultos da Alma', 4,  '', { duration: 253 }),
+  makeTrack(269, 'Sua Consciência (Elly Matthos)',   'Ocultos da Alma', 4,  'ocultosdaalma/sua-consciencia.mp3', { duration: 253 }),
   makeTrack(268, 'Ser Pai',                          'Ocultos da Alma', 5,  'ocultosdaalma/ser-pai.mp3', { duration: 168 }),
   makeTrack(270, 'Ética do Silêncio',                'Ocultos da Alma', 6,  'ocultosdaalma/etica-do-silencio.mp3', { duration: 250 }),
   makeTrack(262, 'Circo de Terror',                  'Ocultos da Alma', 7,  'ocultosdaalma/circo-de-terror.mp3', { duration: 387 }),
   makeTrack(266, 'O Poder da Palavra',               'Ocultos da Alma', 8,  'ocultosdaalma/o-poder-da-palavra.mp3', { duration: 229 }),
   makeTrack(267, 'Sem Noção, Sem Ética',             'Ocultos da Alma', 9,  'ocultosdaalma/sem-nocao-sem-etica.mp3', { duration: 243 }),
-  makeTrack(265, 'Onde Está o Homem? (Elly Matthos)', 'Ocultos da Alma', 10, '', { duration: 266 }),
+  makeTrack(265, 'Onde Está o Homem? (Elly Matthos)', 'Ocultos da Alma', 10, 'ocultosdaalma/onde-esta-o-onde-esta-o-homem.mp3', { duration: 266 }),
 
   // Ainda Dá Tempo
   makeTrack(31, 'Servo',                    'Ainda Dá Tempo', 1,  'aindadatempo/servo.mp3', { duration: 124 }),
