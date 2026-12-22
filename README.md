@@ -1,17 +1,101 @@
 # Joseph Matthos Música
 
 Site oficial do artista **Joseph Matthos** — catálogo de faixas e álbuns com player
-de música, favoritos, loja oficial e painel administrativo, tudo em uma SPA
-React + Vite + Tailwind CSS.
+de música, favoritos sincronizados em conta, assinaturas, aluguel de faixas,
+loja oficial e painel administrativo, tudo em uma SPA React + Vite + Tailwind
+CSS integrada à API Node.
 
-Versão 2.3.1 — **Fase 1 (Estabilização)** da auditoria técnica executada e
-concluída, incluindo a continuação (persistência, dados e regras de negócio):
-site aberto ao público (visitante navega, ouve e favorita; só o
-Painel exige o login do administrador), sistema de persistência corrigido,
-catálogo validado endereço por endereço no R2, relacionamento faixa→álbum por
-`albumId` e player aprimorado.
-Autenticação real com servidor, banco de dados central e streaming protegido
-ficam para as Fases 2–3 (infraestrutura e monetização).
+Versão 2.5.0 — **Fases 1, 2 e 3 concluídas**:
+
+- **Fase 1** — estabilização do frontend (persistência, regras de negócio, player);
+- **Fase 2** — infraestrutura (API Node em `server/`, Neon PostgreSQL, Better
+  Auth, streaming com URL assinada do R2, webhook de pagamentos com HMAC);
+- **Fase 3** — **integração frontend ↔ API**: sessão real (entrar/criar conta),
+  favoritos no banco com sincronização, histórico de reprodução no servidor,
+  streaming autorizado e página **Conta** com assinaturas (4 planos) e aluguéis
+  (6 prazos). Sem API no ar, o site continua funcionando como antes (catálogo
+  embutido + `localStorage`) — modo híbrido sem regressão.
+
+### Integrado na Fase 3 (22/12/2026)
+
+Frontend conectado à API mantendo o modo local como base (zero regressão):
+
+- **Sessão real (Better Auth)**: a tela de acesso ganhou as abas **Entrar** e
+  **Criar conta** (nome, e-mail, senha mín. 8). O papel que libera o Painel
+  vem do servidor (`/api/me` → `profiles.role`) — e-mail sozinho não concede
+  mais nada. Sem API, o acesso administrativo de demonstração permanece.
+- **Página Conta** (nova, só para quem está logado): dados da sessão, planos
+  de assinatura (mensal/trimestral/semestral/anual) e aluguel de faixas com os
+  6 prazos do servidor (24h/48h/3d/5d/10d/15d), lista "Seus aluguéis" com
+  prazo e status, histórico de assinaturas. Solicitação fica **pendente** até
+  o webhook do gateway confirmar — nenhuma cobrança é receita real.
+- **Favoritos no banco**: com sessão, cada coração grava no Neon
+  (POST/DELETE `/api/favorites`) e ao entrar o app une o que estava no
+  navegador com o que está na conta (só-locais são enviados ao servidor).
+  Visitante e offline continuam 100% `localStorage`.
+- **Streaming autorizado**: logado, o áudio sai de `/api/stream/:id` (302 para
+  URL assinada do R2 — prévia ou faixa completa conforme assinatura/aluguel
+  validados NO SERVIDOR). Falha da origem autorizada (sem direito, prévia
+  ausente, rede) volta automaticamente para a URL pública — o áudio aberto
+  atual segue como base até o R2 privado virar política de deploy.
+- **Histórico de reprodução**: após 10 s de execução o front registra
+  `POST /api/tracks/:id/plays` (visitante também, `user_id NULL`), além do
+  contador local existente.
+- **Proxy de dev `/api`**: o Vite repassa a mesma origem para a API — sem
+  CORS e com os cookies do Better Auth funcionando (`vite.config.js`).
+- **`/api/me`** (nova rota): usuário, papel, assinatura ativa e aluguéis
+  ativos numa única chamada para renderizar a interface logada.
+- **Utilities**: `npm run pay:confirm` dispara o webhook assinado (HMAC) para
+  confirmar pedidos pendentes em teste — em produção quem chama é o gateway;
+  `npm run set-admin <email>` promove/demota o papel no banco.
+- **Origens confiáveis**: `BETTER_AUTH_TRUSTED_ORIGINS` no `.env` autoriza as
+  origens do navegador nos endpoints `/api/auth/*`.
+
+### Corrigido na auditoria v2.4.1 (22/12/2026)
+
+Auditoria completa do branch `main` com PostgreSQL 17 real + API no ar
+(smoke test `npm run test:server`: **26/26 verificações OK**):
+
+- **Regressão de catálogo revertida**: 3 faixas tinham voltado ao áudio real
+  apontando para arquivos que NÃO existem no R2 (HTTP 404) — #131 "Jardim do
+  Coração", #261 "Amor no Céu" e #265 "Onde Está o Homem?" voltaram ao modo
+  simulado; as faixas #263 "Eclipse" e #269 "Sua Consciência" foram mantidas
+  no áudio real (arquivos presentes, HTTP 200). Catálogo revalidado faixa a
+  faixa no bucket: **406 MP3 OK · 27 simulados · 0 erros · 38 capas OK**.
+- **`CATALOG_VERSION` bumpado** (`2026-12-22-v9`): a mudança do catálogo
+  havia sido commitada SEM bump — visitantes com cache antigo nunca receberiam
+  as 5 correções (o merge preserva cópias armazenadas por id).
+- **`account.accountId` no schema do Better Auth**: a tabela `account` do
+  `001_schema.sql` usava `providerAccountId` (modelo v1.2); o Better Auth 1.7
+  espera `accountId` — com o schema antigo a API MORRIA no primeiro acesso
+  (`SCHEMA_MISMATCH`). Corrigido e conferido com o gerador oficial
+  (`getMigrations`): **zero drift**. `verification.createdAt/updatedAt`
+  também ganharam NOT NULL.
+- **`.env` carregado do lugar certo**: a API recomendava `cd server && npm
+  start`, mas `dotenv/config` lia o `.env` do CWD — o servidor saía do ar com
+  "variáveis ausentes" mesmo com o `.env` preenchido na raiz. Agora
+  `server/env.js` (primeiro import, imune ao hoisting de ESM) carrega a raiz
+  com fallback para `server/`; os scripts `migrate:*` também passaram a ler
+  o `.env` da raiz.
+- **Verificações dinâmicas na migração**: `migrate-catalog-to-neon.mjs`
+  exigia 404/29 fixos — o dry-run FALHAVA com o catálogo atual (406/27).
+  As contagens de áudio agora seguem o `mockData` corrente (referência
+  histórica mantida no relatório JSON).
+- **Seeds e relatório de conferência regenerados** do catálogo v9
+  (`002_seed_albums.sql`, `003_seed_tracks.sql`, `docs/relatorio-conferencia-catalogo.*`).
+- **Limpeza do repositório**: removidos 7 arquivos-lixo de 1 byte
+  (`t.js`/`T.js`/`t.ts`/`t.txt` espalhados), o CSS compilado na raiz
+  (`index-BOUbIlB1.css`), `dist/` commitado e a função Vercel legada
+  `api/save-data.js` (escrevia dados arbitrários no R2 com `ADMIN_TOKEN`;
+  nunca foi chamada pelo frontend — superfície de ataque sem uso). A
+  dependência `@aws-sdk/client-s3` saiu da raiz (continua só no `server/`).
+- **Teste de fumaça da API no repositório** (`scripts/test-server.mjs`,
+  `npm run test:server`): 26 verificações reprodutíveis — saúde, catálogo,
+  404s, matriz de acesso do streaming (seção 21), 6 níveis de aluguel
+  (seção 22), 4 planos, webhook com HMAC (inválida → 401; payload
+  desconhecido → 400) e, com credenciais de teste, cadastro Better Auth +
+  favoritos + aluguel 24h ativado por webhook com `expires_at` calculado no
+  servidor e liberação de URL assinada (302).
 
 ### Corrigido na continuação da auditoria (13–15)
 - **Álbum oculto não vaza mais faixas**: a fila de reprodução e a página de
@@ -117,25 +201,42 @@ ficam para as Fases 2–3 (infraestrutura e monetização).
 
 ```bash
 npm install
-npm run dev      # desenvolvimento (http://localhost:5173)
+npm run dev      # desenvolvimento (http://localhost:3000 — proxy /api → API)
 npm run build    # produção (gera dist/)
-npm run preview  # serve o build de produção
+npm run preview  # serve o build de produção (com proxy /api)
 ```
 
-> Ambiente de demonstração: autenticação e compras são simuladas e os dados
-> ficam no `localStorage` do navegador (chaves com prefixo `jm-musica:v2:`).
-> A função `api/save-data.js` (Vercel + R2) existe para salvar o catálogo,
-> mas ainda não é chamada pelo frontend.
+Com a API no ar (recomendado — liga contas, favoritos no banco, assinaturas,
+aluguéis e streaming autorizado):
+
+```bash
+cp .env.example .env        # preencha DATABASE_URL/DIRECT_URL, segredos e R2
+npm run migrate:schema      # cria as tabelas (idempotente)
+npm run migrate:apply       # grava o catálogo (38 álbuns · 433 faixas)
+npm run server              # API em http://localhost:8787
+npm run dev                 # front em http://localhost:3000 (proxy /api)
+```
+
+Sem a API, tudo continua funcionando de forma autônoma: catálogo embutido
+(`mockData.js`), dados no `localStorage` (prefixo `jm-musica:v2:`) e acesso
+administrativo de demonstração.
+
+> **Produção**: sirva o `dist/` estático e coloque a API atrás do MESMO
+> domínio no caminho `/api/*` (Vercel rewrites, Nginx/Cloudflare etc.) — os
+> cookies de sessão e o 302 do streaming exigem mesma origem. Adicione a
+> origem pública em `BETTER_AUTH_TRUSTED_ORIGINS`.
 
 ## Acesso
 
 O site é **público**: qualquer visitante navega pelo catálogo, ouve as faixas
-com MP3 cadastrado, favorita e compra na loja (demonstração). O **Painel**
-administrativo exige a sessão do administrador — o login aceita apenas o
-e-mail `emerson.mattos00@gmail.com`, definido em `Login.jsx` e `App.jsx`.
-Sessões salvas de outros e-mails são descartadas automaticamente ao carregar
-o site. A autenticação é local (demonstração); validação com servidor entra
-na Fase 2.
+com MP3 cadastrado, favorita e compra na loja (demonstração).
+
+Com a API no ar, **Entrar / Criar conta** é real (Better Auth sobre o Neon):
+contas de ouvinte sincronizam favoritos e podem assinar/alugar. O **Painel**
+aparece apenas para quem o servidor marca como `role = 'admin'` em
+`profiles` — promova com `npm run set-admin emerson.mattos00@gmail.com`
+(uma vez, após criar a conta pelo site). Sem API, o login de demonstração
+aceita apenas o e-mail do administrador (`Login.jsx`/`App.jsx`).
 
 ## Funcionalidades
 
@@ -158,7 +259,11 @@ na Fase 2.
     celular, com posição animada e botão de fechar (`stop`).
 - **Faixas** com busca sem acentuação/caixa ("ouro" encontra "Ouro Puro").
 - **Álbuns** em grade + detalhe com faixas ordenadas por posição no álbum.
-- **Favoritos** persistidos por navegador (coração nas tabelas de faixas).
+- **Favoritos** persistidos por navegador (visitante) e **sincronizados na
+  conta no Neon** (logado — união sem apagões; remoção é explícita).
+- **Conta** (logado): assinatura com 4 planos, aluguel de faixas com 6 prazos,
+  seus aluguéis com prazo/status e histórico de assinaturas — tudo lido do
+  servidor; solicitações ficam pendentes até o webhook do gateway confirmar.
 - **Loja** com fluxo de compra funcional: estoque decrementa, pedido é
   registrado (aparece em "Seus pedidos" e no painel) e feedback via toast.
 - **Painel administrativo**:
@@ -189,21 +294,37 @@ O catálogo (faixas, álbuns, produtos e configuração do site) também é salv
 ## Estrutura
 
 ```
-api/
-  save-data.js          # função Vercel que grava o catálogo no R2 (pendente de integração)
+server/
+  index.js              # API Express (auth, catálogo, streaming, assinaturas, aluguéis)
+  env.js                # carrega o .env da RAIZ (primeiro import — ordem obrigatória)
+  auth/auth.js          # Better Auth sobre o Neon + trustedOrigins + profiles
+  db/neon.js            # pool DATABASE_URL (app) + DIRECT_URL (migrações) + tx()
+  db/migrations/        # 001 schema · 002/003 seeds · 004 verificação
+  middleware/           # authenticate (fail-closed) · authorize (roles) · rateLimit
+  routes/               # me · albums · tracks · streaming · favorites · playlists
+                        # subscriptions · rentals · admin · webhooks
+  services/             # r2 (URL assinada) · payments (HMAC webhook) ·
+                        # rentalPlans (6 níveis) · playback · slug
 scripts/
   verify-audio-urls.mjs # confere se todos os MP3 cadastrados existem no R2
-  fill-durations.mjs    # preenche as durações reais dos MP3 no mockData.js
+  migrate-catalog-to-neon.mjs # dry-run/apply da migração do catálogo
+  run-migrations.mjs    # aplica server/db/migrations/*.sql no Neon
+  test-server.mjs       # teste de fumaça da API (26 verificações)
+  dev-confirm-payment.mjs # webhook HMAC de teste (confirma pedidos pendentes)
+  set-admin.mjs         # promove/demota role em profiles
+  fill-durations.mjs    # preenche as durações reais dos MP3 no mockData.js (requer music-metadata)
 src/
-  App.jsx               # estado central, player, CRUD e navegação
+  App.jsx               # estado central, player, sessão API, favoritos, navegação
+  lib/api.js            # cliente da API (fetch, cookies, timeout, erros tipados)
   components/
     Layout.jsx          # avatar real + marca d'água tema.webp + drawer mobile
-    Login.jsx           # acesso do administrador + tema.webp no painel esquerdo
+    Login.jsx           # entrar/criar conta (Better Auth) + demonstração sem API
+    AccountPage.jsx     # assinatura (4 planos) + aluguéis (6 prazos) + histórico
     Home.jsx            # hero, destaque, álbuns, sobre
     TracksPage.jsx      # catálogo com busca
     AlbumsPage.jsx      # grade + detalhe do álbum
     FavoritesPage.jsx   # favoritos persistidos
-    StorePage.jsx       # loja com fluxo de compra
+    StorePage.jsx       # loja com fluxo de compra + CTA assinatura
     AdminPanel.jsx      # estatísticas + CRUD + conteúdo do site
     TrackTable.jsx      # tabela única de faixas (antes: 3 duplicadas)
     PlayerBar.jsx       # barra do player estilo Spotify
@@ -225,7 +346,9 @@ catálogo continua sendo `mockData.js` até a migração ser conferida no Neon.
 
 - Guia completo do zero ao catálogo no banco: `docs/GUIA-MIGRACAO-NEON.md`
 - Relatório da preparação e dos testes: `docs/RELATORIO-PREPARACAO-NEON.md`
-- Conferência do catálogo (433 faixas / 38 álbuns): `docs/relatorio-conferencia-catalogo.md`
+- Conferência do catálogo (433 faixas / 38 álbuns / 406 com MP3): `docs/relatorio-conferencia-catalogo.md`
+- Schema conferido contra Better Auth 1.7.31 (zero drift) e API testada contra
+  PostgreSQL 17 real — smoke test 26/26 (`npm run test:server`).
 
 ```bash
 npm run migrate:report   # valida o catálogo e (re)gera relatório + seeds

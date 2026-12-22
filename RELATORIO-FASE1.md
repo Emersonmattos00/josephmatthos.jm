@@ -110,7 +110,7 @@ Executado com `node scripts/verify-audio-urls.mjs` (HEAD com timeout 15 s,
 - **Fase 3 — Monetização**: gateway de pagamento (pedidos pendentes +
   webhook), assinaturas, aluguel e licenças temporárias. A loja continua
   sendo demonstração — nenhum pedido deve ser tratado como receita real.
-- `api/save-data.js` continua sem ser chamado pelo frontend (por design,
+- [2026-12-22, v2.4.1] `api/save-data.js` foi REMOVIDA na auditoria (nunca foi chamada pelo frontend e era superfície de ataque sem uso). Nota histórica: não era chamada pelo frontend (por design,
   até existir autenticação de servidor).
 
 ## 5. 29 faixas pendentes de envio de MP3 (modo simulado)

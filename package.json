@@ -1,7 +1,7 @@
 {
   "name": "joseph-matthos-musica",
   "private": true,
-  "version": "2.4.0",
+  "version": "2.5.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,12 +11,15 @@
     "migrate:schema": "node scripts/run-migrations.mjs",
     "migrate:report": "node scripts/migrate-catalog-to-neon.mjs",
     "migrate:apply": "node scripts/migrate-catalog-to-neon.mjs --apply",
-    "verify:audio": "node scripts/verify-audio-urls.mjs"
+    "verify:audio": "node scripts/verify-audio-urls.mjs",
+    "test:server": "node scripts/test-server.mjs",
+    "pay:confirm": "node scripts/dev-confirm-payment.mjs",
+    "set-admin": "node scripts/set-admin.mjs"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1193.0",
+    "dotenv": "^16.4.5",
     "lucide-react": "^0.468.0",
-    "pg": "^8.23.1",
+    "pg": "^8.13.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
@@ -27,5 +30,5 @@
     "tailwindcss": "^3.4.16",
     "vite": "^6.0.3"
   },
-  "description": "Site oficial do artista Joseph Matthos — faixas, álbuns, favoritos e loja. Frontend React+Vite; API Node em server/ com Neon PostgreSQL e Cloudflare R2."
+  "description": "Site oficial do artista Joseph Matthos — faixas, álbuns, favoritos, loja, assinaturas e aluguéis. Frontend React+Vite integrado à API Node em server/ (Better Auth, Neon PostgreSQL, R2 com URL assinada)."
 }
