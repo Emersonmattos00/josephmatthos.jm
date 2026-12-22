@@ -53,7 +53,52 @@
     <title>Joseph Matthos Música</title>
   </head>
   <body class="bg-[#09090b] text-white antialiased selection:bg-purple-600 selection:text-white">
-    <div id="root"></div>
+    <div id="root">
+      <!-- Fallback visível: o React substitui este conteúdo quando o app monta.
+           Se o JS não carregar (cache antigo de build anterior, rede), o
+           visitante vê instruções — nunca uma tela preta sem nada. -->
+      <div
+        id="jm-boot"
+        style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#a1a1aa;text-align:center;padding:24px"
+      >
+        <div
+          style="width:38px;height:38px;border:3px solid #27272a;border-top-color:#a855f7;border-radius:50%;animation:jm-spin 0.9s linear infinite"
+        ></div>
+        <p id="jm-boot-loading" style="margin:0;font-size:15px">
+          Carregando o site de Joseph Matthos…
+        </p>
+        <p
+          id="jm-boot-error"
+          style="display:none;margin:0;font-size:14px;line-height:1.7;max-width:540px;color:#f4f4f5"
+        >
+          O site não terminou de carregar. Isso quase sempre é <strong>cache antigo do navegador</strong>.
+          <br />
+          Pressione <strong>Ctrl&nbsp;+&nbsp;F5</strong> para recarregar sem cache.
+          <br />
+          Se persistir, limpe os dados do site (Configurações → Cookies e dados de sites) ou entre
+          em <em>janela anônima</em> para confirmar.
+        </p>
+      </div>
+      <style>@keyframes jm-spin{to{transform:rotate(360deg)}}</style>
+    </div>
+    <noscript>
+      <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;color:#a1a1aa;padding:24px;text-align:center">
+        Este site precisa de JavaScript habilitado para funcionar. Ative o JavaScript no navegador e recarregue a página.
+      </div>
+    </noscript>
+    <script>
+      // Watchdog de boot: se o React não montar em 8s, troca o "Carregando…"
+      // por instruções visíveis (nada de tela preta sem explicação).
+      (function () {
+        setTimeout(function () {
+          if (window.__jmMounted) return;
+          var loading = document.getElementById('jm-boot-loading');
+          var errorBox = document.getElementById('jm-boot-error');
+          if (errorBox) errorBox.style.display = 'block';
+          if (loading) loading.style.display = 'none';
+        }, 8000);
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

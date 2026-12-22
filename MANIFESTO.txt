@@ -1,5 +1,5 @@
-PACOTE JOSEPH MATTHOS MUSICA — VERSAO v11 (DEFINITIVA)
-Gerado em: 2026-12-22 16:06 UTC
+PACOTE JOSEPH MATTHOS MUSICA — VERSAO v12
+Gerado em: 2026-12-22 16:33 UTC
 Substitui a v10. Conteudo: projeto completo + entregas externas.
 
 MD5                                   Tamanho  Arquivo
@@ -28,8 +28,8 @@ b060dbcbcfd2239936bddc78504c2453        11144  docs/historico/jm-musica-schema-p
 5607f83ec608c2765ee01ce0ce44dda5        19334  docs/relatorio-conferencia-catalogo.json
 9f90259dda0861545f9e2cfdc38fe25c         8290  docs/relatorio-conferencia-catalogo.md
 47bb5475d94a1d2ad327e2cbcf506a04        12996  docs/verificacao-r2-catalogo-2026-12-22.txt
-938cf41ddd1bbe24800640f3e7fcdcb0         2286  index.html
-07941becd3c73950e52874a30ac8ceb7        97493  package-lock.json
+9aae3ccddec66ebf9dfe06615cb77648         4617  index.html
+348ffc362136a739a64e46794f89f611        97493  package-lock.json
 f518ca5c8c10612f394e72a5293fed64         1201  package.json
 c76714d5754a5c3fbcc87b2bba27efcc           84  postcss.config.js
 7326ab7d9658d52703c8a2a2eb26b31e        66650  public/apple-touch-icon.png
@@ -94,7 +94,7 @@ f124a2a49860ee0df48f92f07f8844d6        66616  src/data/mockData.js
 283fb0a3c8c7aa5de07d1b545dbbc3ea         1644  src/hooks/useLocalStorage.js
 61bdceb9db9cd66eadc7a078f4c7d23f         1163  src/index.css
 17b3c9328989007aeaecc46566410066         5294  src/lib/api.js
-45c1e9c3c636a05a9d36e2dc1fe59957          243  src/main.jsx
+258e533599b92f4b61c5e11065b0bc50         3768  src/main.jsx
 ea9f2a8927ddf1964566f7510534f82e         3903  src/utils/format.js
 605ee8e8bb8a93de2d8b39ad1e88cccd          454  tailwind.config.js
 9a8745a46d68846907bb3d7a1bf4e4e7         1514  vite.config.js
