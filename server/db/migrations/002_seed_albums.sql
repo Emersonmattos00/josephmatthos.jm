@@ -1,5 +1,5 @@
--- 002_seed_albums.sql — gerado em 2026-12-21T19:21:24.130Z
--- Catálogo v2026-12-21-v8 — 38 álbuns com IDs preservados.
+-- 002_seed_albums.sql — gerado em 2026-12-22T15:31:11.414Z
+-- Catálogo v2026-12-22-v9 — 38 álbuns com IDs preservados.
 -- Idempotente apenas com --force (INSERT … ON CONFLICT); nunca apaga dados.
 BEGIN;
 INSERT INTO albums (id, title, slug, description, cover_key, release_year, featured, published) VALUES

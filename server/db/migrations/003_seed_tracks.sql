@@ -1,5 +1,5 @@
--- 003_seed_tracks.sql — gerado em 2026-12-21T19:21:24.131Z
--- Catálogo v2026-12-21-v8 — 433 faixas com IDs preservados,
+-- 003_seed_tracks.sql — gerado em 2026-12-22T15:31:11.415Z
+-- Catálogo v2026-12-22-v9 — 433 faixas com IDs preservados,
 -- relacionadas por album_id (chave estrangeira real, fim do relacionamento por texto).
 BEGIN;
 INSERT INTO tracks (id, album_id, title, track_order, duration_seconds, preview_key, audio_key, plays, featured, published) VALUES
@@ -106,9 +106,9 @@ INSERT INTO tracks (id, album_id, title, track_order, duration_seconds, preview_
   (19, 2, 'Saber Viver', 9, 182, NULL, 'abismodocoracao/saber-viver.mp3', 0, false, true),
   (20, 2, 'Cortejo', 10, 155, NULL, 'abismodocoracao/cortejo.mp3', 0, false, true),
   (261, 25, 'Amor no Céu (Elly Matthos)', 1, 297, NULL, NULL, 0, false, true),
-  (263, 25, 'Eclipse (Elly Matthos)', 2, 136, NULL, NULL, 0, false, true),
+  (263, 25, 'Eclipse (Elly Matthos)', 2, 136, NULL, 'ocultosdaalma/eclipse.mp3', 0, false, true),
   (264, 25, 'Ocultos da Alma', 3, 357, NULL, 'ocultosdaalma/ocultos-da-alma.mp3', 0, false, true),
-  (269, 25, 'Sua Consciência (Elly Matthos)', 4, 253, NULL, NULL, 0, false, true),
+  (269, 25, 'Sua Consciência (Elly Matthos)', 4, 253, NULL, 'ocultosdaalma/sua-consciencia.mp3', 0, false, true),
   (268, 25, 'Ser Pai', 5, 168, NULL, 'ocultosdaalma/ser-pai.mp3', 0, false, true),
   (270, 25, 'Ética do Silêncio', 6, 250, NULL, 'ocultosdaalma/etica-do-silencio.mp3', 0, false, true),
   (262, 25, 'Circo de Terror', 7, 387, NULL, 'ocultosdaalma/circo-de-terror.mp3', 0, false, true),

@@ -1,6 +1,9 @@
 -- 004_verify.sql — conferência após a migração do catálogo (rodar no Neon).
--- Valores esperados da auditoria: 38 álbuns · 433 faixas · 404 com áudio ·
--- 29 sem áudio · 0 órfãos · 0 ids duplicados.
+-- Valores esperados (catálogo v2026-12-22-v9, revalidação R2 de 2026-12-22):
+-- 38 álbuns · 433 faixas · 406 com áudio · 27 sem áudio · 377 chaves
+-- distintas · 0 órfãos · 0 ids duplicados. Se o relatório de conferência
+-- (docs/relatorio-conferencia-catalogo.md) mostrar números diferentes — ele
+-- é gerado do mockData corrente — use os números do relatório.
 
 -- 1. Contagens gerais (devem bater linha a linha com o relatório de conferência)
 SELECT

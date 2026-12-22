@@ -39,8 +39,12 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 
 -- ----------------------------------------------------------------------------
 -- 1. Autenticação — tabelas do Better Auth
---    Criadas no padrão do Better Auth (nomes camelCase entre aspas). O
---    Better Auth consegue gerá-las automaticamente (`npx @better-auth/cli
+--    Criadas no padrão do Better Auth v1.7 (nomes camelCase entre aspas;
+--    conferidas com o gerador oficial `getMigrations` da versão instalada).
+--    O `profiles.id` passa a referenciar o id do Better Auth.
+--    Ponto de atenção histórico: na v1.7 a coluna é `account.accountId`
+--    (a antiga `providerAccountId` do modelo v1.2 NÃO existe mais).
+--    O Better Auth consegue gerá-las automaticamente (`npx @better-auth/cli
 --    migrate`); estão aqui para criação manual idempotente e conferência.
 --    `profiles.id` recebe o MESMO id de `user` (TEXT), sincronizado por
 --    databaseHooks no servidor (server/auth/auth.js).
@@ -68,8 +72,8 @@ CREATE TABLE IF NOT EXISTS "session" (
 
 CREATE TABLE IF NOT EXISTS "account" (
     id                      TEXT PRIMARY KEY,
+    "accountId"             TEXT NOT NULL,
     "providerId"            TEXT NOT NULL,
-    "providerAccountId"     TEXT NOT NULL,
     "userId"                TEXT NOT NULL REFERENCES "user"(id) ON DELETE CASCADE,
     "accessToken"           TEXT,
     "refreshToken"          TEXT,
@@ -87,8 +91,8 @@ CREATE TABLE IF NOT EXISTS "verification" (
     identifier  TEXT NOT NULL,
     value       TEXT NOT NULL,
     "expiresAt" TIMESTAMPTZ NOT NULL,
-    "createdAt" TIMESTAMPTZ,
-    "updatedAt" TIMESTAMPTZ
+    "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- ----------------------------------------------------------------------------
