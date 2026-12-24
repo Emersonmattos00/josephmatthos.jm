@@ -163,6 +163,15 @@ export const api = {
       body: { trackId: Number(trackId), tier },
     });
   },
+
+  /**
+   * Rádio Joseph Matthos (v2.6.0): sequência embaralhada (Fisher-Yates no
+   * SERVIDOR) de todas as faixas publicadas com áudio. Exclusiva para
+   * assinantes ativos — 403 PREMIUM_REQUIRED sem direito; 401 sem sessão.
+   */
+  async radio() {
+    return request('/api/radio', { timeout: 10000 });
+  },
 };
 
 export default api;
