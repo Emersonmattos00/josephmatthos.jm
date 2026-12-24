@@ -12,6 +12,7 @@ import RadioPage from './components/RadioPage';
 import PlaylistsPage from './components/PlaylistsPage';
 import PlaylistPicker from './components/PlaylistPicker';
 import PlayerBar from './components/PlayerBar';
+import SocialDock from './components/SocialDock';
 import Toast from './components/Toast';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { parseDuration, uid } from './utils/format';
@@ -1645,6 +1646,10 @@ export default function App() {
       )}
 
       <Toast toast={toast} playerActive={Boolean(playerTrack)} />
+
+      {/* Redes sociais flutuantes — canto inferior direito, em todas as
+          páginas; sobe quando o player abre para não cobrir os controles */}
+      <SocialDock playerVisible={Boolean(playerTrack)} />
 
       {playlistPicker && (
         <PlaylistPicker
