@@ -11,7 +11,11 @@
 // e o App decide o fallback sem quebrar a navegação.
 // ----------------------------------------------------------------------------
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
+// Sem barra final: evita "//api/..." quando a env vem com "/" no fim.
+const API_BASE = String(import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+
+/** Id em segmento de URL sempre escapado (nunca interpolar cru). */
+const seg = (value) => encodeURIComponent(String(value));
 
 const DEFAULT_TIMEOUT = 8000;
 
@@ -26,7 +30,13 @@ export class ApiUnavailableError extends Error {
 /** A API respondeu com erro HTTP (ex.: 401 sem sessão, 403 sem direito). */
 export class ApiError extends Error {
   constructor(status, payload) {
-    super(payload?.error || payload?.message || `Erro ${status}`);
+    super(
+      typeof payload?.error === 'string'
+        ? payload.error
+        : typeof payload?.message === 'string'
+          ? payload.message
+          : `Erro ${status}`
+    );
     this.name = 'ApiError';
     this.status = status;
     this.code = payload?.code ?? null;
@@ -50,13 +60,19 @@ async function request(path, { method = 'GET', body, timeout = DEFAULT_TIMEOUT }
     clearTimeout(timer);
     throw new ApiUnavailableError();
   }
-  clearTimeout(timer);
 
   let payload = null;
   try {
+    // O timeout continua valendo durante a leitura do corpo: uma resposta
+    // que envia os headers e trava no body não pode pendurar a chamada.
     payload = await res.json();
-  } catch {
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      throw new ApiUnavailableError();
+    }
     /* resposta sem JSON (302 de streaming, corpo vazio) — ok */
+  } finally {
+    clearTimeout(timer);
   }
   if (!res.ok) throw new ApiError(res.status, payload);
   return payload;
@@ -65,7 +81,9 @@ async function request(path, { method = 'GET', body, timeout = DEFAULT_TIMEOUT }
 /** Sonda de saúde — decide se o site entra em modo API ou modo local. */
 export async function probeHealth(timeout = 3000) {
   const payload = await request('/api/health', { timeout });
-  return payload?.status === 'ok';
+  // O servidor responde status:'ok' mesmo com o banco fora (database:
+  // 'indisponível'); nesse caso o modo local é o caminho honesto.
+  return payload?.status === 'ok' && payload?.database !== 'indisponível';
 }
 
 export const api = {
@@ -100,20 +118,22 @@ export const api = {
   /** Lista de favoritos do usuário (ids numéricos do catálogo). */
   async favorites() {
     const payload = await request('/api/favorites');
-    return (payload?.favorites ?? []).map((id) => Number(id));
+    return (Array.isArray(payload?.favorites) ? payload.favorites : [])
+      .map((id) => Number(id))
+      .filter((id) => Number.isInteger(id) && id > 0);
   },
 
   async addFavorite(trackId) {
-    return request(`/api/favorites/${trackId}`, { method: 'POST', body: {} });
+    return request(`/api/favorites/${seg(trackId)}`, { method: 'POST', body: {} });
   },
 
   async removeFavorite(trackId) {
-    return request(`/api/favorites/${trackId}`, { method: 'DELETE' });
+    return request(`/api/favorites/${seg(trackId)}`, { method: 'DELETE' });
   },
 
   /** Registro de reprodução (histórico central; visitante também registra). */
   async reportPlay(trackId, completed = false) {
-    return request(`/api/tracks/${trackId}/plays`, {
+    return request(`/api/tracks/${seg(trackId)}/plays`, {
       method: 'POST',
       body: { completed },
       timeout: 4000,
@@ -122,13 +142,13 @@ export const api = {
 
   /** Origem do áudio: rota de streaming autorizada (URL assinada via 302). */
   streamUrl(trackId) {
-    return `${API_BASE}/api/stream/${trackId}`;
+    return `${API_BASE}/api/stream/${seg(trackId)}`;
   },
 
   /** Planos de assinatura (público). */
   async subscriptionPlans() {
     const payload = await request('/api/subscriptions/plans');
-    return payload?.plans ?? [];
+    return Array.isArray(payload?.plans) ? payload.plans : [];
   },
 
   /** Assinaturas do usuário + a ativa no momento (recalculado no servidor). */
@@ -147,13 +167,13 @@ export const api = {
   /** Níveis de aluguel (público) — horas fixas do SERVIDOR. */
   async rentalTiers() {
     const payload = await request('/api/rentals/tiers');
-    return payload?.tiers ?? [];
+    return Array.isArray(payload?.tiers) ? payload.tiers : [];
   },
 
   /** Aluguéis do usuário (status recalculado no servidor). */
   async myRentals() {
     const payload = await request('/api/rentals/me');
-    return payload?.rentals ?? [];
+    return Array.isArray(payload?.rentals) ? payload.rentals : [];
   },
 
   /** Solicita aluguel de faixa → status pendente até o webhook pagar. */
@@ -178,7 +198,7 @@ export const api = {
   /** Lista as playlists do usuário com as faixas em ordem. */
   async playlists() {
     const payload = await request('/api/playlists');
-    return payload?.playlists ?? [];
+    return Array.isArray(payload?.playlists) ? payload.playlists : [];
   },
 
   /** Cria playlist → 201 { playlist: { id, name, tracks: [] } }. */
@@ -188,12 +208,12 @@ export const api = {
 
   /** Renomeia playlist → { playlist }. */
   async renamePlaylist(playlistId, name) {
-    return request(`/api/playlists/${playlistId}`, { method: 'PATCH', body: { name } });
+    return request(`/api/playlists/${seg(playlistId)}`, { method: 'PATCH', body: { name } });
   },
 
   /** Define a ordem completa das faixas (PUT com array de ids). */
   async setPlaylistTracks(playlistId, trackIds) {
-    return request(`/api/playlists/${playlistId}/tracks`, {
+    return request(`/api/playlists/${seg(playlistId)}/tracks`, {
       method: 'PUT',
       body: { trackIds: trackIds.map(Number) },
     });
@@ -201,7 +221,7 @@ export const api = {
 
   /** Adiciona faixa ao fim da playlist (já presente → move ao fim). */
   async addToPlaylist(playlistId, trackId) {
-    return request(`/api/playlists/${playlistId}/tracks`, {
+    return request(`/api/playlists/${seg(playlistId)}/tracks`, {
       method: 'POST',
       body: { trackId: Number(trackId) },
     });
@@ -209,12 +229,12 @@ export const api = {
 
   /** Remove faixa da playlist (posições renumeradas no servidor). */
   async removeFromPlaylist(playlistId, trackId) {
-    return request(`/api/playlists/${playlistId}/tracks/${trackId}`, { method: 'DELETE' });
+    return request(`/api/playlists/${seg(playlistId)}/tracks/${seg(trackId)}`, { method: 'DELETE' });
   },
 
   /** Exclui a playlist inteira (faixas caem por CASCADE no banco). */
   async deletePlaylist(playlistId) {
-    return request(`/api/playlists/${playlistId}`, { method: 'DELETE' });
+    return request(`/api/playlists/${seg(playlistId)}`, { method: 'DELETE' });
   },
 };
 
