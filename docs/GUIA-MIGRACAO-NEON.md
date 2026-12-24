@@ -63,11 +63,10 @@ node scripts/run-migrations.mjs
 
 Abrir `docs/relatorio-conferencia-catalogo.md` e conferir:
 
-* Contagens do catálogo v2026-12-22-v9: 38 álbuns / 433 faixas / 406 com áudio /
-  27 sem áudio / 377 chaves distintas (conferir com o relatório gerado — ele
-  segue o mockData corrente).
+* Contagens do catálogo v2026-12-24-v10: 38 álbuns / 433 faixas / 433 com áudio /
+  0 sem áudio / 404 chaves distintas (conferir com o relatório gerado — ele
+  segue o mockData corrente; o relatório versionado em `docs/` é da v9).
 * Tabela de álbuns (slug, capa, nº de faixas, faixas sem áudio).
-* Lista das 27 faixas sem MP3 e das durações de 30 s.
 
 Se algo divergir, NÃO aplicar o seed — corrigir o catálogo e regenerar:
 
@@ -89,7 +88,7 @@ npm run migrate:apply     # exige DATABASE_URL no .env
 
 Rodar `server/db/migrations/004_verify.sql` no SQL Editor do Neon:
 
-* Contagens = relatório (38/433/406/27/377).
+* Contagens = relatório (38/433/433/0/404 na v10).
 * Zero linhas na consulta de posições duplicadas.
 * Sequências `albums_id_seq`/`tracks_id_seq` acima do maior id preservado.
 
@@ -132,7 +131,7 @@ gera automaticamente o perfil em `profiles` (com `role`).
 1. No Cloudflare, criar bucket **privado** `jm-music-media` (mesma conta).
 2. Criar API Token R2 (Object Read) e preencher `R2_*` no `.env`.
 3. Copiar os MP3 do domínio público para o bucket privado mantendo os
-   caminhos (`premium/<álbum>/<faixa>.mp3`) — 377 arquivos distintos hoje.
+   caminhos (`premium/<álbum>/<faixa>.mp3`) — 404 arquivos distintos hoje.
 4. Capas/imagens seguem no domínio público atual (`assets/img/…`).
 5. Prévias de 30 s (opcional, Fase 3): bucket `previas/<álbum>/<faixa>.mp3`
    → coluna `preview_key` já existe.
@@ -140,7 +139,7 @@ gera automaticamente o perfil em `profiles` (com `role`).
 ## 10. Ordem das fases seguintes (resumo)
 
 1. **Agora**: schema + seed + conferência (passos 1–6).
-2. **Fase B (interface)**: front consome `/api` (feature flag `VITE_API_BASE`);
+2. **Fase B (interface)**: front consome `/api` (base configurável por `VITE_API_BASE_URL`);
    localStorage continua como fallback/offline até validar.
 3. **Fase C (monetização)**: gateway real no lugar do stub
    (`server/services/payments.js`), webhook ativa assinatura/aluguel com
