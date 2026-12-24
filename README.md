@@ -5,7 +5,7 @@ de música, favoritos sincronizados em conta, assinaturas, aluguel de faixas,
 loja oficial e painel administrativo, tudo em uma SPA React + Vite + Tailwind
 CSS integrada à API Node.
 
-Versão 2.5.0 — **Fases 1, 2 e 3 concluídas**:
+Versão 2.6.0 — **Fases 1, 2 e 3 concluídas + Rádio**:
 
 - **Fase 1** — estabilização do frontend (persistência, regras de negócio, player);
 - **Fase 2** — infraestrutura (API Node em `server/`, Neon PostgreSQL, Better
@@ -15,6 +15,36 @@ Versão 2.5.0 — **Fases 1, 2 e 3 concluídas**:
   streaming autorizado e página **Conta** com assinaturas (4 planos) e aluguéis
   (6 prazos). Sem API no ar, o site continua funcionando como antes (catálogo
   embutido + `localStorage`) — modo híbrido sem regressão.
+
+### Rádio Joseph Matthos (v2.6.0 — 23/12/2026)
+
+Nova página **Rádio** no menu: todo o catálogo embaralhado em uma sequência
+contínua, estilo estação de rádio.
+
+- **Rotação completa**: todas as faixas publicadas **COM áudio** (hoje, 406 —
+  o número é calculado dinamicamente; cresce sozinho quando novas faixas
+  ganharem MP3). Faixas simuladas ficam de fora: rádio só toca música real.
+- **Embaralhamento sem repetição**: Fisher-Yates no SERVIDOR (`GET /api/radio`)
+  para assinantes; a sequência percorre a fila inteira antes de repetir
+  alguma faixa e, ao completar o ciclo, recomeça automaticamente com uma
+  nova ordem — a rádio nunca para.
+- **Exclusiva para assinantes** (seção 21): a decisão é do servidor —
+  assinatura ativa (qualquer plano: mensal/trimestral/semestral/anual) ou
+  papel admin. Visitante → 401; logado sem plano ativo → 403
+  `PREMIUM_REQUIRED` e a página mostra a oferta de planos (Conta).
+  Cada TOQUE segue autorizado individualmente por `/api/stream/:id` (URL
+  assinada do R2, faixa completa para o assinante).
+- **Modo demonstração (híbrido, sem regressão)**: com a API fora do ar, a
+  rádio roda sobre o catálogo embutido com aviso honesto "demonstração" —
+  igual ao restante do site neste modo.
+- **Controles próprios**: faixa no ar com selo **NO AR**, lista "A seguir na
+  rotação" (5 próximas com capas), botões Pausar/Próxima, **Nova sequência**
+  (reembaralha na hora) e **Sair da rádio**. Play/pause/próxima/anterior do
+  PlayerBar e da Media Session (celular) seguem a rotação da rádio;
+  repetição "uma faixa" é ignorada enquanto a rádio está no ar.
+- **Novos testes** em `npm run test:server`: visitante → 401 · logado sem
+  assinatura → 403 `PREMIUM_REQUIRED` · webhook ativa assinatura → 200 com
+  rotação sem repetição · mesma rotação em ordens diferentes (shuffle real).
 
 ### Integrado na Fase 3 (22/12/2026)
 
