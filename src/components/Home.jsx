@@ -1,6 +1,7 @@
 import React from 'react';
 import { Play, Sparkles } from 'lucide-react';
 import TrackTable from './TrackTable';
+import SocialLinks from './SocialLinks';
 import { albumPlaceholder } from '../utils/format';
 
 /**
@@ -85,6 +86,9 @@ export default function Home({
               <dd className="text-lg font-bold text-white">{totalPlays}</dd>
             </div>
           </dl>
+          {/* Redes sociais oficiais — abaixo dos botões e estatísticas,
+              alinhado à esquerda, como na referência enviada */}
+          <SocialLinks variant="row" className="mt-7" />
         </div>
       </section>
 
