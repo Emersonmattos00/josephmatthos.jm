@@ -9,6 +9,8 @@ import StorePage from './components/StorePage';
 import AccountPage from './components/AccountPage';
 import AdminPanel from './components/AdminPanel';
 import RadioPage from './components/RadioPage';
+import PlaylistsPage from './components/PlaylistsPage';
+import PlaylistPicker from './components/PlaylistPicker';
 import PlayerBar from './components/PlayerBar';
 import Toast from './components/Toast';
 import { useLocalStorage } from './hooks/useLocalStorage';
@@ -22,7 +24,7 @@ import {
   CATALOG_VERSION,
 } from './data/mockData';
 
-const PAGES = ['home', 'tracks', 'albums', 'radio', 'favorites', 'store', 'account', 'login', 'admin'];
+const PAGES = ['home', 'tracks', 'albums', 'radio', 'favorites', 'playlists', 'store', 'account', 'login', 'admin'];
 const ADMIN_EMAIL = 'emerson.mattos00@gmail.com';
 /** Tempo mínimo de execução (s) para uma faixa contabilizar 1 reprodução. */
 const MIN_PLAY_SEC = 10;
@@ -76,6 +78,13 @@ export default function App() {
   const [products, setProducts] = useLocalStorage('products', INITIAL_PRODUCTS);
   const [orders, setOrders] = useLocalStorage('orders', []);
   const [favorites, setFavorites] = useLocalStorage('favorites', []);
+  // ---- Playlists (v2.7.0) — irmãs dos favoritos: base local + sync na conta.
+  // Shape: [{ id, name, trackIds: [ids em ordem] }] — id numérico quando veio
+  // do servidor, 'local-…' enquanto só existe neste navegador.
+  const [playlists, setPlaylists] = useLocalStorage('playlists', []);
+  // Fila ativa de playlist (contexto de reprodução) e modal "adicionar à playlist".
+  const [playingPlaylist, setPlayingPlaylist] = useState(null);
+  const [playlistPicker, setPlaylistPicker] = useState(null);
   const [siteConfig, setSiteConfig] = useLocalStorage('siteConfig', INITIAL_SITE_CONFIG);
   // Itens criados no painel (sobrevivem à troca de CATALOG_VERSION).
   const [adminAdded, setAdminAdded] = useLocalStorage('adminAdded', { tracks: [], albums: [], products: [] });
@@ -327,6 +336,19 @@ export default function App() {
     [playableQueue]
   );
 
+  /** Fila efetiva quando uma PLAYLIST está em reprodução (v2.7.0): resolve os
+   *  ids na ordem salva, descartando ids inválidos. Rádio > playlist > fila
+   *  geral — uma ativa substitui a anterior (exclusividade de contexto). */
+  const playlistQueue = useMemo(() => {
+    if (!playingPlaylist) return null;
+    const resolved = (playingPlaylist.trackIds || [])
+      .map((id) => tracks.find((t) => t.id === id))
+      .filter((t) => t && t.published !== false);
+    return resolved.length ? { ...playingPlaylist, tracks: resolved } : null;
+  }, [playingPlaylist, tracks]);
+  const playlistQueueRef = useRef(playlistQueue);
+  playlistQueueRef.current = playlistQueue;
+
   /** Toca uma faixa: define a atual, reinicia o tempo e prepara a contagem.
    *  O play só é contabilizado após MIN_PLAY_SEC de execução (efeito abaixo). */
   const playTrack = useCallback(
@@ -374,8 +396,8 @@ export default function App() {
   );
 
   /** Avança para a próxima faixa (com shuffle/repeat); auto=true encerra ao fim da fila.
-   *  Rádio ativa: segue a rotação embaralhada — sem repetição até completar o
-   *  ciclo, e ao terminar recomeça com uma nova sequência (rádio nunca para). */
+   *  Prioridade de fila: RÁDIO (rotação embaralhada sem repetição) → PLAYLIST
+   *  (ordem salva pelo usuário) → fila geral do catálogo. */
   const goToNext = useCallback(
     (auto = false) => {
       const r = radioRef.current;
@@ -391,7 +413,8 @@ export default function App() {
         playTrackById(fresh[0]);
         return;
       }
-      const queue = playableQueue;
+      const pq = playlistQueueRef.current;
+      const queue = pq ? pq.tracks : playableQueue;
       if (!queue.length) {
         setIsPlaying(false);
         return;
@@ -443,7 +466,8 @@ export default function App() {
       handleSeek(0);
       return;
     }
-    const queue = playableQueue;
+    const pq = playlistQueueRef.current;
+    const queue = pq ? pq.tracks : playableQueue;
     if (!queue.length) return;
     const idx = queue.findIndex((t) => t.id === currentTrackId);
     if (idx <= 0) playTrackById(queue[queue.length - 1].id);
@@ -454,6 +478,7 @@ export default function App() {
   /** Inicia a rádio: sequência do SERVIDOR (assinante) ou demonstração local.
    *  403 PREMIUM_REQUIRED → estado 'denied' (a página mostra a oferta de planos). */
   const startRadio = useCallback(async () => {
+    setPlayingPlaylist(null); // rádio e playlist não dividem a mesma fila
     setRadio((prev) => ({ ...prev, loading: true, error: null, denied: false }));
     let ids = null;
     let demo = false;
@@ -861,6 +886,8 @@ export default function App() {
 
   const handleLogout = () => {
     setRadio(RADIO_IDLE); // assinatura deixa de valer — a rádio encerra junto
+    setPlayingPlaylist(null);
+    setPlaylistPicker(null);
     setLegacyUser(null);
     if (apiOn) {
       api
@@ -952,6 +979,239 @@ export default function App() {
       return pruned.length === prev.length ? prev : pruned;
     });
   }, [tracks, setFavorites]);
+
+  // ---- Playlists (v2.7.0) — CRUD híbrido: estado local sempre, banco quando
+  // há sessão (mesma honestidade dos favoritos: falha da API avisa e mantém
+  // a cópia local). Ids numéricos = servidor; 'local-…' = só neste navegador.
+  const playlistsRef = useRef(playlists);
+  playlistsRef.current = playlists;
+  const plSyncedForRef = useRef(null);
+
+  const playlistIsServerId = (id) => Number.isInteger(Number(id)) && !String(id).startsWith('local-');
+
+  /** Cria playlist (local otimista; servidor troca o id quando confirma).
+   *  Devolve o objeto criado para cadeias tipo "criar e adicionar". */
+  const createPlaylist = (name) => {
+    const trimmed = String(name || '').trim().slice(0, 100);
+    if (!trimmed) return null;
+    const local = { id: `local-${uid(playlistsRef.current)}`, name: trimmed, trackIds: [] };
+    setPlaylists((prev) => [...prev, local]);
+    showToast(`Playlist "${trimmed}" criada.`, 'success');
+    if (apiOn && authUser) {
+      api
+        .createPlaylist(trimmed)
+        .then((res) => {
+          const serverId = res?.playlist?.id;
+          if (!serverId) return;
+          const current = playlistsRef.current.find((p) => p.id === local.id);
+          const trackIds = current?.trackIds || [];
+          setPlaylists((prev) => prev.map((p) => (p.id === local.id ? { ...p, id: serverId } : p)));
+          // Reenvia as faixas já colocadas enquanto o id era local.
+          for (const tid of trackIds) {
+            api.addToPlaylist(serverId, tid).catch(() => {});
+          }
+        })
+        .catch(() => {
+          showToast('Playlist criada apenas neste navegador — API não confirmou.', 'info');
+        });
+    }
+    return local;
+  };
+
+  const renamePlaylist = (playlistId, name) => {
+    const trimmed = String(name || '').trim().slice(0, 100);
+    if (!trimmed) return;
+    setPlaylists((prev) => prev.map((p) => (p.id === playlistId ? { ...p, name: trimmed } : p)));
+    if (playingPlaylist?.id === playlistId) {
+      setPlayingPlaylist((prev) => (prev ? { ...prev, name: trimmed } : prev));
+    }
+    showToast('Playlist renomeada.');
+    if (apiOn && authUser && playlistIsServerId(playlistId)) {
+      api.renamePlaylist(playlistId, trimmed).catch(() => {
+        showToast('Nome salvo apenas neste navegador — API não confirmou.', 'info');
+      });
+    }
+  };
+
+  const deletePlaylist = (playlistId) => {
+    setPlaylists((prev) => prev.filter((p) => p.id !== playlistId));
+    if (playingPlaylist?.id === playlistId) setPlayingPlaylist(null);
+    showToast('Playlist excluída.', 'info');
+    if (apiOn && authUser && playlistIsServerId(playlistId)) {
+      api.deletePlaylist(playlistId).catch(() => {});
+    }
+  };
+
+  /** Adiciona faixa à playlist (otimista; servidor confirma e reordena ao fim). */
+  const addToPlaylist = (playlistId, trackId) => {
+    const pl = playlistsRef.current.find((p) => p.id === playlistId);
+    const already = Boolean(pl?.trackIds?.includes(trackId));
+    setPlaylists((prev) =>
+      prev.map((p) =>
+        p.id === playlistId && !p.trackIds.includes(trackId)
+          ? { ...p, trackIds: [...p.trackIds, trackId] }
+          : p
+      )
+    );
+    if (playingPlaylist?.id === playlistId) {
+      setPlayingPlaylist((prev) =>
+        prev && !prev.trackIds.includes(trackId)
+          ? { ...prev, trackIds: [...prev.trackIds, trackId] }
+          : prev
+      );
+    }
+    showToast(
+      already ? 'A faixa já estava na playlist — movida para o fim.' : 'Faixa adicionada à playlist.',
+      already ? 'info' : 'success'
+    );
+    if (apiOn && authUser && playlistIsServerId(playlistId)) {
+      api.addToPlaylist(playlistId, trackId).catch(() => {
+        showToast('Salvo apenas neste navegador — API não confirmou.', 'info');
+      });
+    }
+  };
+
+  const removeFromPlaylist = (playlistId, trackId) => {
+    setPlaylists((prev) =>
+      prev.map((p) =>
+        p.id === playlistId ? { ...p, trackIds: p.trackIds.filter((t) => t !== trackId) } : p
+      )
+    );
+    if (playingPlaylist?.id === playlistId) {
+      setPlayingPlaylist((prev) =>
+        prev ? { ...prev, trackIds: prev.trackIds.filter((t) => t !== trackId) } : prev
+      );
+    }
+    showToast('Faixa removida da playlist.', 'info');
+    if (apiOn && authUser && playlistIsServerId(playlistId)) {
+      api.removeFromPlaylist(playlistId, trackId).catch(() => {});
+    }
+  };
+
+  /** Reordena (↑/↓ no editor) — envia a ordem COMPLETA ao servidor (PUT). */
+  const moveInPlaylist = (playlistId, trackId, direction) => {
+    const pl = playlistsRef.current.find((p) => p.id === playlistId);
+    if (!pl) return;
+    const ids = [...pl.trackIds];
+    const i = ids.indexOf(trackId);
+    const j = direction === 'up' ? i - 1 : i + 1;
+    if (i === -1 || j < 0 || j >= ids.length) return;
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    setPlaylists((prev) => prev.map((p) => (p.id === playlistId ? { ...p, trackIds: ids } : p)));
+    if (playingPlaylist?.id === playlistId) {
+      setPlayingPlaylist((prev) => (prev ? { ...prev, trackIds: ids } : prev));
+    }
+    if (apiOn && authUser && playlistIsServerId(playlistId)) {
+      api.setPlaylistTracks(playlistId, ids).catch(() => {
+        showToast('Ordem salva apenas neste navegador — API não confirmou.', 'info');
+      });
+    }
+  };
+
+  /** Toca a playlist como fila (ordem salva). Rádio e playlist não dividem a
+   *  fila: começar uma encerra a outra, sem toast — troca de contexto. */
+  const playPlaylistTracks = (pl) => {
+    const resolved = (pl.trackIds || [])
+      .map((id) => tracks.find((t) => t.id === id))
+      .filter((t) => t && t.published !== false);
+    if (!resolved.length) {
+      showToast('A playlist está vazia.', 'info');
+      return;
+    }
+    setRadio(RADIO_IDLE);
+    setPlayingPlaylist({ id: pl.id, name: pl.name, trackIds: resolved.map((t) => t.id) });
+    playTrack(resolved[0]);
+    setIsPlaying(true);
+  };
+
+  /** Toque vindo das páginas do catálogo: muda o contexto para a fila geral
+   *  (a fila da playlist fica só quando ela está em reprodução). */
+  const playTrackCatalog = (track) => {
+    setPlayingPlaylist(null);
+    playTrack(track);
+  };
+
+  // Sincronização de playlists ao entrar (espelho do bloco de favoritos):
+  // une por NOME o que estava no navegador com o que está no banco; itens
+  // só-locais são criados no servidor; nada é apagado em silêncio.
+  useEffect(() => {
+    if (!apiOn || !authUser?.id) {
+      plSyncedForRef.current = null;
+      return;
+    }
+    if (plSyncedForRef.current === authUser.id) return;
+    plSyncedForRef.current = authUser.id;
+    (async () => {
+      try {
+        const server = await api.playlists(); // [{id, name, tracks}]
+        const local = playlistsRef.current || [];
+        const serverNames = new Set(server.map((p) => p.name));
+        const merged = [];
+        for (const sp of server) {
+          const localMatch = local.find((l) => l.name === sp.name);
+          const serverIds = (sp.tracks || []).map(Number);
+          const union = localMatch
+            ? Array.from(new Set([...serverIds, ...(localMatch.trackIds || [])]))
+            : serverIds;
+          merged.push({ id: sp.id, name: sp.name, trackIds: union });
+          if (localMatch) {
+            const onlyLocal = (localMatch.trackIds || []).filter((id) => !serverIds.includes(id));
+            for (const id of onlyLocal) {
+              try {
+                await api.addToPlaylist(sp.id, id);
+              } catch {
+                /* segue local; tentará de novo no próximo login */
+              }
+            }
+          }
+        }
+        for (const lo of local.filter((l) => !serverNames.has(l.name))) {
+          try {
+            const created = await api.createPlaylist(lo.name);
+            const newId = created?.playlist?.id;
+            if (newId) {
+              for (const id of lo.trackIds || []) {
+                try {
+                  await api.addToPlaylist(newId, id);
+                } catch {
+                  /* segue; próxima sincronização tenta de novo */
+                }
+              }
+              merged.push({ id: newId, name: lo.name, trackIds: lo.trackIds || [] });
+            } else {
+              merged.push(lo);
+            }
+          } catch {
+            merged.push(lo); // sem servidor para esta — permanece local
+          }
+        }
+        setPlaylists(merged);
+        if (merged.length > 0) {
+          showToast('Playlists sincronizadas com sua conta.', 'info');
+        }
+      } catch {
+        /* API falhou após o login — playlists permanecem locais */
+      }
+    })();
+  }, [apiOn, authUser, setPlaylists, showToast]);
+
+  // Poda de órfãos nas playlists: ids que não existem mais no catálogo
+  // (faixa excluída ou renumerada em uma nova versão do catálogo).
+  useEffect(() => {
+    const valid = new Set(tracks.filter((t) => t.published !== false).map((t) => t.id));
+    setPlaylists((prev) => {
+      let changed = false;
+      const next = prev.map((p) => {
+        const pruned = p.trackIds.filter((id) => valid.has(id));
+        if (pruned.length !== p.trackIds.length) {
+          changed = true;
+          return { ...p, trackIds: pruned };
+        }
+        return p;
+      });
+      return changed ? next : prev;
+    });
+  }, [tracks, setPlaylists]);
 
   // ---- Loja: fluxo de compra (estoque + pedido + feedback) ----
   // Proteção contra duplo clique/compra duplicada (15.5): um ref trava novas
@@ -1164,13 +1424,18 @@ export default function App() {
     );
   }
 
-  const queueIdx = playableQueue.findIndex((t) => t.id === currentTrackId);
+  // Fila efetiva para os indicadores do player: playlist em reprodução usa a
+  // ordem dela (playlistQueue.tracks é o ARRAY; playlistQueue é o objeto de
+  // contexto); sem playlist, a fila geral do catálogo.
+  const effectiveQueue = playlistQueue ? playlistQueue.tracks : playableQueue;
+  const queueIdx = effectiveQueue.findIndex((t) => t.id === currentTrackId);
+  const effectiveLen = effectiveQueue.length;
   const hasNext = radio.active
     ? true // rotação da rádio nunca para: sempre há próxima (nova sequência no fim)
     : shuffle
-      ? playableQueue.length > 1
-      : queueIdx !== -1 && (queueIdx < playableQueue.length - 1 || repeatMode === 'all');
-  const hasPrev = radio.active ? radio.queue.length > 0 : playableQueue.length > 0;
+      ? effectiveLen > 1
+      : queueIdx !== -1 && (queueIdx < effectiveLen - 1 || repeatMode === 'all');
+  const hasPrev = radio.active ? radio.queue.length > 0 : effectiveLen > 0;
 
   const renderPage = () => {
     switch (effectivePage) {
@@ -1181,7 +1446,8 @@ export default function App() {
             albums={albums}
             favorites={favorites}
             onToggleFavorite={toggleFavorite}
-            onPlayTrack={playTrack}
+            onPlayTrack={playTrackCatalog}
+            onAddToPlaylist={(id) => setPlaylistPicker(id)}
             playingTrackId={currentTrackId}
             isPlaying={isPlaying}
             onTogglePlay={() => setIsPlaying((p) => !p)}
@@ -1194,7 +1460,8 @@ export default function App() {
             tracks={tracks}
             favorites={favorites}
             onToggleFavorite={toggleFavorite}
-            onPlayTrack={playTrack}
+            onPlayTrack={playTrackCatalog}
+            onAddToPlaylist={(id) => setPlaylistPicker(id)}
             playingTrackId={currentTrackId}
             isPlaying={isPlaying}
             onTogglePlay={() => setIsPlaying((p) => !p)}
@@ -1230,11 +1497,35 @@ export default function App() {
             tracks={tracks}
             favorites={favorites}
             onToggleFavorite={toggleFavorite}
-            onPlayTrack={playTrack}
+            onPlayTrack={playTrackCatalog}
+            onAddToPlaylist={(id) => setPlaylistPicker(id)}
             playingTrackId={currentTrackId}
             isPlaying={isPlaying}
             onTogglePlay={() => setIsPlaying((p) => !p)}
             onNavigate={navigate}
+          />
+        );
+      case 'playlists':
+        return (
+          <PlaylistsPage
+            playlists={playlists}
+            tracks={tracks}
+            favorites={favorites}
+            onToggleFavorite={toggleFavorite}
+            onPlayTrack={playTrack}
+            playingTrackId={currentTrackId}
+            isPlaying={isPlaying}
+            onTogglePlay={() => setIsPlaying((p) => !p)}
+            onCreatePlaylist={createPlaylist}
+            onRenamePlaylist={renamePlaylist}
+            onDeletePlaylist={deletePlaylist}
+            onRemoveTrack={removeFromPlaylist}
+            onMoveTrack={moveInPlaylist}
+            onPlayPlaylist={playPlaylistTracks}
+            playingPlaylistId={playingPlaylist?.id ?? null}
+            getCover={coverFor}
+            onNavigate={navigate}
+            syncedToServer={Boolean(apiOn && authUser)}
           />
         );
       case 'store':
@@ -1287,7 +1578,8 @@ export default function App() {
             tracks={tracks}
             favorites={favorites}
             onToggleFavorite={toggleFavorite}
-            onPlayTrack={playTrack}
+            onPlayTrack={playTrackCatalog}
+            onAddToPlaylist={(id) => setPlaylistPicker(id)}
             playingTrackId={currentTrackId}
             isPlaying={isPlaying}
             onTogglePlay={() => setIsPlaying((p) => !p)}
@@ -1353,6 +1645,23 @@ export default function App() {
       )}
 
       <Toast toast={toast} playerActive={Boolean(playerTrack)} />
+
+      {playlistPicker && (
+        <PlaylistPicker
+          track={tracks.find((t) => t.id === playlistPicker) || null}
+          playlists={playlists}
+          onPick={(pl) => {
+            addToPlaylist(pl.id, playlistPicker);
+            setPlaylistPicker(null);
+          }}
+          onCreate={(name) => {
+            const pl = createPlaylist(name);
+            if (pl) addToPlaylist(pl.id, playlistPicker);
+            setPlaylistPicker(null);
+          }}
+          onClose={() => setPlaylistPicker(null)}
+        />
+      )}
     </>
   );
 }
