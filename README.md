@@ -5,7 +5,7 @@ de música, favoritos sincronizados em conta, assinaturas, aluguel de faixas,
 loja oficial e painel administrativo, tudo em uma SPA React + Vite + Tailwind
 CSS integrada à API Node.
 
-Versão 2.7.0 — **Fases 1, 2 e 3 concluídas + Rádio + Playlists**:
+Versão 2.9.0 — **Fases 1, 2 e 3 concluídas + Rádio + Playlists + Redes sociais** (catálogo `2026-12-24-v10`: 433 faixas com áudio, 0 simuladas):
 
 - **Fase 1** — estabilização do frontend (persistência, regras de negócio, player);
 - **Fase 2** — infraestrutura (API Node em `server/`, Neon PostgreSQL, Better
@@ -52,7 +52,7 @@ completa:
 Nova página **Rádio** no menu: todo o catálogo embaralhado em uma sequência
 contínua, estilo estação de rádio.
 
-- **Rotação completa**: todas as faixas publicadas **COM áudio** (hoje, 406 —
+- **Rotação completa**: todas as faixas publicadas **COM áudio** (na época, 406; hoje 433 —
   o número é calculado dinamicamente; cresce sozinho quando novas faixas
   ganharem MP3). Faixas simuladas ficam de fora: rádio só toca música real.
 - **Embaralhamento sem repetição**: Fisher-Yates no SERVIDOR (`GET /api/radio`)
@@ -301,8 +301,8 @@ aceita apenas o e-mail do administrador (`Login.jsx`/`App.jsx`).
 
 ## Funcionalidades
 
-- **Login** com validação real de e-mail, arte `tema.webp` no painel esquerdo
-  e botões sociais simulados. As imagens de identidade (`tema.webp` e
+- **Login** com validação real de e-mail e arte `tema.webp` no painel esquerdo
+  (sem botões sociais simulados — removidos na Fase 1). As imagens de identidade (`tema.webp` e
   `avatar.webp`) ficam em `public/` — vão junto no deploy, sem depender de
   serviço externo — com reserva automática para as cópias no Cloudflare R2
   e, por fim, o gradiente azul/roxo.
@@ -390,12 +390,17 @@ src/
     TrackTable.jsx      # tabela única de faixas (antes: 3 duplicadas)
     PlayerBar.jsx       # barra do player estilo Spotify
     Toast.jsx           # notificações com aria-live
+    RadioPage.jsx       # rádio para assinantes (+ demonstração sem API)
+    PlaylistsPage.jsx   # playlists do usuário
+    PlaylistPicker.jsx  # seletor "adicionar à playlist"
+    SocialLinks.jsx     # redes sociais oficiais (hero, ícones 28×28)
   hooks/
     useLocalStorage.js  # estado persistido com suporte a versão
   utils/
     format.js           # moeda, duração, datas, busca normalizada
   data/
     mockData.js         # catálogo real (R2) + CATALOG_VERSION
+    socialLinks.js      # links oficiais das redes sociais
 ```
 
 ## Infraestrutura — Neon PostgreSQL (v2.4.0)
@@ -407,7 +412,7 @@ catálogo continua sendo `mockData.js` até a migração ser conferida no Neon.
 
 - Guia completo do zero ao catálogo no banco: `docs/GUIA-MIGRACAO-NEON.md`
 - Relatório da preparação e dos testes: `docs/RELATORIO-PREPARACAO-NEON.md`
-- Conferência do catálogo (433 faixas / 38 álbuns / 406 com MP3): `docs/relatorio-conferencia-catalogo.md`
+- Conferência do catálogo (433 faixas / 38 álbuns / 433 com MP3 na v10; o relatório em `docs/` é da v9, 406 com MP3): `docs/relatorio-conferencia-catalogo.md`
 - Schema conferido contra Better Auth 1.7.31 (zero drift) e API testada contra
   PostgreSQL 17 real — smoke test 26/26 (`npm run test:server`).
 

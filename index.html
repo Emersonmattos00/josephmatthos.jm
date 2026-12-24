@@ -45,6 +45,8 @@
     />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
     <link
       rel="apple-touch-icon"
       sizes="180x180"
@@ -62,13 +64,15 @@
         style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#a1a1aa;text-align:center;padding:24px"
       >
         <div
+          aria-hidden="true"
           style="width:38px;height:38px;border:3px solid #27272a;border-top-color:#a855f7;border-radius:50%;animation:jm-spin 0.9s linear infinite"
         ></div>
-        <p id="jm-boot-loading" style="margin:0;font-size:15px">
+        <p id="jm-boot-loading" role="status" style="margin:0;font-size:15px">
           Carregando o site de Joseph Matthos…
         </p>
         <p
           id="jm-boot-error"
+          role="alert"
           style="display:none;margin:0;font-size:14px;line-height:1.7;max-width:540px;color:#f4f4f5"
         >
           O site não terminou de carregar. Isso quase sempre é <strong>cache antigo do navegador</strong>.
