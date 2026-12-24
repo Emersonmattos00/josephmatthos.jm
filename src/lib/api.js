@@ -172,6 +172,50 @@ export const api = {
   async radio() {
     return request('/api/radio', { timeout: 10000 });
   },
+
+  // ---- Playlists do usuário (v2.7.0) — CRUD completo no servidor ----
+
+  /** Lista as playlists do usuário com as faixas em ordem. */
+  async playlists() {
+    const payload = await request('/api/playlists');
+    return payload?.playlists ?? [];
+  },
+
+  /** Cria playlist → 201 { playlist: { id, name, tracks: [] } }. */
+  async createPlaylist(name) {
+    return request('/api/playlists', { method: 'POST', body: { name } });
+  },
+
+  /** Renomeia playlist → { playlist }. */
+  async renamePlaylist(playlistId, name) {
+    return request(`/api/playlists/${playlistId}`, { method: 'PATCH', body: { name } });
+  },
+
+  /** Define a ordem completa das faixas (PUT com array de ids). */
+  async setPlaylistTracks(playlistId, trackIds) {
+    return request(`/api/playlists/${playlistId}/tracks`, {
+      method: 'PUT',
+      body: { trackIds: trackIds.map(Number) },
+    });
+  },
+
+  /** Adiciona faixa ao fim da playlist (já presente → move ao fim). */
+  async addToPlaylist(playlistId, trackId) {
+    return request(`/api/playlists/${playlistId}/tracks`, {
+      method: 'POST',
+      body: { trackId: Number(trackId) },
+    });
+  },
+
+  /** Remove faixa da playlist (posições renumeradas no servidor). */
+  async removeFromPlaylist(playlistId, trackId) {
+    return request(`/api/playlists/${playlistId}/tracks/${trackId}`, { method: 'DELETE' });
+  },
+
+  /** Exclui a playlist inteira (faixas caem por CASCADE no banco). */
+  async deletePlaylist(playlistId) {
+    return request(`/api/playlists/${playlistId}`, { method: 'DELETE' });
+  },
 };
 
 export default api;
