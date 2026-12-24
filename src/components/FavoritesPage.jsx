@@ -11,6 +11,7 @@ export default function FavoritesPage({
   favorites,
   onToggleFavorite,
   onPlayTrack,
+  onAddToPlaylist,
   playingTrackId,
   isPlaying,
   onTogglePlay,
@@ -52,6 +53,7 @@ export default function FavoritesPage({
           favorites={favorites}
           onToggleFavorite={onToggleFavorite}
           onPlayTrack={onPlayTrack}
+          onAddToPlaylist={onAddToPlaylist}
           playingTrackId={playingTrackId}
           isPlaying={isPlaying}
           onTogglePlay={onTogglePlay}

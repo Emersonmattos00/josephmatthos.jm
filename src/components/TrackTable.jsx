@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Play, Heart } from 'lucide-react';
+import { Play, Heart, ListPlus } from 'lucide-react';
 import { formatSeconds } from '../utils/format';
 
 const COLUMNS = [
@@ -20,6 +20,7 @@ export default function TrackTable({
   favorites,
   onToggleFavorite,
   onPlayTrack,
+  onAddToPlaylist = null,
   playingTrackId = null,
   isPlaying = false,
   onTogglePlay = null,
@@ -153,19 +154,31 @@ export default function TrackTable({
                   <td className="py-3 px-4 text-center text-zinc-400">{track.plays}</td>
                   <td className="py-3 px-4 text-right text-zinc-400">{formatSeconds(track.duration)}</td>
                   <td className="py-3 px-4 text-right">
-                    <button
-                      type="button"
-                      onClick={() => onToggleFavorite(track.id)}
-                      aria-label={heartLabel}
-                      aria-pressed={isFav}
-                      className={`transition ${
-                        isFav
-                          ? 'text-purple-500 hover:text-purple-400'
-                          : 'text-zinc-400 hover:text-white'
-                      }`}
-                    >
-                      <Heart className={`w-4 h-4 ${isFav ? 'fill-purple-500' : ''}`} aria-hidden="true" />
-                    </button>
+                    <span className="inline-flex items-center gap-1">
+                      {onAddToPlaylist && (
+                        <button
+                          type="button"
+                          onClick={() => onAddToPlaylist(track.id)}
+                          aria-label={`Adicionar ${track.title} a uma playlist`}
+                          className="text-zinc-400 hover:text-white transition"
+                        >
+                          <ListPlus className="w-4 h-4" aria-hidden="true" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => onToggleFavorite(track.id)}
+                        aria-label={heartLabel}
+                        aria-pressed={isFav}
+                        className={`transition ${
+                          isFav
+                            ? 'text-purple-500 hover:text-purple-400'
+                            : 'text-zinc-400 hover:text-white'
+                        }`}
+                      >
+                        <Heart className={`w-4 h-4 ${isFav ? 'fill-purple-500' : ''}`} aria-hidden="true" />
+                      </button>
+                    </span>
                   </td>
                 </tr>
               );
