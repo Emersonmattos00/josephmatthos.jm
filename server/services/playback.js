@@ -8,6 +8,7 @@
 import { query } from '../db/neon.js';
 
 export async function recordPlay({ userId = null, trackId, completed = false }) {
+  if (!Number.isSafeInteger(trackId) || trackId <= 0) throw new Error('trackId inválido.');
   const { rows } = await query(
     `INSERT INTO playback_history (user_id, track_id, played_at, completed)
      VALUES ($1, $2, NOW(), $3)
@@ -18,6 +19,7 @@ export async function recordPlay({ userId = null, trackId, completed = false }) 
 }
 
 export async function recentHistory(userId, limit = 50) {
+  const capped = Math.min(200, Math.max(1, Math.trunc(Number(limit)) || 50));
   const { rows } = await query(
     `SELECT h.id, h.track_id, h.played_at, h.completed, t.title, a.title AS album
        FROM playback_history h
@@ -26,7 +28,7 @@ export async function recentHistory(userId, limit = 50) {
       WHERE h.user_id = $1
       ORDER BY h.played_at DESC
       LIMIT $2`,
-    [userId, limit]
+    [userId, capped]
   );
   return rows;
 }

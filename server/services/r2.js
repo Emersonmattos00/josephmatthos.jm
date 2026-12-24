@@ -13,6 +13,7 @@
 
 import { S3Client, GetObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { isSafeObjectKey } from './validate.js';
 
 export const R2_ACCOUNT_ID = process.env.R2_ACCOUNT_ID;
 export const BUCKET = process.env.R2_BUCKET;
@@ -21,13 +22,13 @@ export const PUBLIC_BASE = process.env.R2_PUBLIC_BASE_URL; // ex.: https://pub-x
 let client = null;
 
 function getClient() {
-  if (!process.env.R2_ACCOUNT_ID || !process.env.R2_ACCESS_KEY_ID || !process.env.R2_SECRET_ACCESS_KEY || !BUCKET) {
+  if (!process.env.R2_ACCOUNT_ID || !process.env.R2_ACCESS_KEY_ID || !process.env.R2_SECRET_ACCESS_KEY || !process.env.R2_BUCKET) {
     throw new Error('Credenciais do R2 ausentes (.env): R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET.');
   }
   if (!client) {
     client = new S3Client({
       region: 'auto',
-      endpoint: `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+      endpoint: `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
       forcePathStyle: true, // padrão R2: https://account.r2.cloudflarestorage.com/bucket/chave
       credentials: {
         accessKeyId: process.env.R2_ACCESS_KEY_ID,
@@ -44,14 +45,25 @@ function getClient() {
  * @param {number} ttlSeconds  validade da assinatura (padrão 60 s)
  */
 export async function presignedMediaUrl(key, ttlSeconds = 60) {
-  const command = new GetObjectCommand({ Bucket: BUCKET, Key: key });
-  return getSignedUrl(getClient(), command, { expiresIn: ttlSeconds });
+  // Defesa em profundidade: mesmo que uma chave insegura tenha sido gravada
+  // no banco (audio_key='../x'), ela nunca vira URL assinada fora do prefixo.
+  if (!isSafeObjectKey(key)) throw new Error('Chave de mídia inválida.');
+  // TTL curto e limitado: URL assinada é um bearer token de leitura.
+  const ttl = Math.min(300, Math.max(10, Math.trunc(Number(ttlSeconds)) || 60));
+  const command = new GetObjectCommand({ Bucket: process.env.R2_BUCKET, Key: key });
+  return getSignedUrl(getClient(), command, { expiresIn: ttl });
 }
 
 /** URL pública de capa (chave completa, ex.: "assets/img/x.webp"). */
 export function publicCoverUrl(coverKey) {
-  if (!coverKey || !PUBLIC_BASE) return null;
-  return `${PUBLIC_BASE}/${coverKey}`;
+  const base = process.env.R2_PUBLIC_BASE_URL;
+  if (!coverKey || !base) return null;
+  // Capa nunca pode apontar para as áreas privadas: se cover_key fosse
+  // 'premium/faixa.mp3', a URL pública entregaria o áudio completo sem auth.
+  if (!isSafeObjectKey(coverKey)) return null;
+  if (coverKey.startsWith('premium/') || coverKey.startsWith('previas/')) return null;
+  const encoded = coverKey.split('/').map(encodeURIComponent).join('/');
+  return `${base.replace(/\/+$/, '')}/${encoded}`;
 }
 
 /** Prefixo privado onde vivem os áudios completos. */

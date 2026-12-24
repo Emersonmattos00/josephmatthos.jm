@@ -21,6 +21,9 @@ export function resolveTier(tierId) {
 
 /** expires_at calculado no servidor a partir de starts_at. */
 export function computeExpiry(tierId, from = new Date()) {
+  if (!(from instanceof Date) || Number.isNaN(from.getTime())) {
+    throw new Error('Data inicial inválida.');
+  }
   const tier = resolveTier(tierId);
   if (!tier) throw new Error(`Nível de aluguel inválido: ${tierId}`);
   return new Date(from.getTime() + tier.hours * 3_600_000);
@@ -29,7 +32,7 @@ export function computeExpiry(tierId, from = new Date()) {
 /** Aluguel ativo? (comparação contra o relógio do SERVIDOR) */
 export function isRentalActive(rental) {
   return (
-    rental.status === 'active' &&
+    rental?.status === 'active' &&
     new Date(rental.expires_at).getTime() > Date.now()
   );
 }
