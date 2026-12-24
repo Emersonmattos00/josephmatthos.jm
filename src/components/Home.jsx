@@ -88,7 +88,7 @@ export default function Home({
           </dl>
           {/* Redes sociais oficiais — abaixo dos botões e estatísticas,
               alinhado à esquerda, como na referência enviada */}
-          <SocialLinks variant="row" className="mt-7" />
+          <SocialLinks className="mt-7" />
         </div>
       </section>
 

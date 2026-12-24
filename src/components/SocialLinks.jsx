@@ -94,25 +94,21 @@ function BrandIcon({ network, className }) {
 }
 
 /**
- * Fileira de redes sociais oficiais de Joseph Matthos.
+ * Fileira de redes sociais oficiais de Joseph Matthos — exibida SOMENTE no
+ * hero da página inicial, abaixo dos botões "Ouvir agora"/"Explorar faixas"
+ * e das estatísticas, alinhada à esquerda (pedido do artista: nenhuma outra
+ * localização — o widget flutuante lateral foi removido na v2.8.1).
  *
- * variant="row"  — hero da página inicial (horizontal, alinhado à esquerda)
- * variant="dock" — widget flutuante no canto inferior direito (vertical,
- *                  com nome da rede aparecendo ao passar o mouse)
+ * Círculos com a cor oficial da marca e glifo branco. O YouTube é exceção:
+ * o próprio logotipo (retângulo vermelho + play branco) é o botão.
  *
  * Todos os links abrem em nova aba (rel="noopener noreferrer").
  */
-export default function SocialLinks({ variant = 'row', className = '' }) {
-  const isDock = variant === 'dock';
-
+export default function SocialLinks({ className = '' }) {
   return (
     <nav
       aria-label="Redes sociais de Joseph Matthos"
-      className={
-        isDock
-          ? `flex flex-col items-center gap-2 ${className}`
-          : `flex flex-wrap items-center gap-2.5 ${className}`
-      }
+      className={`flex flex-wrap items-center gap-2.5 ${className}`}
     >
       {socialLinks.map((link) => (
         <a
@@ -123,22 +119,12 @@ export default function SocialLinks({ variant = 'row', className = '' }) {
           aria-label={`Joseph Matthos no ${link.label}`}
           title={`Joseph Matthos no ${link.label}`}
           style={link.bg ? { backgroundColor: link.bg } : undefined}
-          className={`group relative inline-flex h-10 w-10 items-center justify-center rounded-full text-white shadow-md transition duration-200 hover:scale-110 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b] border border-white/10 ${
-            isDock ? 'h-9 w-9 sm:h-10 sm:w-10' : ''
-          }`}
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-white shadow-md border border-white/10 transition duration-200 hover:scale-110 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
         >
           <BrandIcon
             network={link.key}
-            className="w-[18px] h-[18px] sm:w-5 sm:h-5 pointer-events-none"
+            className="w-5 h-5 pointer-events-none"
           />
-          {isDock && (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute right-full mr-2.5 whitespace-nowrap rounded-lg border border-[#232328] bg-[#18181b] px-2.5 py-1.5 text-[11px] font-medium text-white opacity-0 shadow-lg transition duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
-            >
-              {link.label}
-            </span>
-          )}
         </a>
       ))}
     </nav>
