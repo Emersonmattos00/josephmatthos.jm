@@ -5,7 +5,7 @@ de música, favoritos sincronizados em conta, assinaturas, aluguel de faixas,
 loja oficial e painel administrativo, tudo em uma SPA React + Vite + Tailwind
 CSS integrada à API Node.
 
-Versão 2.6.0 — **Fases 1, 2 e 3 concluídas + Rádio**:
+Versão 2.7.0 — **Fases 1, 2 e 3 concluídas + Rádio + Playlists**:
 
 - **Fase 1** — estabilização do frontend (persistência, regras de negócio, player);
 - **Fase 2** — infraestrutura (API Node em `server/`, Neon PostgreSQL, Better
@@ -15,6 +15,37 @@ Versão 2.6.0 — **Fases 1, 2 e 3 concluídas + Rádio**:
   streaming autorizado e página **Conta** com assinaturas (4 planos) e aluguéis
   (6 prazos). Sem API no ar, o site continua funcionando como antes (catálogo
   embutido + `localStorage`) — modo híbrido sem regressão.
+
+### Playlists do usuário (v2.7.0 — 23/12/2026)
+
+Nova página **Playlists** no menu — sistema irmão dos Favoritos, com gestão
+completa:
+
+- **Criar / renomear / excluir**: botão "Nova playlist" (nome até 100
+  caracteres), lápis de renomear na lista e no editor, exclusão com
+  confirmação explícita (mostra quantas faixas serão perdidas).
+- **Adicionar faixas de qualquer tabela**: ícone de lista ao lado do coração
+  (Faixas, Álbuns, Favoritos e Início) abre o seletor — lista as playlists
+  existentes com aviso de "já está nesta playlist" e permite **criar nova e
+  já enviar a faixa** em um passo.
+- **Editor da playlist**: faixas em ordem numerada com setas ↑/↓ para
+  reordenar (ordem vale para "Tocar playlist"), remoção por faixa (X) e
+  contagem/estado de sincronização.
+- **Tocar playlist como fila**: respeita a ordem salva; shuffle e repeat do
+  player continuam funcionando dentro da fila da playlist. Tocar uma faixa
+  fora dela devolve o contexto à fila geral do catálogo. Rádio e playlist
+  não dividem a fila — começar uma encerra a outra sem ruído.
+- **Híbrido como os favoritos**: base `localStorage` (`jm-musica:v2:`)
+  sempre; com sessão, sincroniza com o banco — união por nome, playlists
+  só-locais são criadas no servidor, faixas só-locais enviadas (nada é
+  apagado em silêncio). Falha da API avisa e mantém a cópia local.
+- **Backend completo** (`server/routes/playlists.js`): GET com faixas
+  ordenadas · POST criar · PATCH renomear · PUT ordem completa (valida ids e
+  duplicados) · POST adicionar (re-numera 1..n em transação) · DELETE faixa
+  (re-numera) · DELETE playlist (CASCADE). Escopo de dono em tudo (seção 21).
+- **Novos testes** em `npm run test:server`: visitante 401 · criar 201 ·
+  adicionar/listar · PUT reordena e devolve na ordem · PUT com faixa
+  inexistente 400 · renomear · remover faixa · excluir · excluída não volta.
 
 ### Rádio Joseph Matthos (v2.6.0 — 23/12/2026)
 

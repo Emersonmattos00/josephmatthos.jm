@@ -1,15 +1,19 @@
-PACOTE JOSEPH MATTHOS MUSICA — VERSAO v13
-Gerado em: 2026-12-24 03:57 UTC
-Substitui a v10. Conteudo: projeto completo + entregas externas.
+PACOTE JOSEPH MATTHOS MUSICA — VERSAO v17 (projeto v2.8.2)
+Gerado em: 2026-12-24 18:28 UTC
+Substitui a v14/v15/v16. Ícones das redes sociais em 28×28 px
+SOMENTE no hero da pagina inicial (v2.8.2); widget flutuante
+removido na v2.8.1 (ver RELATORIO-REDES-SOCIAIS.md).
 
 MD5                                   Tamanho  Arquivo
 ----------------------------------------------------------------------------------------------------
 bef930485206aa3172135d99117f8cd7         1911  .env.example
 da858c27a6a5fad881a74ce85f2f952c           64  .gitignore
-dd974e33eb41d19d4204d5f6ae24cd2a        23577  README.md
+e32b159bf0ac731bc2864f78fc32de68        25531  README.md
 68be9c26df0c81a4f854f60fd1ed8524        10538  RELATORIO-FASE1.md
 19d21df3e4449417ace592469a632eb1        10159  RELATORIO-FASE3.md
+e5cae57e87f8360d661030ec1f02def2         4495  RELATORIO-PLAYLISTS.md
 1408de1b627897e9c00d9acd7dd981d6         4425  RELATORIO-RADIO.md
+7edf22c074145402be297d7298829cb0         3888  RELATORIO-REDES-SOCIAIS.md
 714779fe798b1b56cc64952ab496d3e2         7186  docs/GUIA-MIGRACAO-NEON.md
 c1f92b6f273f7755cdebeb6cdc7e32c1        10363  docs/RELATORIO-AUDITORIA-v2.4.1.md
 b5c0eae3935b5ecabdb3c942b791cbf0         6317  docs/RELATORIO-PREPARACAO-NEON.md
@@ -30,8 +34,8 @@ b060dbcbcfd2239936bddc78504c2453        11144  docs/historico/jm-musica-schema-p
 9f90259dda0861545f9e2cfdc38fe25c         8290  docs/relatorio-conferencia-catalogo.md
 47bb5475d94a1d2ad327e2cbcf506a04        12996  docs/verificacao-r2-catalogo-2026-12-22.txt
 9aae3ccddec66ebf9dfe06615cb77648         4617  index.html
-9c39c91776976ff9f03fdd92a0c8e08e        97493  package-lock.json
-c89e0d5a456a41e095ef805d7bed29b4         1201  package.json
+bada01692c597e7033bf4c9e19c23656        97493  package-lock.json
+5fff0b191ea715c0710ea69ce941f3a5         1201  package.json
 c76714d5754a5c3fbcc87b2bba27efcc           84  postcss.config.js
 7326ab7d9658d52703c8a2a2eb26b31e        66650  public/apple-touch-icon.png
 c18d51d58de96b44dde8d1f19127cc59        38100  public/avatar.webp
@@ -47,7 +51,7 @@ a2a8e00f2b6503b333995f20fd1b93eb         2850  scripts/fill-durations.mjs
 ea566fbbc7efd67dd317831c322f7259        18740  scripts/migrate-catalog-to-neon.mjs
 9e20fed042a122f15dd81764bbf1a0df         3868  scripts/run-migrations.mjs
 bcb49deae858b79346496103764ea92e         2106  scripts/set-admin.mjs
-aae3c7ce41993c124f785cafdbca85c3        13970  scripts/test-server.mjs
+e3ae64fb1acff58d19f0c31e70c19c79        17177  scripts/test-server.mjs
 f683adb6913b37e2ec895a2cdbc834e5         4982  scripts/verify-audio-urls.mjs
 17422346f7f281dccdd6194f2d3dc689         2201  server/auth/auth.js
 3d484be2269811be8a3b70c5512dc549        12907  server/db/migrations/001_schema.sql
@@ -66,7 +70,7 @@ de3aeba6841a942e94d2ec63c7a38602         6208  server/routes/admin.js
 22e25733d2d6731d7e45f16d7c2e585c         2303  server/routes/albums.js
 0f2c6a5588bd10ee2ec292bd7d428586         1970  server/routes/favorites.js
 2b733f977f11aa5a8ed5fba0dac57e85         1868  server/routes/me.js
-e6b3f11abb012335e675db5e9b70204d         3736  server/routes/playlists.js
+eda5852b00cc22551572021158f21a56         9006  server/routes/playlists.js
 a196b5e66d5b7a1272dff1ee964acfc1         3302  server/routes/radio.js
 eb6f9ae1f622b0147632f8bcf89cdd7d         2271  server/routes/rentals.js
 0b27d3ad836160c8c632f800ee6d3ec0         4591  server/routes/streaming.js
@@ -79,41 +83,45 @@ bbb6f4666364bbebe5c48869c9583776         2470  server/services/r2.js
 819db28a5d4425bc6edcb7fa86164a6e          454  server/services/rentalCheckout.js
 ae256edf200bfa07f2bf9c46565154e1         1411  server/services/rentalPlans.js
 3ee216d8b707ee56fe3531e64e41d5ae          534  server/services/slug.js
-32db7248ab610233bceb5e0271df0245        51408  src/App.jsx
+50b774e40f42796055d430ad8ef4f7ca        64243  src/App.jsx
 d1fa87e8070c7cff122d2be5f25cf69a        20146  src/components/AccountPage.jsx
 520a2f549733b5521a68b1b7921f2196        40070  src/components/AdminPanel.jsx
-8c5fc389de22a043ffe5771f3ca2d8c5         5918  src/components/AlbumsPage.jsx
-95bbb5c4f29b5f3b4dd3059fc6da9514         2190  src/components/FavoritesPage.jsx
-06055675f55f6c2995c4a1fb668cfe9a         7054  src/components/Home.jsx
-8595c6a35b40b77d307a5a4d497ffbbb         9432  src/components/Layout.jsx
+dab3cca0de848fcd7bd3e9f5db4309a9         5981  src/components/AlbumsPage.jsx
+646c315dd9a3e20930278e8daa48c06a         2253  src/components/FavoritesPage.jsx
+888e292b65e5eb99de31550f00051381         7346  src/components/Home.jsx
+688b857ce4892c5e58cffa40c61f99a2         9503  src/components/Layout.jsx
 f9940fd944ce74b13eab52ff696fadfb        17887  src/components/Login.jsx
 4ed4656fa7875501624f619ab64f4db3        19494  src/components/PlayerBar.jsx
+d17acf8f67ef32e935808c4aeb36fc10         5123  src/components/PlaylistPicker.jsx
+1c38289e6469f089b6a9a8128c4f3c30        18858  src/components/PlaylistsPage.jsx
 9ba4e4ab68cc52956011eb870b1b9a91        12462  src/components/RadioPage.jsx
+710fc9943f9e9f1feceb0b5d8753e65d         8432  src/components/SocialLinks.jsx
 dc6ce85669f0071943cb1d0ef6c774bb         7137  src/components/StorePage.jsx
 e287facdeeacc7bc085c078887d61de9         2486  src/components/Toast.jsx
-3ca1a1fad897ad69dd53c5b59daa3597         7416  src/components/TrackTable.jsx
-53df3cb47b2f5065d68abb4043cf0c39         4654  src/components/TracksPage.jsx
+14760e548dcdb35fc74899d25734e222         8084  src/components/TrackTable.jsx
+f3bd731ee7991f2835bc8aa8716143e7         4715  src/components/TracksPage.jsx
 f124a2a49860ee0df48f92f07f8844d6        66616  src/data/mockData.js
+3b99d242cb52cb0ab9f9c5924c2bb2d8         1403  src/data/socialLinks.js
 283fb0a3c8c7aa5de07d1b545dbbc3ea         1644  src/hooks/useLocalStorage.js
 61bdceb9db9cd66eadc7a078f4c7d23f         1163  src/index.css
-93e644b393ef1cd942a9fa6a10f269ed         5611  src/lib/api.js
+eb003a738b4d27c5a1e1bfb16f82b657         7162  src/lib/api.js
 258e533599b92f4b61c5e11065b0bc50         3768  src/main.jsx
 ea9f2a8927ddf1964566f7510534f82e         3903  src/utils/format.js
 605ee8e8bb8a93de2d8b39ad1e88cccd          454  tailwind.config.js
 9a8745a46d68846907bb3d7a1bf4e4e7         1514  vite.config.js
 
-TOTAL DE ARQUIVOS: 97
+TOTAL DE ARQUIVOS: 103
 
 RESUMO DA ESTRUTURA:
-  (raiz)                        12 arquivo(s)
+  (raiz)                        14 arquivo(s)
   docs                          19 arquivo(s)
   public                         9 arquivo(s)
   scripts                        7 arquivo(s)
   server                        30 arquivo(s)
-  src                           20 arquivo(s)
+  src                           24 arquivo(s)
 
 COMO CONFERIR APOS BAIXAR:
-  1. O total deve ser 97 arquivos.
-  2. Pastas obrigatorias: server/ (API Node), scripts/ (7 scripts),
+  1. O total deve ser 103 arquivos.
+  2. Pastas obrigatorias: server/ (API Node), scripts/ (scripts),
      docs/ (relatorios + entregas + historico), src/ (frontend React).
   3. Compare o MD5 de qualquer arquivo duvidoso contra esta lista.
