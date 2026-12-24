@@ -121,7 +121,7 @@ export const INITIAL_TRACKS = [
   makeTrack(194, 'Poética',                     'Mentalidade de Ouro Vol. 5', 1, 'mentalidadedeourov5/poetica.mp3', { duration: 147 }),
   makeTrack(186, 'Factual Sonho',               'Mentalidade de Ouro Vol. 5', 2, 'mentalidadedeourov5/factual-sonho.mp3', { duration: 240 }),
   makeTrack(187, 'Fique Perto de Mim (Elly Matthos)', 'Mentalidade de Ouro Vol. 5', 3, 'mentalidadedeourov5/fique-perto-de-mim-elly-matthos.mp', { duration: 158 }),
-  makeTrack(198, 'Um Lindo Momento',            'Mentalidade de Ouro Vol. 5', 4, '', { duration: 30 }),
+  makeTrack(198, 'Um Lindo Momento',            'Mentalidade de Ouro Vol. 5', 4, 'mentalidadedeourov5/um-lindo-momento.mp3', { duration: 184 }),
   makeTrack(188, 'Lugar',                       'Mentalidade de Ouro Vol. 5', 5, 'mentalidadedeourov5/lugar.mp3', { duration: 174 }),
   makeTrack(190, 'Momento',                     'Mentalidade de Ouro Vol. 5', 6, 'mentalidadedeourov5/momento.mp3', { duration: 194 }),
   makeTrack(192, 'Palavra',                     'Mentalidade de Ouro Vol. 5', 7, 'mentalidadedeourov5/palavra.mp3', { duration: 70 }),
