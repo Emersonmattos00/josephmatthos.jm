@@ -6,12 +6,15 @@ const R2 = 'https://pub-9eaf26fd8c784a62bae2457a45edc7d2.r2.dev';
 const audio = (path) => `${R2}/premium/${path}`;
 const cover = (file) => `${R2}/assets/img/${file}`;
 
-// v9 (2026-12-22): auditoria revalidou o bucket — 263 "Eclipse" e 269 "Sua
-// Consciência" voltaram ao áudio real (arquivos presentes no R2); 131, 261 e
-// 265 voltaram ao MODO SIMULADO (os endereços cadastrados respondem 404).
+// v10 (2026-12-24): as 27 faixas que estavam em modo simulado na v9 ganharam
+// endereço de áudio; auditoria arquivo a arquivo revalidou o bucket (HEAD em
+// 404 endereços distintos + ffprobe): 6 endereços estavam errados e foram
+// corrigidos para os arquivos reais confirmados (ids 131, 187, 261, 265, 337,
+// 341) e durações divergentes do arquivo servido foram ajustadas. Resultado:
+// 433 faixas com áudio, 0 simuladas, 38 capas OK.
 // BUMP obrigatório: sem a nova versão, visitantes com cache antigo não
 // receberiam estas correções (o merge preserva as cópias armazenadas).
-export const CATALOG_VERSION = '2026-12-22-v9';
+export const CATALOG_VERSION = '2026-12-24-v10';
 
 const makeTrack = (id, title, album, order, audioPath, opts = {}) => ({
   id,
@@ -75,11 +78,11 @@ export const INITIAL_ALBUMS = [
 // ------------------------------------------------------------
 export const INITIAL_TRACKS = [
   // Mentalidade de Ouro Vol. 1
-  makeTrack(151, 'Ser Não Ser',                 'Mentalidade de Ouro Vol. 1', 1, 'mentalidadedeourov1/ser-nao-ser.mp3', { duration: 136, featured: true, plays: 14 }),
-  makeTrack(147, '20 Conquistar',               'Mentalidade de Ouro Vol. 1', 2, 'mentalidadedeourov1/20-conquistar.mp3', { duration: 178, plays: 8 }),
-  makeTrack(150, 'Ninguém',                     'Mentalidade de Ouro Vol. 1', 3, 'mentalidadedeourov1/ninguem.mp3', { duration: 126, plays: 5 }),
-  makeTrack(148, 'Jornada (Elly Matthos)',      'Mentalidade de Ouro Vol. 1', 4, 'mentalidadedeourov1/jornada.mp3', { duration: 154, plays: 4 }),
-  makeTrack(149, 'Minha Preta',                 'Mentalidade de Ouro Vol. 1', 5, 'mentalidadedeourov1/minha-preta.mp3', { duration: 212, plays: 2 }),
+  makeTrack(151, 'Ser Não Ser',                 'Mentalidade de Ouro Vol. 1', 1, 'mentalidadedeourov1/ser-nao-ser.mp3', { duration: 157, featured: true, plays: 14 }),
+  makeTrack(147, '20 Conquistar',               'Mentalidade de Ouro Vol. 1', 2, 'mentalidadedeourov1/20-conquistar.mp3', { duration: 183, plays: 8 }),
+  makeTrack(150, 'Ninguém',                     'Mentalidade de Ouro Vol. 1', 3, 'mentalidadedeourov1/ninguem.mp3', { duration: 73, plays: 5 }),
+  makeTrack(148, 'Jornada (Elly Matthos)',      'Mentalidade de Ouro Vol. 1', 4, 'mentalidadedeourov1/jornada.mp3', { duration: 207, plays: 4 }),
+  makeTrack(149, 'Minha Preta',                 'Mentalidade de Ouro Vol. 1', 5, 'mentalidadedeourov1/minha-preta.mp3', { duration: 176, plays: 2 }),
 
     // Mentalidade de Ouro Vol. 2
   makeTrack(155, 'Meio do Tempo',                              'Mentalidade de Ouro Vol. 2', 1,  'mentalidadedeourov2/meio-do-tempo.mp3', { duration: 153 }),
@@ -96,40 +99,40 @@ export const INITIAL_TRACKS = [
   // Mentalidade de Ouro Vol. 3
   makeTrack(165, 'Mentalidade de Ouro',         'Mentalidade de Ouro Vol. 3', 1, 'mentalidadedeourov3/mentalidade-de-ouro.mp3', { duration: 163 }),
   makeTrack(168, 'Poeta',                       'Mentalidade de Ouro Vol. 3', 2, 'mentalidadedeourov3/poeta.mp3', { duration: 143 }),
-  makeTrack(166, 'Ninguém?',                    'Mentalidade de Ouro Vol. 3', 3, 'mentalidadedeourov3/ninguem..mp3', { duration: 126 }),
+  makeTrack(166, 'Ninguém?',                    'Mentalidade de Ouro Vol. 3', 3, 'mentalidadedeourov3/ninguem..mp3', { duration: 133 }),
   makeTrack(171, 'Vida do Tempo',               'Mentalidade de Ouro Vol. 3', 4, 'mentalidadedeourov3/vida-do-tempo.mp3', { duration: 159 }),
-  makeTrack(167, 'Normal',                      'Mentalidade de Ouro Vol. 3', 5, 'mentalidadedeourov3/normal.mp3', { duration: 217 }),
+  makeTrack(167, 'Normal',                      'Mentalidade de Ouro Vol. 3', 5, 'mentalidadedeourov3/normal.mp3', { duration: 119 }),
   makeTrack(170, 'Traz de Volta (Elly Matthos)', 'Mentalidade de Ouro Vol. 3', 6, 'mentalidadedeourov3/traz-de-volta.mp3', { duration: 76 }),
-  makeTrack(162, 'Caos',                        'Mentalidade de Ouro Vol. 3', 7, 'mentalidadedeourov3/caos.mp3', { duration: 184 }),
-  makeTrack(169, 'Sei Lá!?',                    'Mentalidade de Ouro Vol. 3', 8, 'mentalidadedeourov3/sei-la.mp3', { duration: 153 }),
+  makeTrack(162, 'Caos',                        'Mentalidade de Ouro Vol. 3', 7, 'mentalidadedeourov3/caos.mp3', { duration: 102 }),
+  makeTrack(169, 'Sei Lá!?',                    'Mentalidade de Ouro Vol. 3', 8, 'mentalidadedeourov3/sei-la.mp3', { duration: 98 }),
   makeTrack(164, 'Lírico',                      'Mentalidade de Ouro Vol. 3', 9, 'mentalidadedeourov3/lirico.mp3', { duration: 119 }),
   makeTrack(163, 'Deserto',                     'Mentalidade de Ouro Vol. 3', 10, 'mentalidadedeourov3/deserto.mp3', { duration: 69 }),
 
   // Mentalidade de Ouro Vol. 4
-  makeTrack(179, 'Saudade (Elly Matthos)',      'Mentalidade de Ouro Vol. 4', 1, 'mentalidadedeourov4/saudade.mp3', { duration: 212 }),
-  makeTrack(181, 'Tríade',                      'Mentalidade de Ouro Vol. 4', 2, 'mentalidadedeourov4/triade.mp3', { duration: 141 }),
-  makeTrack(174, 'Hoje; Só Hoje',               'Mentalidade de Ouro Vol. 4', 3, 'mentalidadedeourov4/hoje-so-hoje.mp3', { duration: 164 }),
+  makeTrack(179, 'Saudade (Elly Matthos)',      'Mentalidade de Ouro Vol. 4', 1, 'mentalidadedeourov4/saudade.mp3', { duration: 187 }),
+  makeTrack(181, 'Tríade',                      'Mentalidade de Ouro Vol. 4', 2, 'mentalidadedeourov4/triade.mp3', { duration: 73 }),
+  makeTrack(174, 'Hoje; Só Hoje',               'Mentalidade de Ouro Vol. 4', 3, 'mentalidadedeourov4/hoje-so-hoje.mp3', { duration: 67 }),
   makeTrack(173, 'Corardia',                    'Mentalidade de Ouro Vol. 4', 4, 'mentalidadedeourov4/corardia.mp3', { duration: 71 }),
   makeTrack(172, 'Ah Deus!',                    'Mentalidade de Ouro Vol. 4', 5, 'mentalidadedeourov4/ah-deus.mp3', { duration: 71 }),
   makeTrack(180, 'Sumidouro Social',            'Mentalidade de Ouro Vol. 4', 6, 'mentalidadedeourov4/sumidouro-social.mp3', { duration: 105 }),
   makeTrack(175, 'Incessante Inspiração',       'Mentalidade de Ouro Vol. 4', 7, 'mentalidadedeourov4/incessante-inspiracao.mp3', { duration: 240 }),
   makeTrack(176, 'Lua Molhada de Céu',          'Mentalidade de Ouro Vol. 4', 8, 'mentalidadedeourov4/lua-molhada-de-ceu.mp3', { duration: 89 }),
-  makeTrack(177, 'Pele',                        'Mentalidade de Ouro Vol. 4', 9, 'mentalidadedeourov4/pele.mp3', { duration: 327 }),
+  makeTrack(177, 'Pele',                        'Mentalidade de Ouro Vol. 4', 9, 'mentalidadedeourov4/pele.mp3', { duration: 68 }),
   makeTrack(178, 'Sabor',                       'Mentalidade de Ouro Vol. 4', 10, 'mentalidadedeourov4/sabor.mp3', { duration: 87 }),
 
   // Mentalidade de Ouro Vol. 5
   makeTrack(194, 'Poética',                     'Mentalidade de Ouro Vol. 5', 1, 'mentalidadedeourov5/poetica.mp3', { duration: 147 }),
   makeTrack(186, 'Factual Sonho',               'Mentalidade de Ouro Vol. 5', 2, 'mentalidadedeourov5/factual-sonho.mp3', { duration: 240 }),
-  makeTrack(187, 'Fique Perto de Mim (Elly Matthos)', 'Mentalidade de Ouro Vol. 5', 3, 'mentalidadedeourov5/fique-perto-de-mim-elly-matthos.mp', { duration: 158 }),
+  makeTrack(187, 'Fique Perto de Mim (Elly Matthos)', 'Mentalidade de Ouro Vol. 5', 3, 'mentalidadedeourov5/fique-perto-de-mim-elly-matthos.mp3', { duration: 158 }),
   makeTrack(198, 'Um Lindo Momento',            'Mentalidade de Ouro Vol. 5', 4, 'mentalidadedeourov5/um-lindo-momento.mp3', { duration: 184 }),
   makeTrack(188, 'Lugar',                       'Mentalidade de Ouro Vol. 5', 5, 'mentalidadedeourov5/lugar.mp3', { duration: 174 }),
-  makeTrack(190, 'Momento',                     'Mentalidade de Ouro Vol. 5', 6, 'mentalidadedeourov5/momento.mp3', { duration: 194 }),
-  makeTrack(192, 'Palavra',                     'Mentalidade de Ouro Vol. 5', 7, 'mentalidadedeourov5/palavra.mp3', { duration: 70 }),
+  makeTrack(190, 'Momento',                     'Mentalidade de Ouro Vol. 5', 6, 'mentalidadedeourov5/momento.mp3', { duration: 135 }),
+  makeTrack(192, 'Palavra',                     'Mentalidade de Ouro Vol. 5', 7, 'mentalidadedeourov5/palavra.mp3', { duration: 104 }),
   makeTrack(182, 'A Folha',                     'Mentalidade de Ouro Vol. 5', 8, 'mentalidadedeourov5/a-folha.mp3', { duration: 142 }),
-  makeTrack(191, 'Olhos',                       'Mentalidade de Ouro Vol. 5', 9, 'mentalidadedeourov5/olhos.mp3', { duration: 188 }),
+  makeTrack(191, 'Olhos',                       'Mentalidade de Ouro Vol. 5', 9, 'mentalidadedeourov5/olhos.mp3', { duration: 126 }),
   makeTrack(189, 'Místico',                     'Mentalidade de Ouro Vol. 5', 10, 'mentalidadedeourov5/mistico.mp3', { duration: 171 }),
   makeTrack(193, 'Pedido',                      'Mentalidade de Ouro Vol. 5', 11, 'mentalidadedeourov5/pedido.mp3', { duration: 89 }),
-  makeTrack(197, 'Singular',                    'Mentalidade de Ouro Vol. 5', 12, 'mentalidadedeourov5/singular.mp3', { duration: 210 }),
+  makeTrack(197, 'Singular',                    'Mentalidade de Ouro Vol. 5', 12, 'mentalidadedeourov5/singular.mp3', { duration: 153 }),
   makeTrack(184, 'A Vida é Bela',               'Mentalidade de Ouro Vol. 5', 13, 'mentalidadedeourov5/a-vida-e-bela.mp3', { duration: 160 }),
   makeTrack(183, 'A Questão É! Full (feat. Elly Matthos)', 'Mentalidade de Ouro Vol. 5', 14, 'mentalidadedeourov5/a-questao-e-full.mp3', { duration: 211 }),
   makeTrack(185, 'Aquela Janela',               'Mentalidade de Ouro Vol. 5', 15, 'mentalidadedeourov5/aquela-janela.mp3', { duration: 184 }),
@@ -145,10 +148,10 @@ export const INITIAL_TRACKS = [
   makeTrack(288, 'Sem Rumo',                    'Poesia Viva', 6, 'poesiaviva/sem-rumo.mp3', { duration: 141 }),
   makeTrack(282, 'Factual Sonho',               'Poesia Viva', 7, 'poesiaviva/factual-sonho.mp3', { duration: 240 }),
   makeTrack(287, 'Raios de Sal',                'Poesia Viva', 8, 'poesiaviva/raios-de-sal.mp3', { duration: 190 }),
-  makeTrack(281, 'Coração',                     'Poesia Viva', 9, 'poesiaviva/coracao.mp3', { duration: 347 }),
+  makeTrack(281, 'Coração',                     'Poesia Viva', 9, 'poesiaviva/coracao.mp3', { duration: 213 }),
 
     // Jardim do Coração
-  makeTrack(131, 'Jardim do Coração',         'Jardim do Coração', 1,  'jardimdocoracao/jardim-jardim-do-coracao.mp3', { duration: 198 }),
+  makeTrack(131, 'Jardim do Coração',         'Jardim do Coração', 1,  'jardimdocoracao/jardim-do-coracao-elly-matthos.mp3', { duration: 198 }),
   makeTrack(136, 'Suplício Aflito',           'Jardim do Coração', 2,  'jardimdocoracao/suplicio-aflito.mp3', { duration: 150 }),
   makeTrack(127, 'Ilação',                    'Jardim do Coração', 3,  'jardimdocoracao/ilacao.mp3', { duration: 120 }),
   makeTrack(133, 'Pedra, Meio, Caminho',      'Jardim do Coração', 4,  'jardimdocoracao/pedra-meio-caminho.mp3', { duration: 106 }),
@@ -162,7 +165,7 @@ export const INITIAL_TRACKS = [
 
   // Caminho, Direção
   makeTrack(61, 'Sou Superestimado',            'Caminho, Direção', 1,  'caminhodirecao/sou-superestimado.mp3', { duration: 281 }),
-  makeTrack(59, 'Limites da Imaginação (Elly Matthos)', 'Caminho, Direção', 2, 'caminhodirecao/imaginacao.mp3', { duration: 225 }),
+  makeTrack(59, 'Limites da Imaginação (Elly Matthos)', 'Caminho, Direção', 2, 'caminhodirecao/imaginacao.mp3', { duration: 327 }),
   makeTrack(63, 'Tempos Antigos',               'Caminho, Direção', 3,  'caminhodirecao/tempos-antigos.mp3', { duration: 383 }),
   makeTrack(54, 'A Vida Me Ensina',             'Caminho, Direção', 4,  'caminhodirecao/a-vida-me-ensina.mp3', { duration: 272 }),
   makeTrack(58, 'Eu Tenho Solução',             'Caminho, Direção', 5,  'caminhodirecao/eu-tenho-solucao.mp3', { duration: 293 }),
@@ -170,12 +173,12 @@ export const INITIAL_TRACKS = [
   makeTrack(57, 'Entre Luz e Sombra',           'Caminho, Direção', 7,  'caminhodirecao/entre-luz-e-sombra.mp3', { duration: 311 }),
   makeTrack(56, 'Encontrei a Luz',              'Caminho, Direção', 8,  'caminhodirecao/encontrei-a-luz.mp3', { duration: 242 }),
   makeTrack(60, 'Quem Esclarece?',              'Caminho, Direção', 9,  'caminhodirecao/quem-esclarece.mp3', { duration: 351 }),
-  makeTrack(62, 'Só Ame',                       'Caminho, Direção', 10, 'caminhodirecao/so-ame.mp3', { duration: 238 }),
+  makeTrack(62, 'Só Ame',                       'Caminho, Direção', 10, 'caminhodirecao/so-ame.mp3', { duration: 389 }),
 
   // Ressignifique!
   makeTrack(315, 'Estações do Amor',            'Ressignifique!', 1,  'ressignifique/estacoes-do-amor.mp3', { duration: 197 }),
   makeTrack(316, 'Fenômeno de Mim',             'Ressignifique!', 2,  'ressignifique/fenomeno-de-mim.mp3', { duration: 319 }),
-  makeTrack(317, 'Homem',                       'Ressignifique!', 3,  'ressignifique/homem-tb.mp3', { duration: 343 }),
+  makeTrack(317, 'Homem',                       'Ressignifique!', 3,  'ressignifique/homem-tb.mp3', { duration: 283 }),
   makeTrack(314, 'Amor Que Decide',             'Ressignifique!', 4,  'ressignifique/amor-que-decide.mp3', { duration: 379 }),
   makeTrack(318, 'O Clima',                     'Ressignifique!', 5,  'ressignifique/o-clima.mp3', { duration: 280 }),
   makeTrack(320, 'Poço Sem Fundo',              'Ressignifique!', 6,  'ressignifique/poco-sem-fundo.mp3', { duration: 332 }),
@@ -197,16 +200,16 @@ export const INITIAL_TRACKS = [
   makeTrack(20, 'Cortejo',                 'Abismo do Coração', 10, 'abismodocoracao/cortejo.mp3', { duration: 155 }),
 
     // Ocultos da Alma
-  makeTrack(261, 'Amor no Céu (Elly Matthos)',       'Ocultos da Alma', 1,  'ocultosdaalma/amor-no-amor-no-ceu-no-alma.mp3', { duration: 297 }),
+  makeTrack(261, 'Amor no Céu (Elly Matthos)',       'Ocultos da Alma', 1,  'ocultosdaalma/amor-no-ceu.mp3', { duration: 297 }),
   makeTrack(263, 'Eclipse (Elly Matthos)',           'Ocultos da Alma', 2,  'ocultosdaalma/eclipse.mp3', { duration: 136 }),
-  makeTrack(264, 'Ocultos da Alma',                  'Ocultos da Alma', 3,  'ocultosdaalma/ocultos-da-alma.mp3', { duration: 357 }),
+  makeTrack(264, 'Ocultos da Alma',                  'Ocultos da Alma', 3,  'ocultosdaalma/ocultos-da-alma.mp3', { duration: 337 }),
   makeTrack(269, 'Sua Consciência (Elly Matthos)',   'Ocultos da Alma', 4,  'ocultosdaalma/sua-consciencia.mp3', { duration: 253 }),
   makeTrack(268, 'Ser Pai',                          'Ocultos da Alma', 5,  'ocultosdaalma/ser-pai.mp3', { duration: 168 }),
   makeTrack(270, 'Ética do Silêncio',                'Ocultos da Alma', 6,  'ocultosdaalma/etica-do-silencio.mp3', { duration: 250 }),
   makeTrack(262, 'Circo de Terror',                  'Ocultos da Alma', 7,  'ocultosdaalma/circo-de-terror.mp3', { duration: 387 }),
   makeTrack(266, 'O Poder da Palavra',               'Ocultos da Alma', 8,  'ocultosdaalma/o-poder-da-palavra.mp3', { duration: 229 }),
   makeTrack(267, 'Sem Noção, Sem Ética',             'Ocultos da Alma', 9,  'ocultosdaalma/sem-nocao-sem-etica.mp3', { duration: 243 }),
-  makeTrack(265, 'Onde Está o Homem? (Elly Matthos)', 'Ocultos da Alma', 10, 'ocultosdaalma/onde-esta-o-onde-esta-o-homem.mp3', { duration: 266 }),
+  makeTrack(265, 'Onde Está o Homem? (Elly Matthos)', 'Ocultos da Alma', 10, 'ocultosdaalma/onde-esta-o-homem.mp3', { duration: 266 }),
 
   // Ainda Dá Tempo
   makeTrack(31, 'Servo',                    'Ainda Dá Tempo', 1,  'aindadatempo/servo.mp3', { duration: 124 }),
@@ -223,12 +226,12 @@ export const INITIAL_TRACKS = [
 
     // O Instante
   makeTrack(260, 'Ânimo',                                'O Instante', 1,  'oinstante/animo.mp3', { duration: 188 }),
-  makeTrack(256, 'Ser ou Não',                           'O Instante', 2,  'oinstante/ser-ou-nao.mp3', { duration: 112 }),
-  makeTrack(248, 'Cotejo da Vida',                       'O Instante', 3,  'oinstante/cotejo-da-vida.mp3', { duration: 30 }),
+  makeTrack(256, 'Ser ou Não',                           'O Instante', 2,  'oinstante/ser-ou-nao.mp3', { duration: 133 }),
+  makeTrack(248, 'Cotejo da Vida',                       'O Instante', 3,  'oinstante/cotejo-da-vida.mp3', { duration: 140 }),
   makeTrack(258, 'Vento',                                'O Instante', 4,  'oinstante/vento.mp3', { duration: 136 }),
   makeTrack(254, 'Palmeirar Sabiá (Elly Matthos)',       'O Instante', 5,  'oinstante/palmeirar-sabia.mp3', { duration: 96 }),
   makeTrack(253, 'O Sentido',                            'O Instante', 6,  'oinstante/o-sentido.mp3', { duration: 172 }),
-  makeTrack(257, 'Sonhar',                               'O Instante', 7,  'oinstante/sonhar.mp3', { duration: 206 }),
+  makeTrack(257, 'Sonhar',                               'O Instante', 7,  'oinstante/sonhar.mp3', { duration: 168 }),
   makeTrack(249, 'Maior',                                'O Instante', 8,  'oinstante/maior.mp3', { duration: 120 }),
   makeTrack(246, 'A Lua Me Disse (feat. Elly Matthos)',  'O Instante', 9,  'oinstante/a-lua-me-disse.mp3', { duration: 164 }),
   makeTrack(250, 'O Exórdio',                            'O Instante', 10, 'oinstante/o-exordio.mp3', { duration: 173 }),
@@ -236,7 +239,7 @@ export const INITIAL_TRACKS = [
   makeTrack(247, 'Brunas Vozes',                         'O Instante', 12, 'oinstante/brunas-vozes.mp3', { duration: 150 }),
   makeTrack(259, 'Vou Amar',                             'O Instante', 13, 'oinstante/vou-amar.mp3', { duration: 222 }),
   makeTrack(251, 'O Instante',                           'O Instante', 14, 'oinstante/o-instante.mp3', { duration: 213 }),
-  makeTrack(252, 'O Momento',                            'O Instante', 15, 'oinstante/o-momento.mp3', { duration: 185 }),
+  makeTrack(252, 'O Momento',                            'O Instante', 15, 'oinstante/o-momento.mp3', { duration: 132 }),
 
     // Espelho da Alma
   makeTrack(93,  'Amor Revolto',                'Espelho da Alma', 1,  'espelhodaalma/amor-revolto.mp3', { duration: 200 }),
@@ -246,13 +249,13 @@ export const INITIAL_TRACKS = [
   makeTrack(91,  'Acredite',                    'Espelho da Alma', 5,  'espelhodaalma/acredite.mp3', { duration: 142 }),
   makeTrack(97,  'Espelho da Alma',             'Espelho da Alma', 6,  'espelhodaalma/espelho-da-alma.mp3', { duration: 160 }),
   makeTrack(99,  'Muito Prazer (feat. Elly Matthos)', 'Espelho da Alma', 7, 'espelhodaalma/muito-prazer.mp3', { duration: 178 }),
-  makeTrack(101, 'Onde',                        'Espelho da Alma', 8,  'espelhodaalma/onde.mp3', { duration: 273 }),
+  makeTrack(101, 'Onde',                        'Espelho da Alma', 8,  'espelhodaalma/onde.mp3', { duration: 125 }),
   makeTrack(96,  'Chave',                       'Espelho da Alma', 9,  'espelhodaalma/chave.mp3', { duration: 173 }),
   makeTrack(95,  'Aventurar',                   'Espelho da Alma', 10, 'espelhodaalma/aventurar.mp3', { duration: 133 }),
   makeTrack(92,  'Afeição (Elly Matthos)',      'Espelho da Alma', 11, 'espelhodaalma/afeicao.mp3', { duration: 192 }),
-  makeTrack(104, 'Viva (Elly Matthos)',         'Espelho da Alma', 12, 'espelhodaalma/viva.mp3', { duration: 369 }),
-  makeTrack(100, 'Olhos de Prazer',             'Espelho da Alma', 13, 'mentalidadedeourov5/olhos.mp3', { duration: 30 }),
-  makeTrack(102, 'Só o Amor',                   'Espelho da Alma', 14, 'espelhodaalma/so-o-amor.mp3', { duration: 421 }),
+  makeTrack(104, 'Viva (Elly Matthos)',         'Espelho da Alma', 12, 'espelhodaalma/viva.mp3', { duration: 111 }),
+  makeTrack(100, 'Olhos de Prazer',             'Espelho da Alma', 13, 'mentalidadedeourov5/olhos.mp3', { duration: 126 }),
+  makeTrack(102, 'Só o Amor',                   'Espelho da Alma', 14, 'espelhodaalma/so-o-amor.mp3', { duration: 207 }),
 
   // Prisões Invisíveis
   makeTrack(290, 'Ainda há Sonhos',             'Prisões Invisíveis', 1,  'prisoesinvisiveis/ainda-ha-sonhos.mp3', { duration: 183 }),
@@ -276,11 +279,11 @@ export const INITIAL_TRACKS = [
   makeTrack(39, 'Morrer Vivendo',               'Apocalipse da Emoção', 5,  'apocalipsedaemocao/morrer-vivendo.mp3', { duration: 205 }),
   makeTrack(43, 'Viver Morrendo',               'Apocalipse da Emoção', 6,  'apocalipsedaemocao/viver-morrendo.mp3', { duration: 156 }),
   makeTrack(32, 'A Velha (Elly Matthos)',       'Apocalipse da Emoção', 7,  'apocalipsedaemocao/a-velha.mp3', { duration: 175 }),
-  makeTrack(40, 'Quem Ama Vive',                'Apocalipse da Emoção', 8,  'apocalipsedaemocao/quem-ama-vive.mp3', { duration: 30 }),
-  makeTrack(35, 'Comigo Mesmo (feat. Elly Matthos)', 'Apocalipse da Emoção', 9, 'apocalipsedaemocao/comigo-mesmo.mp3', { duration: 30 }),
+  makeTrack(40, 'Quem Ama Vive',                'Apocalipse da Emoção', 8,  'apocalipsedaemocao/quem-ama-vive.mp3', { duration: 219 }),
+  makeTrack(35, 'Comigo Mesmo (feat. Elly Matthos)', 'Apocalipse da Emoção', 9, 'apocalipsedaemocao/comigo-mesmo.mp3', { duration: 121 }),
   makeTrack(37, 'Idílio',                       'Apocalipse da Emoção', 10, 'apocalipsedaemocao/idilio.mp3', { duration: 162 }),
   makeTrack(36, 'Final',                        'Apocalipse da Emoção', 11, 'apocalipsedaemocao/final.mp3', { duration: 162 }),
-  makeTrack(38, 'Mar',                          'Apocalipse da Emoção', 12, 'apocalipsedaemocao/mar.mp3', { duration: 172 }),
+  makeTrack(38, 'Mar',                          'Apocalipse da Emoção', 12, 'apocalipsedaemocao/mar.mp3', { duration: 194 }),
 
   // História Infinita
   makeTrack(121, 'O Universo (feat. Elly Matthos)', 'História Infinita', 1,  'historiainfinita/o-universo.mp3', { duration: 191 }),
@@ -292,16 +295,16 @@ export const INITIAL_TRACKS = [
   makeTrack(125, 'Vegetar',                     'História Infinita', 7,  'historiainfinita/vegetar.mp3', { duration: 152 }),
   makeTrack(116, 'Debate do Ser',               'História Infinita', 8,  'historiainfinita/debate-do-ser.mp3', { duration: 277 }),
   makeTrack(117, 'Em Três Atos',                'História Infinita', 9,  'historiainfinita/em-tres-atos.mp3', { duration: 242 }),
-  makeTrack(120, 'História Infinita',           'História Infinita', 10, 'tornadodaarte/historia.mp3', { duration: 191 }),
+  makeTrack(120, 'História Infinita',           'História Infinita', 10, 'tornadodaarte/historia.mp3', { duration: 232 }),
   makeTrack(119, 'Fortaleza',                   'História Infinita', 11, 'historiainfinita/fortaleza.mp3', { duration: 193 }),
 
   // Íntima Relação
-  makeTrack(351, 'Viver',                       'Íntima Relação', 1,  'intimarelacao/viver.mp3', { duration: 181 }),
+  makeTrack(351, 'Viver',                       'Íntima Relação', 1,  'intimarelacao/viver.mp3', { duration: 204 }),
   makeTrack(349, 'Sentinela (feat. Elly Matthos)', 'Íntima Relação', 2, 'intimarelacao/sentinela-feat.-elly-matthos.mp3', { duration: 215 }),
-  makeTrack(345, 'Imaginação',                  'Íntima Relação', 3,  'intimarelacao/imaginacao.mp3', { duration: 327 }),
+  makeTrack(345, 'Imaginação',                  'Íntima Relação', 3,  'intimarelacao/imaginacao.mp3', { duration: 193 }),
   makeTrack(343, 'Crepúsculo',                  'Íntima Relação', 4,  'intimarelacao/crepusculo.mp3', { duration: 203 }),
   makeTrack(347, 'Parcial',                     'Íntima Relação', 5,  'intimarelacao/parcial.mp3', { duration: 199 }),
-  makeTrack(350, 'Ser ou Não Ser',              'Íntima Relação', 6,  'intimarelacao/ser-ou-nao-ser.mp3', { duration: 30 }),
+  makeTrack(350, 'Ser ou Não Ser',              'Íntima Relação', 6,  'intimarelacao/ser-ou-nao-ser.mp3', { duration: 112 }),
   makeTrack(344, 'Desprezar a Sabedoria',       'Íntima Relação', 7,  'intimarelacao/desprezar-a-sabedoria.mp3', { duration: 212 }),
   makeTrack(348, 'Paronímia',                   'Íntima Relação', 8,  'intimarelacao/paronimia.mp3', { duration: 180 }),
   makeTrack(342, 'Até Quando? (feat. Elly Matthos)', 'Íntima Relação', 9, 'intimarelacao/ate-quando-feat.-elly-matthos.mp3', { duration: 244 }),
@@ -309,7 +312,7 @@ export const INITIAL_TRACKS = [
   makeTrack(346, 'O Olhar',                     'Íntima Relação', 11, 'intimarelacao/o-olhar.mp3', { duration: 183 }),
 
   // Dilemas
-  makeTrack(79,  'Amor Importante',             'Dilemas', 1,  'dilemas/amor-importante.mp3', { duration: 30 }),
+  makeTrack(79,  'Amor Importante',             'Dilemas', 1,  'dilemas/amor-importante.mp3', { duration: 421 }),
   makeTrack(88,  'Se Estou com Você',           'Dilemas', 2,  'dilemas/se-estou-com-voce.mp3', { duration: 246 }),
   makeTrack(89,  'Será',                        'Dilemas', 3,  'dilemas/sera.mp3', { duration: 285 }),
   makeTrack(83,  'Dilemas',                     'Dilemas', 4,  'dilemas/dilemas.mp3', { duration: 330 }),
@@ -329,7 +332,7 @@ export const INITIAL_TRACKS = [
   makeTrack(307, 'Labirinto do Meu Ser',        'Razão do Coração', 4,  'razaodocoracao/labirinto-do-meu-ser.mp3', { duration: 195 }),
   makeTrack(306, 'Interrogações',               'Razão do Coração', 5,  'razaodocoracao/interrogacoes.mp3', { duration: 320 }),
   makeTrack(302, 'A Fatura Chegou',             'Razão do Coração', 6,  'razaodocoracao/a-fatura-chegou.mp3', { duration: 349 }),
-  makeTrack(312, 'Razão do Coração',            'Razão do Coração', 7,  'razaodocoracao/razao-do-oracao.mp3', { duration: 30 }),
+  makeTrack(312, 'Razão do Coração',            'Razão do Coração', 7,  'razaodocoracao/razao-do-oracao.mp3', { duration: 269 }),
   makeTrack(308, 'O Encontro',                  'Razão do Coração', 8,  'razaodocoracao/o-encontro.mp3', { duration: 246 }),
   makeTrack(310, 'Pareço o Mesmo',              'Razão do Coração', 9,  'razaodocoracao/pareco-o-mesmo.mp3', { duration: 209 }),
   makeTrack(305, 'Ilógico',                     'Razão do Coração', 10, 'razaodocoracao/ilogico.mp3', { duration: 312 }),
@@ -364,9 +367,9 @@ export const INITIAL_TRACKS = [
 
   // Máquina do Tempo
   makeTrack(214, 'Ciclo da Entrega',            'Máquina do Tempo', 1, 'maquinadotempo/ciclo-da-entrega.mp3', { duration: 152 }),
-  makeTrack(212, 'A Natureza Ensina',           'Máquina do Tempo', 2, 'maquinadotempo/natureza.mp3', { duration: 30 }),
+  makeTrack(212, 'A Natureza Ensina',           'Máquina do Tempo', 2, 'maquinadotempo/natureza.mp3', { duration: 298 }),
   makeTrack(219, 'Máquina do Tempo',            'Máquina do Tempo', 3, 'maquinadotempo/maquina-do-tempo.mp3', { duration: 363 }),
-  makeTrack(213, 'Ainda dá Tempo?',             'Máquina do Tempo', 4, 'maquinadotempo/ainda-da-tempo..mp3', { duration: 186 }),
+  makeTrack(213, 'Ainda dá Tempo?',             'Máquina do Tempo', 4, 'maquinadotempo/ainda-da-tempo..mp3', { duration: 346 }),
   makeTrack(221, 'Viver Naquele Tempo',         'Máquina do Tempo', 5, 'maquinadotempo/viver-naquele-tempo.mp3', { duration: 303 }),
   makeTrack(215, 'Em Extinção',                 'Máquina do Tempo', 6, 'maquinadotempo/em-extincao.mp3', { duration: 340 }),
   makeTrack(216, 'Em Que Curva',                'Máquina do Tempo', 7, 'maquinadotempo/em-que-curva.mp3', { duration: 301 }),
@@ -381,7 +384,7 @@ export const INITIAL_TRACKS = [
   makeTrack(52, 'Vaidade da Vaidade',           'Boom, Boom, Bap', 4, 'boomboombap/vaidade-da-vaidade.mp3', { duration: 287 }),
   makeTrack(44, 'Barulho do Silêncio',          'Boom, Boom, Bap', 5, 'boomboombap/o-barulho-do-silencio.mp3', { duration: 216 }),
   makeTrack(48, 'Outro Nível',                  'Boom, Boom, Bap', 6, 'boomboombap/outro-nivel.mp3', { duration: 328 }),
-  makeTrack(53, 'Velho Homem',                  'Boom, Boom, Bap', 7, 'boomboombap/velho-homem.mp3', { duration: 30 }),
+  makeTrack(53, 'Velho Homem',                  'Boom, Boom, Bap', 7, 'boomboombap/velho-homem.mp3', { duration: 343 }),
   makeTrack(46, 'Manual de Sobrevivência',      'Boom, Boom, Bap', 8, 'boomboombap/manual-de-sobrevivencia.mp3', { duration: 300 }),
   makeTrack(47, 'Mesma Matéria',                'Boom, Boom, Bap', 9, 'boomboombap/mesma-materia.mp3', { duration: 317 }),
   makeTrack(45, 'Ego',                          'Boom, Boom, Bap', 10, 'boomboombap/ego.mp3', { duration: 224 }),
@@ -391,22 +394,22 @@ export const INITIAL_TRACKS = [
   makeTrack(235, 'Cubículo',                    'O Despertar', 2, 'odespertar/cubiculo.mp3', { duration: 184 }),
   makeTrack(236, 'Fique Fora da Vitrine (feat. Elly Matthos)',       'O Despertar', 3, 'odespertar/fique-fora-da-vitrine-feat.-elly-matthos.mp3', { duration: 312 }),
   makeTrack(237, 'Interação (Elly Matthos)',                   'O Despertar', 4, 'odespertar/interacao-elly-matthos.mp3', { duration: 246 }),
-  makeTrack(238, 'O Despertar',                 'O Despertar', 5, 'odespertar/o-despertar.mp3', { duration: 146 }),
+  makeTrack(238, 'O Despertar',                 'O Despertar', 5, 'odespertar/o-despertar.mp3', { duration: 195 }),
   makeTrack(239, 'Outra Versão (Elly Matthos)',                'O Despertar', 6, 'odespertar/outra-versao-elly-matthos.mp3', { duration: 287 }),
   makeTrack(240, 'Pense',                       'O Despertar', 7, 'odespertar/pense.mp3', { duration: 191 }),
   makeTrack(241, 'Presta Atenção',              'O Despertar', 8, 'odespertar/presta-atencao.mp3', { duration: 300 }),
-  makeTrack(242, 'Quem?',                       'O Despertar', 9, 'odespertar/quem.mp3', { duration: 220 }),
+  makeTrack(242, 'Quem?',                       'O Despertar', 9, 'odespertar/quem.mp3', { duration: 235 }),
   makeTrack(243, 'Queria Ser Alguém (Elly Matthos)',           'O Despertar', 10, 'odespertar/queria-ser-alguem-elly-matthos.mp3', { duration: 180 }),
   makeTrack(244, 'Reflexão',                    'O Despertar', 11, 'odespertar/reflexao.mp3', { duration: 188 }),
   makeTrack(245, 'Vivendo a Reflexão',          'O Despertar', 12, 'odespertar/vivendo-a-reflexao.mp3', { duration: 335 }),
 
   // Eu Comigo
   makeTrack(111, 'O Despertar da Consciência',  'Eu Comigo', 1, 'eucomigo/o-despertar-da-consciencia.mp3', { duration: 146 }),
-  makeTrack(107, 'Eu Comigo',                   'Eu Comigo', 2, 'eucomigo/eu-comigo.mp3', { duration: 121 }),
+  makeTrack(107, 'Eu Comigo',                   'Eu Comigo', 2, 'eucomigo/eu-comigo.mp3', { duration: 71 }),
   makeTrack(105, 'Conclusão',                   'Eu Comigo', 3, 'eucomigo/conclusao.mp3', { duration: 158 }),
   makeTrack(106, 'Crack! Shhh!',                'Eu Comigo', 4, 'eucomigo/crack-shhh.mp3', { duration: 117 }),
   makeTrack(114, 'Ímpar',                       'Eu Comigo', 5, 'eucomigo/impar.mp3', { duration: 231 }),
-  makeTrack(108, 'Instante do Momento',         'Eu Comigo', 6, 'mentalidadedeourov5/momento.mp3', { duration: 30 }),
+  makeTrack(108, 'Instante do Momento',         'Eu Comigo', 6, 'mentalidadedeourov5/momento.mp3', { duration: 135 }),
   makeTrack(109, 'Molhada de Céu',              'Eu Comigo', 7, 'eucomigo/molhada-de-ceu.mp3', { duration: 183 }),
   makeTrack(110, 'O Ciclo',                     'Eu Comigo', 8, 'eucomigo/o-ciclo.mp3', { duration: 182 }),
   makeTrack(112, 'O Que Sou?',                  'Eu Comigo', 9, 'eucomigo/o-que-sou.mp3', { duration: 127 }),
@@ -415,37 +418,37 @@ export const INITIAL_TRACKS = [
   // Mar de Inquirições
   makeTrack(137, 'Arquitetura da Ausência',     'Mar de Inquirições', 1, 'mardeinquiricoes/arquitetura-da-ausencia.mp3', { duration: 262 }),
   makeTrack(138, 'Cadê Você?',                  'Mar de Inquirições', 2, 'mardeinquiricoes/cade-voce.mp3', { duration: 187 }),
-  makeTrack(139, 'Dimensão da Psiquê',          'Mar de Inquirições', 3, 'mardeinquiricoes/dimensao-da-psique.mp3', { duration: 220 }),
+  makeTrack(139, 'Dimensão da Psiquê',          'Mar de Inquirições', 3, 'mardeinquiricoes/dimensao-da-psique.mp3', { duration: 226 }),
   makeTrack(140, 'Fenômenos da Mente',          'Mar de Inquirições', 4, 'mardeinquiricoes/fenomenos-da-mente.mp3', { duration: 212 }),
   makeTrack(141, 'Gritos Gritados',             'Mar de Inquirições', 5, 'mardeinquiricoes/gritos-gritados.mp3', { duration: 174 }),
   makeTrack(142, 'Mar de Inquirições (feat. Elly Matthos)',          'Mar de Inquirições', 6, 'mardeinquiricoes/mar-de-inquiricoes-feat.-elly-matthos.mp3', { duration: 137 }),
   makeTrack(143, 'Onde Está o Brilho?',         'Mar de Inquirições', 7, 'mardeinquiricoes/onde-esta-o-brilho.mp3', { duration: 195 }),
   makeTrack(144, 'Preto e Branco',              'Mar de Inquirições', 8, 'mardeinquiricoes/preto-e-branco.mp3', { duration: 356 }),
   makeTrack(145, 'Ser Criança',                 'Mar de Inquirições', 9, 'mardeinquiricoes/ser-crianca.mp3', { duration: 147 }),
-  makeTrack(146, 'Único, Singular',             'Mar de Inquirições', 10, 'mardeinquiricoes/singular.mp3', { duration: 30 }),
+  makeTrack(146, 'Único, Singular',             'Mar de Inquirições', 10, 'mardeinquiricoes/singular.mp3', { duration: 210 }),
 
   // Contraditório
-  makeTrack(64, 'Anonimato e Fama',             'Contraditório', 1, 'contraditorio/anonimato-e-fama.mp3', { duration: 30 }),
-  makeTrack(65, 'Carpindo',                     'Contraditório', 2, 'contraditorio/carpindo.mp3', { duration: 163 }),
-  makeTrack(66, 'Confuso',                      'Contraditório', 3, 'contraditorio/confuso.mp3', { duration: 158 }),
-  makeTrack(67, 'Contraditório',                'Contraditório', 4, 'contraditorio/contraditorio.mp3', { duration: 155 }),
-  makeTrack(68, 'Família Ingrata',              'Contraditório', 5, 'contraditorio/familia-ingrata.mp3', { duration: 149 }),
+  makeTrack(64, 'Anonimato e Fama',             'Contraditório', 1, 'contraditorio/anonimato-e-fama.mp3', { duration: 157 }),
+  makeTrack(65, 'Carpindo',                     'Contraditório', 2, 'contraditorio/carpindo.mp3', { duration: 183 }),
+  makeTrack(66, 'Confuso',                      'Contraditório', 3, 'contraditorio/confuso.mp3', { duration: 178 }),
+  makeTrack(67, 'Contraditório',                'Contraditório', 4, 'contraditorio/contraditorio.mp3', { duration: 175 }),
+  makeTrack(68, 'Família Ingrata',              'Contraditório', 5, 'contraditorio/familia-ingrata.mp3', { duration: 169 }),
   makeTrack(69, 'Gírias',                       'Contraditório', 6, 'contraditorio/girias.mp3', { duration: 156 }),
-  makeTrack(70, 'Indefinível',                  'Contraditório', 7, 'contraditorio/indefinivel.mp3', { duration: 141 }),
-  makeTrack(71, 'Ironia',                       'Contraditório', 8, 'contraditorio/ironia.mp3', { duration: 156 }),
-  makeTrack(72, 'Liberdade Presa',              'Contraditório', 9, 'contraditorio/liberdade-presa.mp3', { duration: 150 }),
-  makeTrack(73, 'Luxo, Lixo',                   'Contraditório', 10, 'contraditorio/luxo-lixo.mp3', { duration: 146 }),
-  makeTrack(74, 'Não Me Importo',               'Contraditório', 11, 'contraditorio/nao-me-importo.mp3', { duration: 139 }),
-  makeTrack(75, 'Policiar',                     'Contraditório', 12, 'contraditorio/policiar.mp3', { duration: 143 }),
-  makeTrack(76, 'Reflexo da Alma',              'Contraditório', 13, 'contraditorio/reflexo-da-alma.mp3', { duration: 102 }),
-  makeTrack(77, 'Saudoso',                      'Contraditório', 14, 'contraditorio/saudoso.mp3', { duration: 135 }),
+  makeTrack(70, 'Indefinível',                  'Contraditório', 7, 'contraditorio/indefinivel.mp3', { duration: 161 }),
+  makeTrack(71, 'Ironia',                       'Contraditório', 8, 'contraditorio/ironia.mp3', { duration: 176 }),
+  makeTrack(72, 'Liberdade Presa',              'Contraditório', 9, 'contraditorio/liberdade-presa.mp3', { duration: 170 }),
+  makeTrack(73, 'Luxo, Lixo',                   'Contraditório', 10, 'contraditorio/luxo-lixo.mp3', { duration: 166 }),
+  makeTrack(74, 'Não Me Importo',               'Contraditório', 11, 'contraditorio/nao-me-importo.mp3', { duration: 159 }),
+  makeTrack(75, 'Policiar',                     'Contraditório', 12, 'contraditorio/policiar.mp3', { duration: 163 }),
+  makeTrack(76, 'Reflexo da Alma',              'Contraditório', 13, 'contraditorio/reflexo-da-alma.mp3', { duration: 182 }),
+  makeTrack(77, 'Saudoso',                      'Contraditório', 14, 'contraditorio/saudoso.mp3', { duration: 215 }),
   makeTrack(78, 'Só Observo',                   'Contraditório', 15, 'contraditorio/so-observo.mp3', { duration: 198 }),
 
   // Mundo Atual
-  makeTrack(211, 'Sonhar Insano',               'Mundo Atual', 1, 'mundoatual/sonhar.mp3', { duration: 30 }),
+  makeTrack(211, 'Sonhar Insano',               'Mundo Atual', 1, 'mundoatual/sonhar.mp3', { duration: 206 }),
   makeTrack(202, 'Aprendizado (feat. Elly Matthos)',                 'Mundo Atual', 2, 'mundoatual/aprendizado-feat.-elly-matthos.mp3', { duration: 211 }),
   makeTrack(204, 'Mundo Atual',                 'Mundo Atual', 3, 'mundoatual/mundo-atual.mp3', { duration: 243 }),
-  makeTrack(205, 'Natureza',                    'Mundo Atual', 4, 'mundoatual/natureza.mp3', { duration: 298 }),
+  makeTrack(205, 'Natureza',                    'Mundo Atual', 4, 'mundoatual/natureza.mp3', { duration: 288 }),
   makeTrack(206, 'Não Sei',                     'Mundo Atual', 5, 'mundoatual/nao-sei.mp3', { duration: 212 }),
   makeTrack(210, 'Se Perdeu!',                  'Mundo Atual', 6, 'mundoatual/se-perdeu.mp3', { duration: 225 }),
   makeTrack(207, 'O Que É Normal?',             'Mundo Atual', 7, 'mundoatual/o-que-e-normal.mp3', { duration: 185 }),
@@ -456,13 +459,13 @@ export const INITIAL_TRACKS = [
   // Tornado da Arte
   makeTrack(334, 'Arte Não Dorme',              'Tornado da Arte', 1, 'tornadodaarte/arte-nao-dorme.mp3', { duration: 239 }),
   makeTrack(333, 'Arte Frenética',              'Tornado da Arte', 2, 'tornadodaarte/arte-frenetica.mp3', { duration: 262 }),
-  makeTrack(337, 'Incoerente (Elly Matthos)',   'Tornado da Arte', 3, 'incoerente-feat.-elly-matthos.mp3', { duration: 220 }),
-  makeTrack(341, 'Tornado da Arte (Elly Matthos)',             'Tornado da Arte', 4, 'tornado-da-arte-feat.-elly-matthos.mp3', { duration: 197 }),
+  makeTrack(337, 'Incoerente (Elly Matthos)',   'Tornado da Arte', 3, 'tornadodaarte/incoerente-elly-matthos.mp3', { duration: 220 }),
+  makeTrack(341, 'Tornado da Arte (Elly Matthos)',             'Tornado da Arte', 4, 'tornadodaarte/tornado-da-arte-feat.-elly-matthos.mp3', { duration: 197 }),
   makeTrack(338, 'Passado',                     'Tornado da Arte', 5, 'tornadodaarte/passado.mp3', { duration: 228 }),
   makeTrack(339, 'Por Entre os Dedos',          'Tornado da Arte', 6, 'tornadodaarte/por-entre-os-dedos.mp3', { duration: 227 }),
   makeTrack(340, 'Presente',                    'Tornado da Arte', 7, 'tornadodaarte/presente.mp3', { duration: 241 }),
   makeTrack(335, 'Futuro',                      'Tornado da Arte', 8, 'tornadodaarte/futuro.mp3', { duration: 242 }),
-  makeTrack(336, 'História',                    'Tornado da Arte', 9, 'tornadodaarte/historia.mp3', { duration: 191 }),
+  makeTrack(336, 'História',                    'Tornado da Arte', 9, 'tornadodaarte/historia.mp3', { duration: 232 }),
 
     // Tempo Indomável
   makeTrack(326, 'Preciso Convencer?',          'Tempo Indomável', 1, 'tempoindomavel/preciso-convencer.mp3', { duration: 250 }),
@@ -484,7 +487,7 @@ export const INITIAL_TRACKS = [
   makeTrack(5,  'Fé Indescritível',             'A Lógica da Consciência', 6,  'alogicadaconsciencia/fe-indescritivel.mp3', { duration: 186 }),
   makeTrack(1,  'A Lógica da Consciência',      'A Lógica da Consciência', 7,  'alogicadaconsciencia/a-logica-da-consciencia.mp3', { duration: 140 }),
   makeTrack(10, 'Viver na Verdade',             'A Lógica da Consciência', 8,  'alogicadaconsciencia/viver-na-verdade.mp3', { duration: 143 }),
-  makeTrack(4,  'Favela Viva',                  'A Lógica da Consciência', 9,  'alogicadaconsciencia/favela-viva.mp3', { duration: 30 }),
+  makeTrack(4,  'Favela Viva',                  'A Lógica da Consciência', 9,  'alogicadaconsciencia/favela-viva.mp3', { duration: 369 }),
   makeTrack(7,  'Sociedade Vazia',              'A Lógica da Consciência', 10, 'alogicadaconsciencia/sociedade-vazia.mp3', { duration: 129 }),
 
     // O Elo da Trajetória
@@ -529,7 +532,7 @@ export const INITIAL_TRACKS = [
   makeTrack(368, 'Médico e Louco',               'Conexão Perdida', 6,  'conexaoperdida/medico-e-louco.mp3', { duration: 242 }),
   makeTrack(369, 'Parasita',                     'Conexão Perdida', 7,  'conexaoperdida/parasita.mp3', { duration: 309 }),
   makeTrack(370, 'Personalidade Universo',       'Conexão Perdida', 8,  'conexaoperdida/personalidade-universo.mp3', { duration: 319 }),
-  makeTrack(371, 'Sistemas (feat. Elly Matthos)', 'Conexão Perdida', 9, 'conexaoperdida/sistemas.mp3', { duration: 225 }),
+  makeTrack(371, 'Sistemas (feat. Elly Matthos)', 'Conexão Perdida', 9, 'conexaoperdida/sistemas.mp3', { duration: 263 }),
   makeTrack(372, 'Sou Dono de Mim?',             'Conexão Perdida', 10, 'conexaoperdida/sou-dono-de-mim.mp3', { duration: 226 }),
 
   // Ou Não Será?
@@ -545,16 +548,16 @@ export const INITIAL_TRACKS = [
   makeTrack(389, 'Sumidouro',                    'Ou Não Será?', 10, 'ounaosera/Sumidouro.mp3', { duration: 272 }),
 
   // O Tempo é Tempo
-  makeTrack(353, 'A Verdade Mente? (feat. Elly Matthos)', 'O Tempo é Tempo', 1, 'otempoetempo/a-verdade-mente.mp3', { duration: 240 }),
-  makeTrack(354, 'Ilusão da Razão (Elly Matthos)',        'O Tempo é Tempo', 2, 'otempoetempo/ilusao-da-razao.mp3', { duration: 280 }),
-  makeTrack(355, 'Manual da Lucidez (feat. Elly Matthos)', 'O Tempo é Tempo', 3, 'otempoetempo/manual-da-lucidez.mp3', { duration: 390 }),
-  makeTrack(356, 'Manual do Absurdo (feat. Elly Matthos)', 'O Tempo é Tempo', 4, 'otempoetempo/manual-do-absurdo.mp3', { duration: 370 }),
-  makeTrack(357, 'O Tempo é Tempo (feat. Elly Matthos)',  'O Tempo é Tempo', 5, 'otempoetempo/o-tempo-e-tempo.mp3', { duration: 385 }),
-  makeTrack(358, 'Olhos da Memória (Elly Matthos)',       'O Tempo é Tempo', 6, 'otempoetempo/olhos-da-memoria.mp3', { duration: 325 }),
-  makeTrack(359, 'Prisioneiro da Memória (feat. Elly Matthos)', 'O Tempo é Tempo', 7, 'otempoetempo/prisioneiro-da-memoria.mp3', { duration: 250 }),
-  makeTrack(360, 'Relógio, Meu Amigo (Elly Matthos)',     'O Tempo é Tempo', 8, 'otempoetempo/relogio-meu-amigo.mp3', { duration: 395 }),
-  makeTrack(361, 'Só Deus Sabe (feat. Elly Matthos)',     'O Tempo é Tempo', 9, 'otempoetempo/so-deus-sabe.mp3', { duration: 345 }),
-  makeTrack(362, 'Verdade Verdadeira',                    'O Tempo é Tempo', 10, 'otempoetempo/verdade-verdadeira.mp3', { duration: 175 }),
+  makeTrack(353, 'A Verdade Mente? (feat. Elly Matthos)', 'O Tempo é Tempo', 1, 'otempoetempo/a-verdade-mente.mp3', { duration: 170 }),
+  makeTrack(354, 'Ilusão da Razão (Elly Matthos)',        'O Tempo é Tempo', 2, 'otempoetempo/ilusao-da-razao.mp3', { duration: 199 }),
+  makeTrack(355, 'Manual da Lucidez (feat. Elly Matthos)', 'O Tempo é Tempo', 3, 'otempoetempo/manual-da-lucidez.mp3', { duration: 279 }),
+  makeTrack(356, 'Manual do Absurdo (feat. Elly Matthos)', 'O Tempo é Tempo', 4, 'otempoetempo/manual-do-absurdo.mp3', { duration: 264 }),
+  makeTrack(357, 'O Tempo é Tempo (feat. Elly Matthos)',  'O Tempo é Tempo', 5, 'otempoetempo/o-tempo-e-tempo.mp3', { duration: 276 }),
+  makeTrack(358, 'Olhos da Memória (Elly Matthos)',       'O Tempo é Tempo', 6, 'otempoetempo/olhos-da-memoria.mp3', { duration: 231 }),
+  makeTrack(359, 'Prisioneiro da Memória (feat. Elly Matthos)', 'O Tempo é Tempo', 7, 'otempoetempo/prisioneiro-da-memoria.mp3', { duration: 178 }),
+  makeTrack(360, 'Relógio, Meu Amigo (Elly Matthos)',     'O Tempo é Tempo', 8, 'otempoetempo/relogio-meu-amigo.mp3', { duration: 281 }),
+  makeTrack(361, 'Só Deus Sabe (feat. Elly Matthos)',     'O Tempo é Tempo', 9, 'otempoetempo/so-deus-sabe.mp3', { duration: 246 }),
+  makeTrack(362, 'Verdade Verdadeira',                    'O Tempo é Tempo', 10, 'otempoetempo/verdade-verdadeira.mp3', { duration: 124 }),
 
   // The Best Of Joseph Matthos
   makeTrack(500, 'Ainda há Sonhos',                      'The Best Of Joseph Matthos', 1, 'prisoesinvisiveis/ainda-ha-sonhos.mp3', { duration: 183 }),
@@ -575,7 +578,7 @@ export const INITIAL_TRACKS = [
   makeTrack(515, 'Tomada de Decisão',                    'The Best Of Joseph Matthos', 16, 'prisoesinvisiveis/tomada-de-decisao.mp3', { duration: 240 }),
   makeTrack(516, 'Porão da Alma',                        'The Best Of Joseph Matthos', 17, 'prisoesinvisiveis/o-porao-da-alma.mp3', { duration: 218 }),
   makeTrack(517, 'Tríade',                               'The Best Of Joseph Matthos', 18, 'mentalidadedeourothebest/triade-tb.mp3', { duration: 141 }),
-  makeTrack(518, 'Eu Lamento',                           'The Best Of Joseph Matthos', 19, 'aindadatempo/eu-lamento.mp3', { duration: 186 }),
+  makeTrack(518, 'Eu Lamento',                           'The Best Of Joseph Matthos', 19, 'aindadatempo/eu-lamento.mp3', { duration: 238 }),
   makeTrack(519, 'Aqui Jaz Um Sentimento',               'The Best Of Joseph Matthos', 20, 'aindadatempo/aqui-jaz-um-sentimento.mp3', { duration: 225 }),
   makeTrack(520, 'Vou Amar',                             'The Best Of Joseph Matthos', 21, 'oinstante/vou-amar.mp3', { duration: 222 }),
   makeTrack(521, 'Se Estou Com Você',                    'The Best Of Joseph Matthos', 22, 'dilemas/se-estou-com-voce.mp3', { duration: 246 }),

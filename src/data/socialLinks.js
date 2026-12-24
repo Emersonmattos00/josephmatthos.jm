@@ -2,7 +2,8 @@
  * Redes sociais e plataformas oficiais de Joseph Matthos.
  *
  * Fonte: links enviados pelo artista (dez/2025). A ordem define a exibição
- * no hero da página inicial e no widget flutuante (canto inferior direito).
+ * no hero da página inicial (único lugar — widget flutuante removido na
+ * v2.8.1; ícones 28×28 px desde a v2.8.2).
  *
  * `bg` é a cor da marca aplicada ao círculo do ícone. Quando `bg` é `null`
  * (YouTube), o próprio logotipo é o formato do botão — o retângulo vermelho
