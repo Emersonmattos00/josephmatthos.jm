@@ -40,7 +40,7 @@ async function getSessionUser(req) {
 router.get('/:trackId', async (req, res, next) => {
   try {
     const trackId = Number(req.params.trackId);
-    if (!Number.isInteger(trackId)) {
+    if (!Number.isSafeInteger(trackId) || trackId <= 0) {
       return res.status(400).json({ error: 'Id de faixa inválido.' });
     }
 
@@ -91,6 +91,7 @@ router.get('/:trackId', async (req, res, next) => {
       // Prévia autorizada é o único caminho do visitante/usuário sem direito
       if (previewKey) {
         const url = await presignedMediaUrl(previewKey, 60);
+        res.setHeader('Cache-Control', 'no-store');
         return res.redirect(302, url);
       }
       return res.status(user ? 403 : 401).json({
@@ -107,6 +108,7 @@ router.get('/:trackId', async (req, res, next) => {
     }
 
     const url = await presignedMediaUrl(audioKey, 60);
+    res.setHeader('Cache-Control', 'no-store');
     return res.redirect(302, url);
   } catch (err) {
     next(err);

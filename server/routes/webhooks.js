@@ -32,12 +32,17 @@ router.post('/payments', (req, res) => {
 
   applyConfirmedPayment(query, tx, payload)
     .then((result) => {
-      console.log(`[webhook] pagamento aplicado: ${payload.kind} → usuário ${payload.userId}`);
+      console.log(`[webhook] pagamento ${result?.duplicate ? 'duplicado (idempotente)' : 'aplicado'}: ${payload.kind}`);
       res.json({ ok: true, result });
     })
     .catch((err) => {
+      // Sem vazar detalhe interno (mensagem do Postgres etc.) ao chamador.
+      // Validação do payload = 400 (gateway não deve retentar); falha
+      // interna = 500 (gateway DEVE retentar — antes tudo era 400 e um
+      // pagamento pago podia se perder numa indisponibilidade momentânea).
       console.error('[webhook] erro ao aplicar pagamento:', err.message);
-      res.status(400).json({ error: 'Não foi possível aplicar o pagamento.', detail: err.message });
+      const status = err?.statusCode === 400 ? 400 : 500;
+      res.status(status).json({ error: 'Não foi possível aplicar o pagamento.' });
     });
 });
 

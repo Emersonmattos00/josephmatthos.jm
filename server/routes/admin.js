@@ -5,7 +5,8 @@
 // ----------------------------------------------------------------------------
 
 import { Router } from 'express';
-import { query } from '../db/neon.js';
+import { query, tx } from '../db/neon.js';
+import { positiveInt, boundedString, isSafeObjectKey } from '../services/validate.js';
 import { authenticate } from '../middleware/authenticate.js';
 import { requireAdmin } from '../middleware/authorize.js';
 import { slugify } from '../services/slug.js';
@@ -14,16 +15,28 @@ const router = Router();
 
 router.use(authenticate, requireAdmin);
 
+// --- Validação de campos (admin também erra / conta admin comprometida) ---
+const bad = (res, msg) => res.status(400).json({ error: msg });
+const isBool = (v) => typeof v === 'boolean';
+const validYear = (v) => v === null || (Number.isInteger(v) && v >= 1900 && v <= 2100);
+// Capa é pública: nunca pode apontar para as áreas privadas do bucket.
+const validCoverKey = (v) =>
+  v === null || (isSafeObjectKey(v) && !v.startsWith('premium/') && !v.startsWith('previas/'));
+// audio_key/preview_key são relativos ao prefixo (premium/ resp. previas/):
+// rejeita prefixo repetido e qualquer traversal.
+const validMediaKey = (v, prefix) =>
+  v === null || (isSafeObjectKey(v) && !v.startsWith(prefix));
+
 // GET /api/admin/stats — visão geral
 router.get('/stats', async (req, res, next) => {
   try {
     const { rows } = await query(
-      `SELECT (SELECT COUNT(*) FROM albums) AS albums,
-              (SELECT COUNT(*) FROM tracks) AS tracks,
-              (SELECT COUNT(*) FROM tracks WHERE audio_key IS NULL) AS tracks_sem_audio,
-              (SELECT COUNT(*) FROM profiles) AS usuarios,
-              (SELECT COUNT(*) FROM subscriptions WHERE status = 'active' AND expires_at > NOW()) AS assinantes,
-              (SELECT COUNT(*) FROM rentals WHERE status = 'active' AND expires_at > NOW()) AS alugueis_ativos`
+      `SELECT (SELECT COUNT(*)::int FROM albums) AS albums,
+              (SELECT COUNT(*)::int FROM tracks) AS tracks,
+              (SELECT COUNT(*)::int FROM tracks WHERE audio_key IS NULL) AS tracks_sem_audio,
+              (SELECT COUNT(*)::int FROM profiles) AS usuarios,
+              (SELECT COUNT(*)::int FROM subscriptions WHERE status = 'active' AND expires_at > NOW()) AS assinantes,
+              (SELECT COUNT(*)::int FROM rentals WHERE status = 'active' AND expires_at > NOW()) AS alugueis_ativos`
     );
     res.json({ stats: rows[0] });
   } catch (err) {
@@ -34,12 +47,15 @@ router.get('/stats', async (req, res, next) => {
 // GET /api/admin/users
 router.get('/users', async (req, res, next) => {
   try {
+    const limit = Math.min(200, Math.max(1, parseInt(req.query.limit, 10) || 200));
+    const offset = Math.min(100_000, Math.max(0, parseInt(req.query.offset, 10) || 0));
     const { rows } = await query(
       `SELECT p.id, p.email, p.display_name, p.role, p.created_at,
-              (SELECT COUNT(*) FROM subscriptions s WHERE s.user_id = p.id AND s.status = 'active') AS assinaturas
+              (SELECT COUNT(*)::int FROM subscriptions s WHERE s.user_id = p.id AND s.status = 'active') AS assinaturas
          FROM profiles p
         ORDER BY p.created_at DESC
-        LIMIT 200`
+        LIMIT $1 OFFSET $2`,
+      [limit, offset]
     );
     res.json({ users: rows });
   } catch (err) {
@@ -50,8 +66,15 @@ router.get('/users', async (req, res, next) => {
 // POST /api/admin/albums  { title, year?, coverKey?, description? }
 router.post('/albums', async (req, res, next) => {
   try {
-    const { title, year, coverKey, description } = req.body ?? {};
-    if (!title) return res.status(400).json({ error: 'Título obrigatório.' });
+    const { year, coverKey, description } = req.body ?? {};
+    const title = boundedString(req.body?.title, 200);
+    if (!title) return bad(res, 'Título obrigatório (texto até 200 caracteres).');
+    if (!slugify(title)) return bad(res, 'Título não gera slug válido.');
+    if (year !== undefined && !validYear(year)) return bad(res, 'Ano inválido.');
+    if (coverKey !== undefined && !validCoverKey(coverKey)) return bad(res, 'coverKey inválida.');
+    if (description !== undefined && description !== null && boundedString(description, 5000) === null) {
+      return bad(res, 'Descrição inválida.');
+    }
     const { rows } = await query(
       `INSERT INTO albums (title, slug, description, cover_key, release_year, published)
        VALUES ($1, $2, $3, $4, $5, FALSE)
@@ -67,7 +90,16 @@ router.post('/albums', async (req, res, next) => {
 // PATCH /api/admin/albums/:id  { published?, featured?, title?, ... }
 router.patch('/albums/:id', async (req, res, next) => {
   try {
-    const id = Number(req.params.id);
+    const id = positiveInt(req.params.id);
+    if (!id) return bad(res, 'Id inválido.');
+    const b = req.body ?? {};
+    if (b.title !== undefined && !boundedString(b.title, 200)) return bad(res, 'Título inválido.');
+    if (b.title !== undefined && !slugify(b.title)) return bad(res, 'Título não gera slug válido.');
+    if (b.description !== undefined && b.description !== null && boundedString(b.description, 5000) === null) return bad(res, 'Descrição inválida.');
+    if (b.coverKey !== undefined && !validCoverKey(b.coverKey)) return bad(res, 'coverKey inválida.');
+    if (b.year !== undefined && !validYear(b.year)) return bad(res, 'Ano inválido.');
+    if (b.featured !== undefined && !isBool(b.featured)) return bad(res, 'featured deve ser booleano.');
+    if (b.published !== undefined && !isBool(b.published)) return bad(res, 'published deve ser booleano.');
     const fields = [];
     const params = [id];
     const map = {
@@ -86,7 +118,7 @@ router.patch('/albums/:id', async (req, res, next) => {
     }
     if (!fields.length) return res.status(400).json({ error: 'Nada para atualizar.' });
     if (req.body?.title) {
-      params.push(slugify(req.body.title));
+      params.push(slugify(boundedString(req.body.title, 200)));
       fields.push(`slug = $${params.length}`);
     }
     const { rows } = await query(
@@ -103,15 +135,27 @@ router.patch('/albums/:id', async (req, res, next) => {
 // POST /api/admin/tracks  { albumId, title, order, durationSeconds?, audioKey? }
 router.post('/tracks', async (req, res, next) => {
   try {
-    const { albumId, title, order, durationSeconds, audioKey } = req.body ?? {};
-    if (!Number.isInteger(Number(albumId)) || !title || !Number.isInteger(Number(order))) {
-      return res.status(400).json({ error: 'albumId, title e order são obrigatórios.' });
+    const { durationSeconds, audioKey } = req.body ?? {};
+    const albumId = positiveInt(req.body?.albumId);
+    const title = boundedString(req.body?.title, 300);
+    const order = req.body?.order;
+    if (!albumId || !title || !Number.isInteger(order) || order < 0 || order > 10000) {
+      return bad(res, 'albumId, title e order (inteiro ≥ 0) são obrigatórios.');
     }
+    if (durationSeconds !== undefined &&
+        (!Number.isInteger(durationSeconds) || durationSeconds < 0 || durationSeconds > 86400)) {
+      return bad(res, 'durationSeconds inválido.');
+    }
+    if (audioKey !== undefined && !validMediaKey(audioKey, 'premium/')) {
+      return bad(res, 'audioKey inválida (relativa ao prefixo premium/).');
+    }
+    const album = await query('SELECT 1 FROM albums WHERE id = $1', [albumId]);
+    if (!album.rows[0]) return res.status(404).json({ error: 'Álbum não encontrado.' });
     const { rows } = await query(
       `INSERT INTO tracks (album_id, title, track_order, duration_seconds, audio_key, published)
        VALUES ($1, $2, $3, $4, $5, FALSE)
        RETURNING *`,
-      [Number(albumId), title, Number(order), Number(durationSeconds) || 0, audioKey ?? null]
+      [albumId, title, order, durationSeconds ?? 0, audioKey ?? null]
     );
     res.status(201).json({ track: rows[0] });
   } catch (err) {
@@ -125,7 +169,18 @@ router.post('/tracks', async (req, res, next) => {
 // PATCH /api/admin/tracks/:id  { published?, audioKey?, title?, ... }
 router.patch('/tracks/:id', async (req, res, next) => {
   try {
-    const id = Number(req.params.id);
+    const id = positiveInt(req.params.id);
+    if (!id) return bad(res, 'Id inválido.');
+    const b = req.body ?? {};
+    if (b.title !== undefined && !boundedString(b.title, 300)) return bad(res, 'Título inválido.');
+    if (b.audioKey !== undefined && !validMediaKey(b.audioKey, 'premium/')) return bad(res, 'audioKey inválida (relativa ao prefixo premium/).');
+    if (b.previewKey !== undefined && !validMediaKey(b.previewKey, 'previas/')) return bad(res, 'previewKey inválida (relativa ao prefixo previas/).');
+    if (b.durationSeconds !== undefined &&
+        (!Number.isInteger(b.durationSeconds) || b.durationSeconds < 0 || b.durationSeconds > 86400)) {
+      return bad(res, 'durationSeconds inválido.');
+    }
+    if (b.featured !== undefined && !isBool(b.featured)) return bad(res, 'featured deve ser booleano.');
+    if (b.published !== undefined && !isBool(b.published)) return bad(res, 'published deve ser booleano.');
     const fields = [];
     const params = [id];
     const map = {
@@ -161,12 +216,30 @@ router.patch('/users/:id/role', async (req, res, next) => {
     if (!['listener', 'admin'].includes(role)) {
       return res.status(400).json({ error: "Role deve ser 'listener' ou 'admin'." });
     }
-    const { rows } = await query(
-      'UPDATE profiles SET role = $2 WHERE id = $1 RETURNING id, email, role',
-      [req.params.id, role]
-    );
-    if (!rows[0]) return res.status(404).json({ error: 'Usuário não encontrado.' });
-    res.json({ user: rows[0] });
+    if (role === 'listener' && req.params.id === req.user.id) {
+      return bad(res, 'Você não pode remover o próprio acesso de administrador.');
+    }
+    const updated = await tx(async (client) => {
+      // Trava as linhas de admin: duas demissões simultâneas não podem
+      // deixar o sistema sem nenhum administrador.
+      const { rows: admins } = await client.query(
+        "SELECT id FROM profiles WHERE role = 'admin' FOR UPDATE"
+      );
+      const targetIsAdmin = admins.some((a) => a.id === req.params.id);
+      if (role === 'listener' && targetIsAdmin && admins.length <= 1) {
+        return 'last-admin';
+      }
+      const { rows } = await client.query(
+        'UPDATE profiles SET role = $2 WHERE id = $1 RETURNING id, email, role',
+        [req.params.id, role]
+      );
+      return rows[0] ?? null;
+    });
+    if (updated === 'last-admin') {
+      return bad(res, 'Não é possível demover o último administrador.');
+    }
+    if (!updated) return res.status(404).json({ error: 'Usuário não encontrado.' });
+    res.json({ user: updated });
   } catch (err) {
     next(err);
   }

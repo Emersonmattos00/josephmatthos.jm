@@ -8,6 +8,8 @@ import { Router } from 'express';
 import { query } from '../db/neon.js';
 import { authenticate } from '../middleware/authenticate.js';
 import { RENTAL_TIERS, resolveTier, createCheckout } from '../services/rentalCheckout.js';
+import { positiveInt } from '../services/validate.js';
+import { rateLimit } from '../middleware/rateLimit.js';
 
 const router = Router();
 
@@ -25,7 +27,8 @@ router.get('/me', authenticate, async (req, res, next) => {
          FROM rentals r
          JOIN tracks t ON t.id = r.track_id
         WHERE r.user_id = $1
-        ORDER BY r.created_at DESC`,
+        ORDER BY r.created_at DESC
+        LIMIT 200`,
       [req.user.id]
     );
     res.json({ rentals: rows });
@@ -35,11 +38,11 @@ router.get('/me', authenticate, async (req, res, next) => {
 });
 
 // POST /api/rentals/checkout  { trackId, tier }
-router.post('/checkout', authenticate, async (req, res, next) => {
+router.post('/checkout', rateLimit('sensitive'), authenticate, async (req, res, next) => {
   try {
-    const trackId = Number(req.body?.trackId);
+    const trackId = positiveInt(req.body?.trackId);
     const tierId = String(req.body?.tier ?? '');
-    if (!Number.isInteger(trackId)) return res.status(400).json({ error: 'Faixa inválida.' });
+    if (!trackId) return res.status(400).json({ error: 'Faixa inválida.' });
     const tier = resolveTier(tierId);
     if (!tier) return res.status(400).json({ error: 'Nível de aluguel inválido.', tiers: RENTAL_TIERS.map((t) => t.id) });
 

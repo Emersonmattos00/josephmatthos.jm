@@ -68,7 +68,8 @@ router.get('/', authenticate, async (req, res, next) => {
     const { rows } = await query(
       `SELECT id
          FROM tracks
-        WHERE published = true AND audio_key IS NOT NULL`
+        WHERE published = true AND audio_key IS NOT NULL
+        LIMIT 5000`
     );
     const ids = shuffleIds(rows.map((r) => Number(r.id)));
 

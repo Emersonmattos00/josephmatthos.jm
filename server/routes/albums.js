@@ -17,7 +17,8 @@ router.get('/', async (req, res, next) => {
       `SELECT id, title, slug, description, cover_key, release_year, featured, published
          FROM albums
         WHERE published = TRUE
-        ORDER BY id`
+        ORDER BY id
+        LIMIT 500`
     );
     res.json({
       albums: rows.map((a) => ({
@@ -38,7 +39,7 @@ router.get('/', async (req, res, next) => {
 // GET /api/albums/:idOrSlug — álbum + faixas publicadas, na ordem original
 router.get('/:idOrSlug', async (req, res, next) => {
   try {
-    const key = req.params.idOrSlug;
+    const key = String(req.params.idOrSlug).slice(0, 200);
     const isNumeric = /^\d+$/.test(key);
     const { rows } = await query(
       `SELECT id, title, slug, description, cover_key, release_year, featured
@@ -54,7 +55,8 @@ router.get('/:idOrSlug', async (req, res, next) => {
       `SELECT id, title, track_order, duration_seconds, featured, plays
          FROM tracks
         WHERE album_id = $1 AND published = TRUE
-        ORDER BY track_order`,
+        ORDER BY track_order
+        LIMIT 1000`,
       [album.id]
     );
     res.json({

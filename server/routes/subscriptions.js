@@ -8,6 +8,7 @@ import { Router } from 'express';
 import { query } from '../db/neon.js';
 import { authenticate } from '../middleware/authenticate.js';
 import { PLANS, createCheckout } from '../services/payments.js';
+import { rateLimit } from '../middleware/rateLimit.js';
 
 const router = Router();
 
@@ -41,10 +42,10 @@ router.get('/me', authenticate, async (req, res, next) => {
 });
 
 // POST /api/subscriptions/checkout  { plan }
-router.post('/checkout', authenticate, async (req, res, next) => {
+router.post('/checkout', rateLimit('sensitive'), authenticate, async (req, res, next) => {
   try {
     const plan = String(req.body?.plan ?? '');
-    if (!PLANS[plan]) return res.status(400).json({ error: 'Plano inválido.' });
+    if (!Object.hasOwn(PLANS, plan)) return res.status(400).json({ error: 'Plano inválido.' });
     const checkout = await createCheckout({
       kind: 'subscription',
       userId: req.user.id,

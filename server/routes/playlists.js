@@ -18,13 +18,38 @@
 import { Router } from 'express';
 import { query, tx } from '../db/neon.js';
 import { authenticate } from '../middleware/authenticate.js';
+import { positiveInt } from '../services/validate.js';
+
+const MAX_PLAYLISTS_PER_USER = 200;
+const MAX_TRACKS_PER_PLAYLIST = 1000;
+
+// Renumera posições para 1..n em dois passos (offset alto primeiro): um único
+// UPDATE pode violar UNIQUE (playlist_id, position) no meio do caminho ao
+// trocar posições entre linhas.
+async function resequence(client, playlistId) {
+  await client.query(
+    `WITH ordenadas AS (
+       SELECT track_id, ROW_NUMBER() OVER (ORDER BY position) AS rn
+         FROM playlist_tracks WHERE playlist_id = $1
+     )
+     UPDATE playlist_tracks pt SET position = o.rn + 1000000
+       FROM ordenadas o
+      WHERE pt.playlist_id = $1 AND pt.track_id = o.track_id`,
+    [playlistId]
+  );
+  await client.query(
+    'UPDATE playlist_tracks SET position = position - 1000000 WHERE playlist_id = $1 AND position > 1000000',
+    [playlistId]
+  );
+}
 
 const router = Router();
 
 router.use(authenticate);
 
 function normalizeName(raw) {
-  return String(raw ?? '').trim().slice(0, 100);
+  // Só string de verdade: objeto/array viraria "[object Object]".
+  return typeof raw === 'string' ? raw.trim().slice(0, 100) : '';
 }
 
 // GET /api/playlists — lista do usuário com as faixas em ordem
@@ -35,7 +60,8 @@ router.get('/', async (req, res, next) => {
          FROM playlists p
          LEFT JOIN playlist_tracks pt ON pt.playlist_id = p.id
         WHERE p.user_id = $1
-        ORDER BY p.created_at DESC, pt.position ASC`,
+        ORDER BY p.created_at DESC, pt.position ASC
+        LIMIT 200000`,
       [req.user.id]
     );
     // Agrupa por playlist preservando a ordem das linhas (created_at DESC).
@@ -67,11 +93,24 @@ router.post('/', async (req, res, next) => {
   try {
     const name = normalizeName(req.body?.name);
     if (!name) return res.status(400).json({ error: 'Nome da playlist é obrigatório.' });
-    const { rows } = await query(
-      'INSERT INTO playlists (user_id, name) VALUES ($1, $2) RETURNING id, name, created_at',
-      [req.user.id, name]
-    );
-    const pl = rows[0];
+    const pl = await tx(async (client) => {
+      await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [
+        `jm-playlists:${req.user.id}`,
+      ]);
+      const { rows: count } = await client.query(
+        'SELECT COUNT(*)::int AS n FROM playlists WHERE user_id = $1',
+        [req.user.id]
+      );
+      if (count[0].n >= MAX_PLAYLISTS_PER_USER) return null;
+      const { rows } = await client.query(
+        'INSERT INTO playlists (user_id, name) VALUES ($1, $2) RETURNING id, name, created_at',
+        [req.user.id, name]
+      );
+      return rows[0];
+    });
+    if (!pl) {
+      return res.status(400).json({ error: `Limite de ${MAX_PLAYLISTS_PER_USER} playlists atingido.` });
+    }
     res.status(201).json({
       playlist: { id: Number(pl.id), name: pl.name, created_at: pl.created_at, tracks: [], total: 0 },
     });
@@ -83,9 +122,9 @@ router.post('/', async (req, res, next) => {
 // PATCH /api/playlists/:id { name } — renomear
 router.patch('/:id', async (req, res, next) => {
   try {
-    const playlistId = Number(req.params.id);
+    const playlistId = positiveInt(req.params.id);
     const name = normalizeName(req.body?.name);
-    if (!Number.isInteger(playlistId)) {
+    if (!playlistId) {
       return res.status(400).json({ error: 'Id de playlist inválido.' });
     }
     if (!name) return res.status(400).json({ error: 'Nome da playlist é obrigatório.' });
@@ -105,31 +144,33 @@ router.patch('/:id', async (req, res, next) => {
 // PUT /api/playlists/:id/tracks { trackIds: [...] } — define a ordem completa
 router.put('/:id/tracks', async (req, res, next) => {
   try {
-    const playlistId = Number(req.params.id);
-    const trackIds = Array.isArray(req.body?.trackIds) ? req.body.trackIds.map(Number) : null;
-    if (!Number.isInteger(playlistId) || !trackIds) {
-      return res.status(400).json({ error: 'Payload inválido: envie trackIds (array).' });
+    const playlistId = positiveInt(req.params.id);
+    const rawIds = Array.isArray(req.body?.trackIds) ? req.body.trackIds : null;
+    const trackIds = rawIds ? rawIds.map((v) => positiveInt(v)) : null;
+    if (!playlistId || !trackIds || trackIds.some((v) => !v)) {
+      return res.status(400).json({ error: 'Payload inválido: envie trackIds (array de ids).' });
+    }
+    if (trackIds.length > MAX_TRACKS_PER_PLAYLIST) {
+      return res.status(400).json({ error: `Playlist comporta no máximo ${MAX_TRACKS_PER_PLAYLIST} faixas.` });
     }
     if (new Set(trackIds).size !== trackIds.length) {
       return res.status(400).json({ error: 'trackIds contém faixas repetidas.' });
     }
-    const owned = await query('SELECT 1 FROM playlists WHERE id = $1 AND user_id = $2', [
-      playlistId,
-      req.user.id,
-    ]);
-    if (!owned.rows[0]) return res.status(404).json({ error: 'Playlist não encontrada.' });
-
-    // Validação antecipada de existência (senão a FK estoura com erro cru).
-    if (trackIds.length) {
-      const found = await query('SELECT COUNT(*)::int AS n FROM tracks WHERE id = ANY($1::bigint[])', [
-        trackIds,
-      ]);
-      if (found.rows[0].n !== trackIds.length) {
-        return res.status(400).json({ error: 'Uma ou mais faixas não existem no catálogo.' });
+    const result = await tx(async (client) => {
+      // Dono conferido e linha travada DENTRO da transação (antes era fora:
+      // exclusão/transferência concorrente furava a checagem).
+      const owned = await client.query(
+        'SELECT 1 FROM playlists WHERE id = $1 AND user_id = $2 FOR UPDATE',
+        [playlistId, req.user.id]
+      );
+      if (!owned.rows[0]) return 'not-found';
+      if (trackIds.length) {
+        const found = await client.query(
+          'SELECT COUNT(*)::int AS n FROM tracks WHERE id = ANY($1::bigint[])',
+          [trackIds]
+        );
+        if (found.rows[0].n !== trackIds.length) return 'bad-track';
       }
-    }
-
-    await tx(async (client) => {
       await client.query('DELETE FROM playlist_tracks WHERE playlist_id = $1', [playlistId]);
       for (let i = 0; i < trackIds.length; i += 1) {
         await client.query(
@@ -137,7 +178,12 @@ router.put('/:id/tracks', async (req, res, next) => {
           [playlistId, trackIds[i], i + 1]
         );
       }
+      return 'ok';
     });
+    if (result === 'not-found') return res.status(404).json({ error: 'Playlist não encontrada.' });
+    if (result === 'bad-track') {
+      return res.status(400).json({ error: 'Uma ou mais faixas não existem no catálogo.' });
+    }
     res.json({ ok: true, total: trackIds.length });
   } catch (err) {
     next(err);
@@ -147,29 +193,32 @@ router.put('/:id/tracks', async (req, res, next) => {
 // POST /api/playlists/:id/tracks { trackId } — adiciona ao fim
 router.post('/:id/tracks', async (req, res, next) => {
   try {
-    const playlistId = Number(req.params.id);
-    const trackId = Number(req.body?.trackId);
-    if (!Number.isInteger(playlistId) || !Number.isInteger(trackId)) {
+    const playlistId = positiveInt(req.params.id);
+    const trackId = positiveInt(req.body?.trackId);
+    if (!playlistId || !trackId) {
       return res.status(400).json({ error: 'Ids inválidos.' });
     }
-    const owned = await query('SELECT 1 FROM playlists WHERE id = $1 AND user_id = $2', [
-      playlistId,
-      req.user.id,
-    ]);
-    if (!owned.rows[0]) return res.status(404).json({ error: 'Playlist não encontrada.' });
-
-    const exists = await query('SELECT 1 FROM tracks WHERE id = $1', [trackId]);
-    if (!exists.rows[0]) return res.status(400).json({ error: 'Faixa inexistente no catálogo.' });
-
-    const nextPosition =
-      (
-        await query(
-          'SELECT COALESCE(MAX(position), 0) + 1 AS p FROM playlist_tracks WHERE playlist_id = $1',
-          [playlistId]
-        )
-      ).rows[0].p || 1;
-
-    await tx(async (client) => {
+    const result = await tx(async (client) => {
+      // Lock da playlist serializa adições concorrentes: antes, MAX(position)
+      // era lido FORA da transação e duas adições simultâneas colidiam em
+      // UNIQUE (playlist_id, position) com erro 500.
+      const owned = await client.query(
+        'SELECT 1 FROM playlists WHERE id = $1 AND user_id = $2 FOR UPDATE',
+        [playlistId, req.user.id]
+      );
+      if (!owned.rows[0]) return 'not-found';
+      const exists = await client.query('SELECT 1 FROM tracks WHERE id = $1', [trackId]);
+      if (!exists.rows[0]) return 'bad-track';
+      const { rows: count } = await client.query(
+        'SELECT COUNT(*)::int AS n, COALESCE(MAX(position), 0) + 1 AS next FROM playlist_tracks WHERE playlist_id = $1',
+        [playlistId]
+      );
+      const already = await client.query(
+        'SELECT 1 FROM playlist_tracks WHERE playlist_id = $1 AND track_id = $2',
+        [playlistId, trackId]
+      );
+      if (!already.rows[0] && count[0].n >= MAX_TRACKS_PER_PLAYLIST) return 'full';
+      const nextPosition = Number(count[0].next) || 1;
       // Faixa já presente: move para o fim (posição nova) sem duplicar.
       await client.query(
         `INSERT INTO playlist_tracks (playlist_id, track_id, position)
@@ -177,22 +226,14 @@ router.post('/:id/tracks', async (req, res, next) => {
          ON CONFLICT (playlist_id, track_id) DO UPDATE SET position = EXCLUDED.position`,
         [playlistId, trackId, nextPosition]
       );
-      // Renumerar em ordem estável: se a faixa já existia em posição anterior,
-      // o UPDATE acima pode gerar conflito transitório de UNIQUE(position) —
-      // renumerar resolve e deixa 1..n sem buracos.
-      await client.query(
-        `WITH ordenadas AS (
-           SELECT track_id, ROW_NUMBER() OVER (ORDER BY position) AS rn
-             FROM playlist_tracks
-            WHERE playlist_id = $1
-         )
-         UPDATE playlist_tracks pt
-            SET position = o.rn
-           FROM ordenadas o
-          WHERE pt.playlist_id = $1 AND pt.track_id = o.track_id`,
-        [playlistId]
-      );
+      await resequence(client, playlistId);
+      return 'ok';
     });
+    if (result === 'not-found') return res.status(404).json({ error: 'Playlist não encontrada.' });
+    if (result === 'bad-track') return res.status(400).json({ error: 'Faixa inexistente no catálogo.' });
+    if (result === 'full') {
+      return res.status(400).json({ error: `Playlist comporta no máximo ${MAX_TRACKS_PER_PLAYLIST} faixas.` });
+    }
     res.status(201).json({ ok: true });
   } catch (err) {
     next(err);
@@ -202,31 +243,23 @@ router.post('/:id/tracks', async (req, res, next) => {
 // DELETE /api/playlists/:id/tracks/:trackId — remove e resequencia 1..n
 router.delete('/:id/tracks/:trackId', async (req, res, next) => {
   try {
-    const playlistId = Number(req.params.id);
-    const trackId = Number(req.params.trackId);
-    const owned = await query('SELECT 1 FROM playlists WHERE id = $1 AND user_id = $2', [
-      playlistId,
-      req.user.id,
-    ]);
-    if (!owned.rows[0]) return res.status(404).json({ error: 'Playlist não encontrada.' });
-    await tx(async (client) => {
+    const playlistId = positiveInt(req.params.id);
+    const trackId = positiveInt(req.params.trackId);
+    if (!playlistId || !trackId) return res.status(400).json({ error: 'Ids inválidos.' });
+    const result = await tx(async (client) => {
+      const owned = await client.query(
+        'SELECT 1 FROM playlists WHERE id = $1 AND user_id = $2 FOR UPDATE',
+        [playlistId, req.user.id]
+      );
+      if (!owned.rows[0]) return 'not-found';
       await client.query(
         'DELETE FROM playlist_tracks WHERE playlist_id = $1 AND track_id = $2',
         [playlistId, trackId]
       );
-      await client.query(
-        `WITH ordenadas AS (
-           SELECT track_id, ROW_NUMBER() OVER (ORDER BY position) AS rn
-             FROM playlist_tracks
-            WHERE playlist_id = $1
-         )
-         UPDATE playlist_tracks pt
-            SET position = o.rn
-           FROM ordenadas o
-          WHERE pt.playlist_id = $1 AND pt.track_id = o.track_id`,
-        [playlistId]
-      );
+      await resequence(client, playlistId);
+      return 'ok';
     });
+    if (result === 'not-found') return res.status(404).json({ error: 'Playlist não encontrada.' });
     res.json({ ok: true });
   } catch (err) {
     next(err);
@@ -236,7 +269,8 @@ router.delete('/:id/tracks/:trackId', async (req, res, next) => {
 // DELETE /api/playlists/:id
 router.delete('/:id', async (req, res, next) => {
   try {
-    const playlistId = Number(req.params.id);
+    const playlistId = positiveInt(req.params.id);
+    if (!playlistId) return res.status(400).json({ error: 'Id de playlist inválido.' });
     const { rowCount } = await query('DELETE FROM playlists WHERE id = $1 AND user_id = $2', [
       playlistId,
       req.user.id,
