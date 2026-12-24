@@ -16,7 +16,8 @@ export function formatPrice(value) {
 
 /** Converte segundos em "m:ss". Valores inválidos/negativos viram "0:00". */
 export function formatSeconds(total) {
-  const safe = Number.isFinite(Number(total)) && Number(total) > 0 ? Number(total) : 0;
+  const num = typeof total === 'string' && total.includes(':') ? parseDuration(total) : Number(total);
+  const safe = Number.isFinite(num) && num > 0 ? num : 0;
   const m = Math.floor(safe / 60);
   const s = Math.floor(safe % 60);
   return `${m}:${String(s).padStart(2, '0')}`;
@@ -33,16 +34,14 @@ export function parseDuration(duration) {
   }
   if (typeof duration !== 'string') return 0;
 
-  const parts = duration
-    .trim()
-    .split(':')
-    .map((part) => Number(part));
-
-  if (!parts.length || parts.some((n) => Number.isNaN(n) || n < 0)) return 0;
-  // Formato convencional m:ss / h:mm:ss: o último componente (segundos) vai
-  // de 0 a 59. "4:90" não é uma duração válida — dado errado, retorna 0.
-  // (Duração 0 no player não encadeia faixas instantaneamente; há guard.)
-  if (parts.length >= 2 && parts[parts.length - 1] >= 60) return 0;
+  const rawParts = duration.trim().split(':');
+  // Rejeita "4:", ":30", "1:2:3:4" e componentes vazios/não numéricos.
+  if (rawParts.length > 3 || rawParts.some((part) => !/^\d+(\.\d+)?$/.test(part.trim()))) return 0;
+  const parts = rawParts.map((part) => Number(part));
+  if (parts.some((n) => !Number.isFinite(n) || n < 0)) return 0;
+  // Formato convencional m:ss / h:mm:ss: minutos e segundos (exceto o
+  // primeiro componente) vão de 0 a 59. "4:90" e "1:90:00" são inválidos.
+  if (parts.slice(1).some((n) => n >= 60)) return 0;
 
   const total = parts.reduce((acc, part) => acc * 60 + part, 0);
   return Math.max(0, total);
@@ -76,10 +75,15 @@ export function normalizeText(text) {
 /** Gera um id incremental a partir de uma lista de objetos com `id`.
  *  Ignora ids não numéricos para o spread do Math.max nunca virar NaN. */
 export function uid(list) {
-  const ids = (Array.isArray(list) ? list : [])
-    .map((item) => Number(item?.id))
-    .filter((n) => Number.isFinite(n));
-  return ids.length ? Math.max(...ids) + 1 : 1;
+  // Aceita ids numéricos e ids locais "local-123"; reduce evita estourar a
+  // pilha com spread em listas muito grandes.
+  let max = 0;
+  for (const item of Array.isArray(list) ? list : []) {
+    const raw = String(item?.id ?? '');
+    const match = raw.match(/^(?:local-)?(\d+)$/);
+    if (match) max = Math.max(max, Number(match[1]));
+  }
+  return max + 1;
 }
 
 /** Escapa caracteres especiais de XML — o texto entra em um atributo SVG. */
@@ -94,7 +98,7 @@ const escapeXml = (text) =>
  */
 export function albumPlaceholder(title = '') {
   const initials =
-    title
+    String(title ?? '')
       .trim()
       .split(/\s+/)
       .slice(0, 2)
