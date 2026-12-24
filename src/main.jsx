@@ -20,6 +20,11 @@ class RootErrorBoundary extends React.Component {
     return { erro };
   }
 
+  componentDidMount() {
+    // Sinaliza ao watchdog do index.html que o React realmente montou.
+    window.__jmMounted = true;
+  }
+
   componentDidCatch(erro, info) {
     // Diagnóstico no console; em produção pode alimentar um log futuro.
     console.error('[JM] Erro na interface:', erro, info?.componentStack || '');
@@ -34,7 +39,9 @@ class RootErrorBoundary extends React.Component {
       Object.keys(window.localStorage)
         .filter((k) => k.startsWith('jm-musica:'))
         .forEach((k) => window.localStorage.removeItem(k));
-      window.sessionStorage.clear();
+      Object.keys(window.sessionStorage)
+        .filter((k) => k.startsWith('jm-musica:'))
+        .forEach((k) => window.sessionStorage.removeItem(k));
     } catch {
       /* storage indisponível — a recarga simples ainda ajuda */
     }
@@ -45,6 +52,7 @@ class RootErrorBoundary extends React.Component {
     if (this.state.erro) {
       return (
         <div
+          role="alert"
           style={{
             minHeight: '100vh',
             display: 'flex',
@@ -69,6 +77,7 @@ class RootErrorBoundary extends React.Component {
           </p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
             <button
+              type="button"
               onClick={this.handleReload}
               style={{
                 padding: '10px 20px',
@@ -83,6 +92,7 @@ class RootErrorBoundary extends React.Component {
               Recarregar o site
             </button>
             <button
+              type="button"
               onClick={this.handleLimparDados}
               style={{
                 padding: '10px 20px',
@@ -105,6 +115,7 @@ class RootErrorBoundary extends React.Component {
 }
 
 const container = document.getElementById('root');
+if (!container) throw new Error('Elemento #root não encontrado no index.html.');
 
 ReactDOM.createRoot(container).render(
   <React.StrictMode>
@@ -114,7 +125,5 @@ ReactDOM.createRoot(container).render(
   </React.StrictMode>,
 );
 
-// Sinaliza ao watchdog do index.html que o módulo carregou e o app montou —
-// se esta linha não rodar em 8s, o index.html mostra instruções no lugar
-// do "Carregando…".
-window.__jmMounted = true;
+// O watchdog do index.html é liberado no componentDidMount do
+// RootErrorBoundary (montagem real, não apenas o início do render).
