@@ -58,16 +58,36 @@ if (missing.length) {
 }
 
 const app = express();
-app.set('trust proxy', 1);
+app.disable('x-powered-by');
+// trust proxy: atrás de 1 proxy (Vercel/nginx) o req.ip vem do X-Forwarded-For.
+// Se a API for exposta DIRETO à internet, defina TRUST_PROXY=0 — senão um
+// cliente forja X-Forwarded-For e fura o rate limit por IP.
+app.set('trust proxy', Number(process.env.TRUST_PROXY ?? 1) || 0);
+
+// Cabeçalhos de segurança + respostas da API nunca cacheáveis (sessão,
+// assinaturas e redirects para URL assinada não podem ficar em cache).
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Cache-Control', 'no-store');
+  next();
+});
 
 // ---------------------------------------------------------------------------
 // Webhook PRIMEIRO, com corpo bruto (assinatura HMAC exige bytes exatos)
 // ---------------------------------------------------------------------------
-app.use('/api/webhooks', express.raw({ type: '*/*' }), webhooksRouter);
+app.use('/api/webhooks', rateLimit('webhook'), express.raw({ type: '*/*', limit: '64kb' }), webhooksRouter);
 
 // ---------------------------------------------------------------------------
 // Autenticação Better Auth (/api/auth/*)
 // ---------------------------------------------------------------------------
+// Rate limit reforçado só nas rotas de credencial (força bruta); get-session
+// e demais rotas do Better Auth seguem no limite normal do próprio Better Auth.
+app.use(
+  ['/api/auth/sign-in', '/api/auth/sign-up'],
+  rateLimit('sensitive')
+);
 app.all('/api/auth/*', toNodeHandler(auth));
 
 // ---------------------------------------------------------------------------
@@ -111,9 +131,22 @@ app.use('/api', api);
 // ---------------------------------------------------------------------------
 app.use('/api', (req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
 app.use((err, req, res, next) => {
+  // Erros do body-parser são do cliente (JSON inválido/corpo grande), não 500.
+  if (err?.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'Corpo da requisição muito grande.' });
+  }
+  if (err?.type === 'entity.parse.failed' || err instanceof SyntaxError) {
+    return res.status(400).json({ error: 'JSON inválido.' });
+  }
   console.error('[erro]', err.message);
   if (err?.code === '23505') {
     return res.status(409).json({ error: 'Registro duplicado.' });
+  }
+  if (err?.code === '23503') {
+    return res.status(400).json({ error: 'Referência inexistente.' });
+  }
+  if (err?.code === '22P02' || err?.code === '22003') {
+    return res.status(400).json({ error: 'Valor inválido.' });
   }
   res.status(500).json({ error: 'Erro interno do servidor.' });
 });
