@@ -15,17 +15,32 @@ import pg from 'pg';
 const poolerUrl = process.env.DATABASE_URL;
 const directUrl = process.env.DIRECT_URL || poolerUrl;
 
-const sslOption = (url) =>
-  url && url.includes('sslmode=disable') ? false : { rejectUnauthorized: false };
+// TLS com verificação de certificado por padrão (o Neon apresenta cert válido).
+// rejectUnauthorized:false aceitaria qualquer certificado (MITM na conexão com
+// o banco). Só desative explicitamente para um Postgres local autoassinado:
+// PGSSL_REJECT_UNAUTHORIZED=false.
+const sslOption = (url) => {
+  if (!url || url.includes('sslmode=disable')) return false;
+  return { rejectUnauthorized: process.env.PGSSL_REJECT_UNAUTHORIZED !== 'false' };
+};
+
+const poolOptions = (url) => ({
+  connectionString: url,
+  ssl: sslOption(url),
+  max: 10,
+  connectionTimeoutMillis: 10_000,
+  idleTimeoutMillis: 30_000,
+  query_timeout: 30_000,
+});
 
 export const pool = poolerUrl
-  ? new pg.Pool({ connectionString: poolerUrl, ssl: sslOption(poolerUrl), max: 10 })
+  ? new pg.Pool(poolOptions(poolerUrl))
   : null;
 
 // Pool administrativo só é separado quando DIRECT_URL é distinta do pooler.
 export const adminPool =
   directUrl && directUrl !== poolerUrl
-    ? new pg.Pool({ connectionString: directUrl, ssl: sslOption(directUrl) })
+    ? new pg.Pool(poolOptions(directUrl))
     : pool;
 
 export function assertDatabaseUrl() {
@@ -52,6 +67,7 @@ export const query = (text, params) => {
 
 /** Transação: fn(client) roda dentro de BEGIN … COMMIT (ROLLBACK no erro). */
 export async function tx(fn) {
+  if (!pool) throw new Error('DATABASE_URL não configurada — API sem banco.');
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -59,9 +75,17 @@ export async function tx(fn) {
     await client.query('COMMIT');
     return result;
   } catch (err) {
-    await client.query('ROLLBACK');
+    // Falha no ROLLBACK não pode mascarar o erro original; a conexão é
+    // descartada (release com erro) para não voltar suja ao pool.
+    try {
+      await client.query('ROLLBACK');
+    } catch {
+      client.release(err);
+      throw err;
+    }
     throw err;
   } finally {
-    client.release();
+    // release() duplicado é ignorado pelo pg após release(err) acima.
+    try { client.release(); } catch { /* já liberado */ }
   }
 }
