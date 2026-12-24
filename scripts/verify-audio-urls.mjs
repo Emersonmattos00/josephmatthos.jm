@@ -21,11 +21,15 @@ const CONCURRENCY = 16;
 const results = { ok: [], broken: [], pending: [] };
 
 async function head(url) {
+  // Só verifica URLs https do catálogo (nada de file:/http interno etc.).
+  let parsed;
+  try { parsed = new URL(url); } catch { return 'url-invalida'; }
+  if (parsed.protocol !== 'https:') return 'url-nao-https';
   for (let attempt = 0; attempt <= RETRIES; attempt++) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
     try {
-      const res = await fetch(url, { method: 'HEAD', signal: controller.signal });
+      const res = await fetch(url, { method: 'HEAD', signal: controller.signal, redirect: 'manual' });
       clearTimeout(timer);
       return res.status;
     } catch (err) {

@@ -25,6 +25,9 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadEnv, confirmOrExit, maskedDbTarget, sslOption } from './_confirm.mjs';
+
+await loadEnv();
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
@@ -58,8 +61,13 @@ const slugify = (text) =>
 const q = (value) => {
   if (value === null || value === undefined) return 'NULL';
   if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
-  if (typeof value === 'number') return String(value);
-  return `'${String(value).replace(/'/g, "''")}'`;
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value)) throw new Error(`Número não finito no catálogo: ${value}`);
+    return String(value);
+  }
+  // Aspas simples dobradas (escape SQL) e barras invertidas escapadas:
+  // com standard_conforming_strings=off, '\' + "'" escaparia a aspa.
+  return `'${String(value).replace(/\\/g, '\\\\').replace(/'/g, "''")}'`;
 };
 
 const audioKeyFromUrl = (url) => {
@@ -107,7 +115,16 @@ const albumIds = new Set();
 for (const a of albums) {
   if (albumIds.has(a.id)) errors.push(`Álbum com id duplicado: ${a.id} (${a.title})`);
   albumIds.add(a.id);
+  if (!Number.isSafeInteger(a.id) || a.id <= 0) errors.push(`Álbum com id inválido: ${a.id}`);
+  if (typeof a.title !== 'string' || !a.title.trim()) errors.push(`Álbum ${a.id} sem título.`);
+  if (!a.slug) errors.push(`Álbum ${a.id} (${a.title}) não gera slug.`);
+  if (a.release_year !== null && !Number.isInteger(a.release_year)) {
+    errors.push(`Álbum ${a.id} com ano inválido: ${a.release_year}`);
+  }
   if (a.cover_key && a.cover_key.__erro) errors.push(`Álbum ${a.id}: ${a.cover_key.__erro}`);
+  else if (a.cover_key && !isSafeKey(a.cover_key)) {
+    errors.push(`Álbum ${a.id}: chave de capa insegura (${a.cover_key})`);
+  }
 }
 {
   const slugs = new Map();
@@ -147,6 +164,11 @@ const tracks = INITIAL_TRACKS.map((t) => {
 const trackIds = new Set();
 const pairOrder = new Set();
 for (const t of tracks) {
+  if (!Number.isSafeInteger(t.id) || t.id <= 0) errors.push(`Faixa com id inválido: ${t.id}`);
+  if (typeof t.title !== 'string' || !t.title.trim()) errors.push(`Faixa ${t.id} sem título.`);
+  if (!Number.isInteger(t.track_order) || t.track_order < 0) {
+    errors.push(`Faixa ${t.id} com ordem inválida: ${t.track_order}`);
+  }
   if (trackIds.has(t.id)) errors.push(`Faixa com id duplicado: ${t.id} (${t.title})`);
   trackIds.add(t.id);
   if (t.album_id == null) errors.push(`Faixa ${t.id} "${t.title}" sem álbum (albumId nulo)`);
@@ -188,6 +210,24 @@ const checks = [
   check('Nenhuma faixa com capa própria (herdam capa do álbum)', tracksWithOwnCover === 0,
     `${tracksWithOwnCover} faixas com capa própria`),
 ];
+
+// Contagens históricas (433/38/404/29) são informativas — o catálogo evolui.
+// Já as verificações estruturais reprovadas bloqueiam o --apply (antes o
+// relatório mostrava FALHOU e o script gravava mesmo assim).
+const STRUCTURAL_CHECKS = [
+  'Relação faixa→álbum mapeada (433/433)',
+  'Sem ids duplicados (faixas)',
+  'Sem ids duplicados (álbuns)',
+  'Sem slugs de álbum duplicados',
+  'Sem posições repetidas dentro do álbum',
+  'Chaves de áudio seguras (sem traversal)',
+];
+const structuralFailures = checks.filter((c) => STRUCTURAL_CHECKS.includes(c.label) && !c.ok);
+if (APPLY && structuralFailures.length) {
+  console.error('\nERROS estruturais — --apply bloqueado:');
+  for (const c of structuralFailures) console.error(`  ✗ ${c.label} — ${c.detail}`);
+  process.exit(1);
+}
 
 if (errors.length) {
   console.error('\nERROS — migração interrompida antes de gerar qualquer arquivo:\n');
@@ -341,15 +381,18 @@ console.log(`Seeds:     server/db/migrations/002_seed_albums.sql, 003_seed_track
 // 6. --apply: gravação real no Neon (exige DATABASE_URL; nunca apaga dados)
 // ---------------------------------------------------------------------------
 if (APPLY) {
-  const { DATABASE_URL } = process.env;
+  const DATABASE_URL = process.env.DIRECT_URL || process.env.DATABASE_URL;
   if (!DATABASE_URL) {
     console.error('\n--apply exige DATABASE_URL (string pooled do Neon). Nada foi gravado.');
     process.exit(1);
   }
+  await confirmOrExit(
+    `Gravar catálogo (${albums.length} álbuns, ${tracks.length} faixas${FORCE ? ', --force/upsert' : ''}) em ${maskedDbTarget(DATABASE_URL)}?`
+  );
   const { default: pg } = await import('pg');
   const pool = new pg.Pool({
     connectionString: DATABASE_URL,
-    ssl: DATABASE_URL.includes('sslmode=disable') ? false : { rejectUnauthorized: false },
+    ssl: sslOption(DATABASE_URL),
   });
   try {
     const existing = await pool.query('SELECT COUNT(*)::int AS n FROM albums');
