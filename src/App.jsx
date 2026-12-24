@@ -8,6 +8,7 @@ import FavoritesPage from './components/FavoritesPage';
 import StorePage from './components/StorePage';
 import AccountPage from './components/AccountPage';
 import AdminPanel from './components/AdminPanel';
+import RadioPage from './components/RadioPage';
 import PlayerBar from './components/PlayerBar';
 import Toast from './components/Toast';
 import { useLocalStorage } from './hooks/useLocalStorage';
@@ -21,10 +22,34 @@ import {
   CATALOG_VERSION,
 } from './data/mockData';
 
-const PAGES = ['home', 'tracks', 'albums', 'favorites', 'store', 'account', 'login', 'admin'];
+const PAGES = ['home', 'tracks', 'albums', 'radio', 'favorites', 'store', 'account', 'login', 'admin'];
 const ADMIN_EMAIL = 'emerson.mattos00@gmail.com';
 /** Tempo mínimo de execução (s) para uma faixa contabilizar 1 reprodução. */
 const MIN_PLAY_SEC = 10;
+
+/**
+ * Fisher-Yates in-place — distribuição uniforme SEM repetição: a rádio
+ * percorre a fila inteira antes de repetir alguma faixa (complementa o
+ * shuffle do SERVIDOR, que embaralha a rotação inicial do assinante).
+ */
+function shuffleIds(ids) {
+  const arr = [...ids];
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+const RADIO_IDLE = {
+  active: false,
+  demo: false,
+  queue: [],
+  pos: -1,
+  loading: false,
+  error: null,
+  denied: false,
+};
 
 /**
  * Aplicação principal. Centraliza todo o estado (antes espalhado/duplicado),
@@ -214,6 +239,23 @@ export default function App() {
       : null;
   const isLogged = Boolean(currentUser);
 
+  // ---- Rádio Joseph Matthos (v2.6.0) ----
+  // Sessão efêmera (não persistida): sequência embaralhada de TODAS as
+  // faixas publicadas com áudio. Com API, a sequência vem do SERVIDOR
+  // (GET /api/radio, Fisher-Yates) e o acesso é exclusivo de assinantes
+  // ativos — decisão 100% do servidor (seção 21). Sem API, roda em modo
+  // demonstração sobre o catálogo embutido (mesma honestidade do resto
+  // do modo local). Cada toque segue autorizado por /api/stream/:id.
+  const [radio, setRadio] = useState(RADIO_IDLE);
+  const radioRef = useRef(radio);
+  radioRef.current = radio;
+
+  const subscriptionActive =
+    apiOn && authUser?.subscription
+      ? new Date(authUser.subscription.expires_at) > new Date()
+      : false;
+  const isPremiumUser = apiOn ? subscriptionActive || isAdminUser : false;
+
   // Trava do modo de demonstração: sessão salva que não seja do administrador
   // é descartada (só no modo local — com API quem decide é o servidor).
   useEffect(() => {
@@ -278,6 +320,13 @@ export default function App() {
       });
   }, [tracks, albums]);
 
+  /** Total da rotação da rádio: faixas publicadas e visíveis COM áudio.
+   *  (fica aqui porque depende do playableQueue, definido acima). */
+  const radioCatalogTotal = useMemo(
+    () => playableQueue.filter((t) => t.audioUrl).length,
+    [playableQueue]
+  );
+
   /** Toca uma faixa: define a atual, reinicia o tempo e prepara a contagem.
    *  O play só é contabilizado após MIN_PLAY_SEC de execução (efeito abaixo). */
   const playTrack = useCallback(
@@ -324,9 +373,24 @@ export default function App() {
     [currentTrack, audioFailed]
   );
 
-  /** Avança para a próxima faixa (com shuffle/repeat); auto=true encerra ao fim da fila. */
+  /** Avança para a próxima faixa (com shuffle/repeat); auto=true encerra ao fim da fila.
+   *  Rádio ativa: segue a rotação embaralhada — sem repetição até completar o
+   *  ciclo, e ao terminar recomeça com uma nova sequência (rádio nunca para). */
   const goToNext = useCallback(
     (auto = false) => {
+      const r = radioRef.current;
+      if (r.active) {
+        const nextPos = r.pos + 1;
+        if (nextPos < r.queue.length) {
+          setRadio((prev) => ({ ...prev, pos: nextPos }));
+          playTrackById(r.queue[nextPos]);
+          return;
+        }
+        const fresh = shuffleIds(r.queue);
+        setRadio((prev) => ({ ...prev, queue: fresh, pos: 0 }));
+        playTrackById(fresh[0]);
+        return;
+      }
       const queue = playableQueue;
       if (!queue.length) {
         setIsPlaying(false);
@@ -359,6 +423,21 @@ export default function App() {
   );
 
   const goToPrev = useCallback(() => {
+    // Rádio ativa: volta na rotação (antes do início, nova sequência e vai
+    // para a última faixa — a rotação nunca para).
+    const r = radioRef.current;
+    if (r.active) {
+      const prevPos = r.pos - 1;
+      if (prevPos >= 0) {
+        setRadio((prev) => ({ ...prev, pos: prevPos }));
+        playTrackById(r.queue[prevPos]);
+      } else {
+        const fresh = shuffleIds(r.queue);
+        setRadio((prev) => ({ ...prev, queue: fresh, pos: fresh.length - 1 }));
+        playTrackById(fresh[fresh.length - 1]);
+      }
+      return;
+    }
     // Comportamento padrão de players: mais de 3s, volta ao início da faixa.
     if (positionSec > 3) {
       handleSeek(0);
@@ -371,8 +450,101 @@ export default function App() {
     else playTrackById(queue[idx - 1].id);
   }, [positionSec, handleSeek, playableQueue, currentTrackId, playTrackById]);
 
-  /** Fim da faixa: com repetição 'one' recomeça a própria faixa; senão segue a fila. */
+  // ---- Controles da rádio (v2.6.0) ----
+  /** Inicia a rádio: sequência do SERVIDOR (assinante) ou demonstração local.
+   *  403 PREMIUM_REQUIRED → estado 'denied' (a página mostra a oferta de planos). */
+  const startRadio = useCallback(async () => {
+    setRadio((prev) => ({ ...prev, loading: true, error: null, denied: false }));
+    let ids = null;
+    let demo = false;
+    if (apiOn) {
+      try {
+        const payload = await api.radio();
+        ids = (payload?.ids ?? []).map(Number);
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 403) {
+          setRadio({ ...RADIO_IDLE, denied: true });
+          showToast('A rádio é exclusiva para assinantes com plano ativo.', 'info');
+          return;
+        }
+        if (err instanceof ApiError && err.status === 401) {
+          setAuthUser(null);
+          favSyncedForRef.current = null;
+          setRadio({ ...RADIO_IDLE, denied: true });
+          showToast('Sua sessão expirou — entre novamente para ouvir a rádio.', 'info');
+          return;
+        }
+        // API em pé caiu agora → híbrido: demonstração local, sem regressão.
+        demo = true;
+      }
+    } else {
+      demo = true;
+    }
+    if (!ids || !ids.length) {
+      ids = playableQueue.filter((t) => t.audioUrl).map((t) => t.id);
+      demo = true;
+    }
+    // Interseção com o catálogo local (ids migrados batem; proteção contra drift).
+    const valid = ids.filter((id) => tracks.some((t) => t.id === id && t.audioUrl));
+    if (!valid.length) {
+      setRadio((prev) => ({
+        ...prev,
+        loading: false,
+        error: 'Nenhuma faixa com áudio disponível neste momento.',
+      }));
+      return;
+    }
+    const queue = shuffleIds(valid);
+    setRadio({ active: true, demo, queue, pos: 0, loading: false, error: null, denied: false });
+    playTrackById(queue[0]);
+    setIsPlaying(true);
+  }, [apiOn, playableQueue, tracks, playTrackById, showToast]);
+
+  /** Encerra a rádio; a faixa atual segue no player normal. */
+  const stopRadio = useCallback(() => {
+    setRadio(RADIO_IDLE);
+    showToast('Você saiu da rádio.', 'info');
+  }, [showToast]);
+
+  /** Nova sequência: reembaralha a rotação inteira e toca a primeira. */
+  const reshuffleRadio = useCallback(() => {
+    const r = radioRef.current;
+    if (!r.queue.length) return;
+    const fresh = shuffleIds(r.queue);
+    setRadio((prev) => ({ ...prev, queue: fresh, pos: 0 }));
+    playTrackById(fresh[0]);
+    setIsPlaying(true);
+  }, [playTrackById]);
+
+  /** Play/pause da rádio: se não há faixa no ar (ex.: fim manual), retoma. */
+  const toggleRadioPlayback = useCallback(() => {
+    if (radioRef.current.active && currentTrackId) {
+      setIsPlaying((p) => !p);
+    } else {
+      startRadio();
+    }
+  }, [currentTrackId, startRadio]);
+
+  /** Próximas da rotação (5) com metadados locais para a lista da página. */
+  const upcomingRadio = useMemo(() => {
+    if (!radio.active) return [];
+    return radio.queue
+      .slice(radio.pos + 1, radio.pos + 6)
+      .map((id, i) => {
+        const t = tracks.find((x) => x.id === id);
+        if (!t) return null;
+        return { id, n: radio.pos + 2 + i, title: t.title, album: t.album, cover: coverFor(t) };
+      })
+      .filter(Boolean);
+  }, [radio, tracks, coverFor]);
+
+  /** Fim da faixa: na rádio segue a rotação; com repetição 'one' recomeça a
+   *  própria faixa; senão segue a fila normal. */
   const handleEnded = useCallback(() => {
+    if (radioRef.current.active) {
+      goToNext(true);
+      return;
+    }
     if (repeatMode === 'one' && currentTrackId) {
       // Áudio real: reinicia o elemento diretamente — o efeito de controle não
       // roda de novo porque nem isPlaying nem currentTrackId mudaram.
@@ -688,6 +860,7 @@ export default function App() {
   };
 
   const handleLogout = () => {
+    setRadio(RADIO_IDLE); // assinatura deixa de valer — a rádio encerra junto
     setLegacyUser(null);
     if (apiOn) {
       api
@@ -992,11 +1165,12 @@ export default function App() {
   }
 
   const queueIdx = playableQueue.findIndex((t) => t.id === currentTrackId);
-  const hasNext =
-    shuffle
+  const hasNext = radio.active
+    ? true // rotação da rádio nunca para: sempre há próxima (nova sequência no fim)
+    : shuffle
       ? playableQueue.length > 1
       : queueIdx !== -1 && (queueIdx < playableQueue.length - 1 || repeatMode === 'all');
-  const hasPrev = playableQueue.length > 0;
+  const hasPrev = radio.active ? radio.queue.length > 0 : playableQueue.length > 0;
 
   const renderPage = () => {
     switch (effectivePage) {
@@ -1027,6 +1201,27 @@ export default function App() {
             selectedAlbumId={selectedAlbumId}
             onOpenAlbum={setSelectedAlbumId}
             onCloseAlbum={() => setSelectedAlbumId(null)}
+          />
+        );
+      case 'radio':
+        return (
+          <RadioPage
+            apiReady={apiOn}
+            isLogged={isLogged}
+            isPremium={isPremiumUser}
+            radioState={radio}
+            currentTrack={currentTrack}
+            coverUrl={playerTrack?.coverUrl || null}
+            isPlaying={isPlaying}
+            onTogglePlay={() => setIsPlaying((p) => !p)}
+            onTogglePlayRadio={toggleRadioPlayback}
+            onStartRadio={startRadio}
+            onReshuffle={reshuffleRadio}
+            onStopRadio={stopRadio}
+            onNext={() => goToNext(false)}
+            upcoming={upcomingRadio}
+            onNavigate={navigate}
+            catalogTotal={radioCatalogTotal}
           />
         );
       case 'favorites':
