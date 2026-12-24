@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { X, Plus, Check, ListPlus } from 'lucide-react';
 
 /**
@@ -10,6 +10,42 @@ import { X, Plus, Check, ListPlus } from 'lucide-react';
 export default function PlaylistPicker({ track, playlists, onPick, onCreate, onClose }) {
   const [newName, setNewName] = useState('');
   const [creating, setCreating] = useState(false);
+  const dialogRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const closeRef = useRef(null);
+
+  // Modal: foco inicial no fechar, Esc fecha, Tab fica preso no diálogo e
+  // o foco volta para quem abriu ao desmontar.
+  useEffect(() => {
+    const previouslyFocused = document.activeElement;
+    closeRef.current?.focus();
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        onCloseRef.current();
+        return;
+      }
+      if (e.key !== 'Tab' || !dialogRef.current) return;
+      const focusables = dialogRef.current.querySelectorAll(
+        'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      if (previouslyFocused?.focus) previouslyFocused.focus();
+    };
+  }, []);
 
   if (!track) return null;
 
@@ -29,6 +65,7 @@ export default function PlaylistPicker({ track, playlists, onPick, onCreate, onC
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
         className="w-full max-w-md bg-[#131317] border border-[#27272a] rounded-2xl overflow-hidden shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
@@ -39,6 +76,7 @@ export default function PlaylistPicker({ track, playlists, onPick, onCreate, onC
             <p className="text-xs text-zinc-400 truncate mt-0.5">{track.title}</p>
           </div>
           <button
+            ref={closeRef}
             type="button"
             onClick={onClose}
             aria-label="Fechar"

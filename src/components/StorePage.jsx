@@ -1,4 +1,3 @@
-import React from 'react';
 import { ShoppingBag, Receipt, ShoppingBasket, Crown } from 'lucide-react';
 import { formatPrice, formatDate, albumPlaceholder } from '../utils/format';
 
@@ -13,9 +12,9 @@ import { formatPrice, formatDate, albumPlaceholder } from '../utils/format';
 export default function StorePage({ products, orders, userEmail, onBuy, onNavigatePlans }) {
   const published = products.filter((p) => p.published !== false);
   const myOrders = orders
-    .filter((o) => o.buyer === userEmail)
+    .filter((o) => userEmail && o.buyer === userEmail)
     .slice()
-    .sort((a, b) => b.id - a.id);
+    .sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
   const imageOf = (product) => product.imageUrl || albumPlaceholder(product.name);
 
   return (
@@ -61,8 +60,9 @@ export default function StorePage({ products, orders, userEmail, onBuy, onNaviga
           className="grid grid-cols-2 lg:grid-cols-3 gap-4"
         >
           {published.map((product) => {
-            const soldOut = product.stock <= 0;
-            const lowStock = !soldOut && product.stock <= 3;
+            const stock = Number(product.stock);
+            const soldOut = !Number.isFinite(stock) || stock <= 0;
+            const lowStock = !soldOut && stock <= 3;
             return (
               <article
                 key={product.id}
@@ -71,7 +71,16 @@ export default function StorePage({ products, orders, userEmail, onBuy, onNaviga
                 <div className="aspect-[4/3] overflow-hidden relative bg-[#18181d]">
                   <img
                     src={imageOf(product)}
-                    alt={product.name}
+                    alt=""
+                    width={600}
+                    height={450}
+                    loading="lazy"
+                    decoding="async"
+                    onError={(e) => {
+                      if (!e.currentTarget.src.startsWith('data:')) {
+                        e.currentTarget.src = albumPlaceholder(product.name);
+                      }
+                    }}
                     className="w-full h-full object-cover"
                   />
                   <span
@@ -83,7 +92,7 @@ export default function StorePage({ products, orders, userEmail, onBuy, onNaviga
                         : 'text-zinc-200 bg-black/50 border-[#2a2a31]'
                     }`}
                   >
-                    {soldOut ? 'Esgotado' : lowStock ? `Últimas ${product.stock}` : `${product.stock} un.`}
+                    {soldOut ? 'Esgotado' : lowStock ? `Últimas ${stock}` : `${stock} un.`}
                   </span>
                 </div>
                 <div className="p-4 flex flex-col flex-1">
@@ -134,7 +143,9 @@ export default function StorePage({ products, orders, userEmail, onBuy, onNaviga
               >
                 <span className="font-semibold text-white">#{order.id}</span>
                 <span className="text-zinc-300 flex-1 min-w-[140px]">
-                  {order.items.map((item) => `${item.qty}× ${item.name}`).join(', ')}
+                  {(Array.isArray(order.items) ? order.items : [])
+                    .map((item) => `${item.qty ?? 1}× ${item.name ?? ''}`)
+                    .join(', ')}
                 </span>
                 <span className="text-zinc-400">{formatDate(order.date)}</span>
                 <span className="font-semibold text-white">{formatPrice(order.total)}</span>

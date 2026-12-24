@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   UserRound,
   Crown,
@@ -23,7 +23,7 @@ import { formatDate } from '../utils/format';
  * O botão de compra/solicitação registra o pedido como PENDENTE — nenhuma
  * cobrança é tratada como receita real até o gateway confirmar.
  */
-export default function AccountPage({ user, apiReady, tracks, albums, onNavigate, showToast }) {
+export default function AccountPage({ user, apiReady, tracks, onNavigate, showToast }) {
   const [plans, setPlans] = useState([]);
   const [tiers, setTiers] = useState([]);
   const [subs, setSubs] = useState(null); // { subscriptions, active, expired }
@@ -36,31 +36,34 @@ export default function AccountPage({ user, apiReady, tracks, albums, onNavigate
   const [rentalTier, setRentalTier] = useState('');
   const [checkoutBusy, setCheckoutBusy] = useState(false); // 'subscription' | 'rental'
 
-  const fetchSubs = useCallback(async () => {
-    return api.mySubscription();
-  }, []);
+  const loadGenRef = useRef(0);
 
   const loadAll = useCallback(async () => {
     if (!apiReady) return;
+    const gen = (loadGenRef.current += 1);
     setLoading(true);
     setLoadError(false);
-    try {
-      const [p, t, s, r] = await Promise.all([
-        api.subscriptionPlans(),
-        api.rentalTiers(),
-        fetchSubs(),
-        api.myRentals(),
-      ]);
-      setPlans(p);
-      setTiers(t);
-      setSubs(s);
-      setRentals(r);
-    } catch {
-      setLoadError(true);
-    } finally {
-      setLoading(false);
-    }
-  }, [apiReady, fetchSubs]);
+    // allSettled: uma rota falhando não apaga as outras (antes, Promise.all
+    // escondia planos/aluguéis válidos por causa de uma única falha).
+    const [p, t, s, r] = await Promise.allSettled([
+      api.subscriptionPlans(),
+      api.rentalTiers(),
+      api.mySubscription(),
+      api.myRentals(),
+    ]);
+    if (gen !== loadGenRef.current) return; // resposta antiga / trocou de conta
+    if (p.status === 'fulfilled') setPlans(p.value);
+    if (t.status === 'fulfilled') setTiers(t.value);
+    if (s.status === 'fulfilled') setSubs(s.value);
+    if (r.status === 'fulfilled') setRentals(r.value);
+    if ([p, t, s, r].every((res) => res.status === 'rejected')) setLoadError(true);
+    setLoading(false);
+  }, [apiReady]);
+
+  // Troca de usuário invalida cargas em voo (dados da conta anterior).
+  useEffect(() => {
+    loadGenRef.current += 1;
+  }, [user?.email]);
 
   useEffect(() => {
     loadAll();
@@ -82,6 +85,7 @@ export default function AccountPage({ user, apiReady, tracks, albums, onNavigate
   }, [tracks]);
 
   const requestSubscription = async (planId) => {
+    if (checkoutBusy) return;
     setCheckoutBusy('subscription');
     try {
       const res = await api.subscriptionCheckout(planId);
@@ -90,6 +94,7 @@ export default function AccountPage({ user, apiReady, tracks, albums, onNavigate
           'Solicitação registrada — aguardando confirmação do pagamento pelo gateway.',
         'info'
       );
+      loadAll(); // o pendente aparece no histórico sem recarregar a página
     } catch (err) {
       if (err instanceof ApiUnavailableError) {
         showToast('API indisponível — tente novamente quando o servidor voltar.', 'error');
@@ -113,9 +118,11 @@ export default function AccountPage({ user, apiReady, tracks, albums, onNavigate
       showToast('Escolha por quanto tempo deseja alugar.', 'error');
       return;
     }
+    if (checkoutBusy) return;
     setCheckoutBusy('rental');
     try {
       const res = await api.rentalCheckout(rentalTrackId, rentalTier);
+      loadAll();
       showToast(
         res?.message ||
           `Solicitação de aluguel (${res?.hours ?? ''}h) registrada — aguardando confirmação do pagamento.`,
@@ -191,12 +198,12 @@ export default function AccountPage({ user, apiReady, tracks, albums, onNavigate
       </header>
 
       {loading ? (
-        <div className="py-14 text-center">
+        <div className="py-14 text-center" role="status" aria-busy="true">
           <Loader2 className="w-6 h-6 text-purple-400 animate-spin mx-auto" aria-hidden="true" />
           <p className="text-xs text-zinc-400 mt-3">Carregando seus dados do servidor…</p>
         </div>
       ) : loadError ? (
-        <div className="bg-[#121215] border border-[#1f1f24] rounded-2xl py-12 text-center">
+        <div role="alert" className="bg-[#121215] border border-[#1f1f24] rounded-2xl py-12 text-center">
           <AlertTriangle className="w-8 h-8 text-red-400 mx-auto" aria-hidden="true" />
           <p className="text-sm text-white font-semibold mt-3">Não foi possível carregar</p>
           <p className="text-xs text-zinc-400 mt-1">
@@ -264,7 +271,7 @@ export default function AccountPage({ user, apiReady, tracks, albums, onNavigate
                     <button
                       type="button"
                       onClick={() => requestSubscription(plan.id)}
-                      disabled={checkoutBusy === 'subscription'}
+                      disabled={Boolean(checkoutBusy) || isCurrent}
                       aria-label={`Solicitar assinatura ${plan.label}`}
                       className={`mt-3 inline-flex items-center justify-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-xl transition ${
                         isCurrent
@@ -342,17 +349,7 @@ export default function AccountPage({ user, apiReady, tracks, albums, onNavigate
                     className="w-full bg-[#0d0d10] border border-[#27272e] focus:border-purple-500 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none transition"
                   >
                     <option value="">Por quanto tempo…</option>
-                    {(tiers.length
-                      ? tiers
-                      : [
-                          { id: '24h', label: '24 horas', hours: 24 },
-                          { id: '48h', label: '48 horas', hours: 48 },
-                          { id: '3d', label: '3 dias', hours: 72 },
-                          { id: '5d', label: '5 dias', hours: 120 },
-                          { id: '10d', label: '10 dias', hours: 240 },
-                          { id: '15d', label: '15 dias', hours: 360 },
-                        ]
-                    ).map((tier) => (
+                    {tiers.map((tier) => (
                       <option key={tier.id} value={tier.id}>
                         {tier.label}
                       </option>
@@ -361,7 +358,7 @@ export default function AccountPage({ user, apiReady, tracks, albums, onNavigate
                 </div>
                 <button
                   type="submit"
-                  disabled={checkoutBusy === 'rental'}
+                  disabled={Boolean(checkoutBusy)}
                   className="inline-flex items-center justify-center gap-2 bg-[#6d28d9] hover:bg-[#7c3aed] disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition"
                 >
                   {checkoutBusy === 'rental' && (
@@ -413,10 +410,12 @@ export default function AccountPage({ user, apiReady, tracks, albums, onNavigate
                         className={`text-[10px] px-2 py-0.5 rounded-full border ${
                           r.ativo === true
                             ? 'text-emerald-400 border-emerald-500/40'
-                            : 'text-red-400 border-red-500/40'
+                            : r.expires_at
+                              ? 'text-red-400 border-red-500/40'
+                              : 'text-amber-400 border-amber-500/40'
                         }`}
                       >
-                        {r.ativo === true ? 'Ativo' : 'Expirado'}
+                        {r.ativo === true ? 'Ativo' : r.expires_at ? 'Expirado' : 'Aguardando pagamento'}
                       </span>
                     </li>
                   ))}
@@ -448,7 +447,13 @@ export default function AccountPage({ user, apiReady, tracks, albums, onNavigate
                           : 'text-zinc-400 border-[#2a2a31]'
                       }`}
                     >
-                      {s.status === 'active' ? 'Ativa' : s.status === 'expired' ? 'Vencida' : s.status}
+                      {s.status === 'active'
+                        ? 'Ativa'
+                        : s.status === 'expired'
+                          ? 'Vencida'
+                          : s.status === 'pending'
+                            ? 'Aguardando pagamento'
+                            : 'Registrada'}
                     </span>
                   </li>
                 ))}

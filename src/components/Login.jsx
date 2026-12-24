@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Music2, Headphones, Heart, ShoppingBag, Loader2, AlertCircle, WifiOff } from 'lucide-react';
 import api, { ApiError } from '../lib/api';
 
@@ -88,8 +88,14 @@ export default function Login({
       setError('Informe seu nome (ou como quer ser chamado).');
       return;
     }
-    if (String(password || '').length < 8) {
+    // Mínimo de 8 só na criação: no login, senhas antigas mais curtas
+    // precisam poder tentar (quem valida é o servidor).
+    if (mode === 'signup' && String(password || '').length < 8) {
       setError('A senha precisa de pelo menos 8 caracteres.');
+      return;
+    }
+    if (!password) {
+      setError('Informe sua senha.');
       return;
     }
     setError('');
@@ -223,14 +229,14 @@ export default function Login({
 
               {/* Alternador Entrar / Criar conta */}
               <div
-                role="tablist"
+                role="group"
                 aria-label="Entrar ou criar conta"
                 className="grid grid-cols-2 gap-1 bg-[#0d0d10] border border-[#22222a] rounded-xl p-1 mb-5"
               >
                 <button
                   type="button"
-                  role="tab"
-                  aria-selected={mode === 'signin'}
+                  aria-pressed={mode === 'signin'}
+                  disabled={busy}
                   onClick={() => switchMode('signin')}
                   className={`py-2 rounded-lg text-xs font-semibold transition ${
                     mode === 'signin'
@@ -242,8 +248,8 @@ export default function Login({
                 </button>
                 <button
                   type="button"
-                  role="tab"
-                  aria-selected={mode === 'signup'}
+                  aria-pressed={mode === 'signup'}
+                  disabled={busy}
                   onClick={() => switchMode('signup')}
                   className={`py-2 rounded-lg text-xs font-semibold transition ${
                     mode === 'signup'
@@ -270,7 +276,6 @@ export default function Login({
                         setName(e.target.value);
                         clearError();
                       }}
-                      aria-invalid={Boolean(error)}
                       placeholder="Seu nome"
                       maxLength={80}
                       className={`w-full bg-[#0d0d10] border rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none transition ${
@@ -316,15 +321,19 @@ export default function Login({
                       clearError();
                     }}
                     aria-invalid={Boolean(error)}
-                    aria-describedby={error ? 'auth-error' : 'auth-password-hint'}
+                    aria-describedby={
+                      error ? 'auth-error' : mode === 'signup' ? 'auth-password-hint' : undefined
+                    }
                     placeholder="••••••••"
                     className={`w-full bg-[#0d0d10] border rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none transition ${
                       error ? 'border-red-500/60' : 'border-[#27272e] focus:border-purple-500'
                     }`}
                   />
-                  <p id="auth-password-hint" className="text-[10px] text-zinc-500 mt-1">
-                    Mínimo de 8 caracteres.
-                  </p>
+                  {mode === 'signup' && (
+                    <p id="auth-password-hint" className="text-[10px] text-zinc-500 mt-1">
+                      Mínimo de 8 caracteres.
+                    </p>
+                  )}
                 </div>
 
                 {error && (

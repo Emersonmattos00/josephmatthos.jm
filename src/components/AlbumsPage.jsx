@@ -1,7 +1,6 @@
-import React from 'react';
 import { ArrowLeft, Play, Disc3 } from 'lucide-react';
 import TrackTable from './TrackTable';
-import { albumPlaceholder, formatSeconds } from '../utils/format';
+import { albumPlaceholder, formatSeconds, parseDuration } from '../utils/format';
 
 /**
  * Álbuns em grade + visualização de detalhe com as faixas do álbum
@@ -24,7 +23,9 @@ export default function AlbumsPage({
   const publishedAlbums = albums.filter((a) => a.published !== false);
   const coverOf = (album) => album.cover || albumPlaceholder(album.title);
 
-  const album = albums.find((a) => a.id === selectedAlbumId) || null;
+  // Álbum ocultado não abre pelo detalhe (mesmo se estava selecionado
+  // quando o admin o despublicou).
+  const album = publishedAlbums.find((a) => a.id === selectedAlbumId) || null;
   // Relacionamento por albumId (estável em renomeação); fallback ao título
   // para dados locais criados antes de albumId existir.
   const albumTracks = album
@@ -34,12 +35,12 @@ export default function AlbumsPage({
             (t.albumId === album.id || (t.albumId == null && t.album === album.title)) &&
             t.published !== false
         )
-        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+        .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))
     : [];
 
   if (album) {
-    const totalDuration = albumTracks.reduce((sum, t) => sum + (Number(t.duration) || 0), 0);
-    const totalPlays = albumTracks.reduce((sum, t) => sum + (t.plays || 0), 0);
+    const totalDuration = albumTracks.reduce((sum, t) => sum + parseDuration(t.duration), 0);
+    const totalPlays = albumTracks.reduce((sum, t) => sum + (Number(t.plays) || 0), 0);
     const firstTrack = albumTracks[0];
     return (
       <div className="px-4 sm:px-6 lg:px-8 py-6 max-w-6xl mx-auto space-y-6">
@@ -55,6 +56,14 @@ export default function AlbumsPage({
           <img
             src={coverOf(album)}
             alt={`Capa do álbum ${album.title}`}
+            width={192}
+            height={192}
+            decoding="async"
+            onError={(e) => {
+              if (!e.currentTarget.src.startsWith('data:')) {
+                e.currentTarget.src = albumPlaceholder(album.title);
+              }
+            }}
             className="w-40 h-40 sm:w-48 sm:h-48 rounded-xl object-cover shadow-2xl shrink-0"
           />
           <div className="min-w-0 flex-1">
@@ -127,7 +136,16 @@ export default function AlbumsPage({
                 <div className="aspect-square overflow-hidden">
                   <img
                     src={coverOf(album)}
-                    alt={`Capa do álbum ${album.title}`}
+                    alt=""
+                    width={400}
+                    height={400}
+                    loading="lazy"
+                    decoding="async"
+                    onError={(e) => {
+                      if (!e.currentTarget.src.startsWith('data:')) {
+                        e.currentTarget.src = albumPlaceholder(album.title);
+                      }
+                    }}
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                   />
                 </div>

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Play, Heart, ListPlus } from 'lucide-react';
-import { formatSeconds } from '../utils/format';
+import { formatSeconds, parseDuration } from '../utils/format';
 
 const COLUMNS = [
   { key: 'title', label: 'Faixa', align: 'left', sortable: true },
@@ -29,13 +29,15 @@ export default function TrackTable({
 }) {
   const [sort, setSort] = useState({ key: null, dir: 'asc' });
 
-  const sorted = React.useMemo(() => {
+  const sorted = useMemo(() => {
     if (!sort.key) return tracks;
     const factor = sort.dir === 'asc' ? 1 : -1;
     return [...tracks].sort((a, b) => {
-      if (sort.key === 'duration') return (a.duration - b.duration) * factor;
-      if (sort.key === 'plays') return (a.plays - b.plays) * factor;
-      return String(a[sort.key]).localeCompare(String(b[sort.key]), 'pt-BR') * factor;
+      if (sort.key === 'duration')
+        return (parseDuration(a.duration) - parseDuration(b.duration)) * factor;
+      if (sort.key === 'plays')
+        return ((Number(a.plays) || 0) - (Number(b.plays) || 0)) * factor;
+      return String(a[sort.key] ?? '').localeCompare(String(b[sort.key] ?? ''), 'pt-BR') * factor;
     });
   }, [tracks, sort]);
 
@@ -64,7 +66,7 @@ export default function TrackTable({
                     ? sort.dir === 'asc'
                       ? 'ascending'
                       : 'descending'
-                    : 'none'
+                    : undefined
                 }
               >
                 {col.sortable ? (
@@ -72,10 +74,16 @@ export default function TrackTable({
                     type="button"
                     onClick={() => handleSort(col.key)}
                     className="inline-flex items-center gap-1 hover:text-white transition"
-                    aria-label={`Ordenar por ${col.label}`}
+                    aria-label={`Ordenar por ${col.label}${
+                      sort.key === col.key
+                        ? sort.dir === 'asc'
+                          ? ' (crescente; clique para decrescente)'
+                          : ' (decrescente; clique para crescente)'
+                        : ''
+                    }`}
                   >
                     {col.label}
-                    <span className="text-[9px] opacity-70">
+                    <span className="text-[9px] opacity-70" aria-hidden="true">
                       {sort.key === col.key ? (sort.dir === 'asc' ? '▲' : '▼') : '↕'}
                     </span>
                   </button>
@@ -151,8 +159,10 @@ export default function TrackTable({
                     </div>
                   </td>
                   <td className="py-3 px-4 text-zinc-400">{track.album || 'Single'}</td>
-                  <td className="py-3 px-4 text-center text-zinc-400">{track.plays}</td>
-                  <td className="py-3 px-4 text-right text-zinc-400">{formatSeconds(track.duration)}</td>
+                  <td className="py-3 px-4 text-center text-zinc-400">{Number(track.plays) || 0}</td>
+                  <td className="py-3 px-4 text-right text-zinc-400">
+                    {formatSeconds(parseDuration(track.duration))}
+                  </td>
                   <td className="py-3 px-4 text-right">
                     <span className="inline-flex items-center gap-1">
                       {onAddToPlaylist && (

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Plus,
   Pencil,
@@ -15,7 +15,7 @@ import {
   TrendingUp,
   AlertTriangle,
 } from 'lucide-react';
-import { formatPrice, formatDate, formatSeconds, uid } from '../utils/format';
+import { formatPrice, formatDate, formatSeconds, parseDuration, albumPlaceholder } from '../utils/format';
 
 const TABS = [
   { id: 'tracks', label: 'Faixas', icon: ListMusic },
@@ -29,6 +29,20 @@ const CATEGORIES = ['Vestuário', 'Mídia física', 'Impressos', 'Acessórios', 
 const ORDER_STATUSES = ['Pago', 'Enviado', 'Entregue', 'Cancelado'];
 const DURATION_REGEX = /^\d{1,3}:[0-5]\d$/;
 
+/** URL aceitável para áudio/capa/banner: http(s) ou caminho local. Bloqueia
+ *  javascript:, data:text/html etc. vindos de dados salvos/importados. */
+const isSafeUrl = (value) => {
+  const v = String(value || '').trim();
+  if (!v) return true;
+  if (v.startsWith('/') && !v.startsWith('//')) return true;
+  try {
+    const url = new URL(v);
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
 const inputClass =
   'w-full bg-[#0d0d10] border border-[#27272e] focus:border-purple-500 rounded-lg px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none transition';
 
@@ -40,7 +54,11 @@ function Field({ id, label, error, hint, children }) {
         {label}
       </label>
       {children}
-      {hint && !error && <p className="text-[10px] text-zinc-500 mt-1">{hint}</p>}
+      {hint && !error && (
+        <p id={`${id}-hint`} className="text-[10px] text-zinc-500 mt-1">
+          {hint}
+        </p>
+      )}
       {error && (
         <p id={`${id}-error`} role="alert" className="text-[10px] text-red-400 mt-1">
           {error}
@@ -196,11 +214,11 @@ export default function AdminPanel({
   const [tab, setTab] = useState('tracks');
 
   // ---- Estatísticas reais ----
-  const totalPlays = tracks.reduce((sum, t) => sum + (t.plays || 0), 0);
+  const totalPlays = tracks.reduce((sum, t) => sum + (Number(t.plays) || 0), 0);
   const revenue = orders
     .filter((o) => o.status !== 'Cancelado')
-    .reduce((sum, o) => sum + (o.total || 0), 0);
-  const lowStock = products.filter((p) => p.stock <= 3);
+    .reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+  const lowStock = products.filter((p) => Number.isFinite(Number(p.stock)) && Number(p.stock) <= 3);
   const stats = [
     { label: 'Reproduções', value: totalPlays, icon: Headphones },
     { label: 'Faixas', value: tracks.length, icon: ListMusic },
@@ -228,7 +246,7 @@ export default function AdminPanel({
             id: track.id,
             title: track.title,
             album: track.album || '',
-            durationText: formatSeconds(track.duration),
+            durationText: formatSeconds(parseDuration(track.duration)),
             order: track.order ?? 1,
             audioUrl: track.audioUrl || '',
             coverUrl: track.coverUrl || '',
@@ -247,6 +265,16 @@ export default function AdminPanel({
       errors.durationText = 'Use o formato m:ss (ex.: 3:45).';
     const orderNum = Number(trackForm.order);
     if (!Number.isInteger(orderNum) || orderNum < 1) errors.order = 'Ordem deve ser um número a partir de 1.';
+    if (!isSafeUrl(trackForm.audioUrl)) errors.audioUrl = 'Use um endereço http(s) válido.';
+    if (!isSafeUrl(trackForm.coverUrl)) errors.coverUrl = 'Use um endereço http(s) válido.';
+    if (
+      trackForm.album &&
+      tracks.some(
+        (t) => t.id !== trackForm.id && t.album === trackForm.album && Number(t.order) === orderNum
+      )
+    ) {
+      errors.order = 'Já existe uma faixa nesta ordem do álbum.';
+    }
     setTrackErrors(errors);
     if (Object.keys(errors).length) return;
     const [minutes, seconds] = trackForm.durationText.trim().split(':').map(Number);
@@ -289,6 +317,16 @@ export default function AdminPanel({
     const yearNum = Number(albumForm.year);
     if (!Number.isInteger(yearNum) || yearNum < 1900 || yearNum > 2100)
       errors.year = 'Ano entre 1900 e 2100.';
+    if (!isSafeUrl(albumForm.cover)) errors.cover = 'Use um endereço http(s) válido.';
+    if (
+      albums.some(
+        (a) =>
+          a.id !== albumForm.id &&
+          a.title.trim().toLowerCase() === albumForm.title.trim().toLowerCase()
+      )
+    ) {
+      errors.title = 'Já existe um álbum com este título.';
+    }
     setAlbumErrors(errors);
     if (Object.keys(errors).length) return;
     onSaveAlbum(
@@ -327,11 +365,12 @@ export default function AdminPanel({
     const errors = {};
     if (!productForm.name.trim()) errors.name = 'Informe o nome do produto.';
     const price = Number(productForm.price);
-    if (!productForm.price || Number.isNaN(price) || price <= 0)
+    if (!productForm.price || !Number.isFinite(price) || price <= 0)
       errors.price = 'Preço deve ser maior que zero.';
     const stock = Number(productForm.stock);
     if (productForm.stock === '' || Number.isNaN(stock) || stock < 0 || !Number.isInteger(stock))
       errors.stock = 'Estoque deve ser um número inteiro a partir de 0.';
+    if (!isSafeUrl(productForm.imageUrl)) errors.imageUrl = 'Use um endereço http(s) válido.';
     setProductErrors(errors);
     if (Object.keys(errors).length) return;
     onSaveProduct(
@@ -351,7 +390,16 @@ export default function AdminPanel({
 
   const openSiteForm = () => {
     setSiteErrors({});
-    setSiteForm({ ...siteConfig });
+    setSiteForm({
+      artistName: '',
+      heroTitle: '',
+      heroSubtitle: '',
+      bannerUrl: '',
+      aboutTitle: '',
+      aboutText: '',
+      footerText: '',
+      ...siteConfig,
+    });
   };
 
   const submitSiteForm = (e) => {
@@ -359,6 +407,7 @@ export default function AdminPanel({
     const errors = {};
     if (!siteForm.artistName.trim()) errors.artistName = 'Informe o nome do artista.';
     if (!siteForm.heroTitle.trim()) errors.heroTitle = 'Informe o título do banner.';
+    if (!isSafeUrl(siteForm.bannerUrl)) errors.bannerUrl = 'Use um endereço http(s) válido.';
     setSiteErrors(errors);
     if (Object.keys(errors).length) return;
     onUpdateSiteConfig({
@@ -414,7 +463,21 @@ export default function AdminPanel({
               id={`tab-${item.id}`}
               aria-selected={active}
               aria-controls={`panel-${item.id}`}
+              tabIndex={active ? 0 : -1}
               onClick={() => setTab(item.id)}
+              onKeyDown={(e) => {
+                const idx = TABS.findIndex((t) => t.id === item.id);
+                let next = null;
+                if (e.key === 'ArrowRight') next = TABS[(idx + 1) % TABS.length];
+                if (e.key === 'ArrowLeft') next = TABS[(idx - 1 + TABS.length) % TABS.length];
+                if (e.key === 'Home') next = TABS[0];
+                if (e.key === 'End') next = TABS[TABS.length - 1];
+                if (next) {
+                  e.preventDefault();
+                  setTab(next.id);
+                  document.getElementById(`tab-${next.id}`)?.focus();
+                }
+              }}
               className={`inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-xl transition ${
                 active
                   ? 'bg-[#2e1065] text-white'
@@ -466,6 +529,9 @@ export default function AdminPanel({
                       className={inputClass}
                     >
                       <option value="">Sem álbum (single)</option>
+                      {trackForm.album && !albums.some((a) => a.title === trackForm.album) && (
+                        <option value={trackForm.album}>{trackForm.album} (atual)</option>
+                      )}
                       {albums.map((album) => (
                         <option key={album.id} value={album.title}>
                           {album.title}
@@ -499,7 +565,7 @@ export default function AdminPanel({
                   <Field
                     id="track-audio"
                     label="Endereço do áudio (MP3)"
-                    hint="Com MP3 cadastrado o player toca o arquivo real; sem, simula o tempo."
+                    hint="Com MP3 cadastrado o player toca o arquivo real; sem, simula o tempo." error={trackErrors.audioUrl}
                   >
                     <input
                       id="track-audio"
@@ -510,7 +576,7 @@ export default function AdminPanel({
                       className={inputClass}
                     />
                   </Field>
-                  <Field id="track-cover" label="Capa da faixa (URL)">
+                  <Field id="track-cover" label="Capa da faixa (URL)" error={trackErrors.coverUrl}>
                     <input
                       id="track-cover"
                       type="url"
@@ -553,8 +619,10 @@ export default function AdminPanel({
                       )}
                     </td>
                     <td className="py-3 px-4 text-zinc-400">{track.album || 'Single'}</td>
-                    <td className="py-3 px-4 text-zinc-400">{formatSeconds(track.duration)}</td>
-                    <td className="py-3 px-4 text-zinc-400">{track.plays || 0}</td>
+                    <td className="py-3 px-4 text-zinc-400">
+                      {formatSeconds(parseDuration(track.duration))}
+                    </td>
+                    <td className="py-3 px-4 text-zinc-400">{Number(track.plays) || 0}</td>
                     <td className="py-3 px-4">
                       <PublishedBadge published={track.published !== false} />
                     </td>
@@ -619,7 +687,7 @@ export default function AdminPanel({
                       className={inputClass}
                     />
                   </Field>
-                  <Field id="album-cover" label="Capa (URL)" hint="Sem URL, o site gera uma capa com as iniciais.">
+                  <Field id="album-cover" label="Capa (URL)" hint="Sem URL, o site gera uma capa com as iniciais." error={albumErrors.cover}>
                     <input
                       id="album-cover"
                       type="url"
@@ -655,15 +723,30 @@ export default function AdminPanel({
                   <tr key={album.id} className="hover:bg-[#18181d] transition">
                     <td className="py-3 px-4">
                       <img
-                        src={album.cover || ''}
+                        src={album.cover || albumPlaceholder(album.title)}
                         alt=""
+                        width={36}
+                        height={36}
+                        loading="lazy"
+                        decoding="async"
+                        onError={(e) => {
+                          if (!e.currentTarget.src.startsWith('data:')) {
+                            e.currentTarget.src = albumPlaceholder(album.title);
+                          }
+                        }}
                         className="w-9 h-9 rounded-md object-cover bg-[#1f1f26]"
                       />
                     </td>
                     <td className="py-3 px-4 font-medium text-white">{album.title}</td>
                     <td className="py-3 px-4 text-zinc-400">{album.year}</td>
                     <td className="py-3 px-4 text-zinc-400">
-                      {tracks.filter((t) => t.album === album.title).length}
+                      {
+                        tracks.filter(
+                          (t) =>
+                            t.albumId === album.id ||
+                            (t.albumId == null && t.album === album.title)
+                        ).length
+                      }
                     </td>
                     <td className="py-3 px-4">
                       <PublishedBadge published={album.published !== false} />
@@ -724,6 +807,9 @@ export default function AdminPanel({
                       onChange={(e) => setProductForm({ ...productForm, category: e.target.value })}
                       className={inputClass}
                     >
+                      {productForm.category && !CATEGORIES.includes(productForm.category) && (
+                        <option value={productForm.category}>{productForm.category}</option>
+                      )}
                       {CATEGORIES.map((category) => (
                         <option key={category} value={category}>
                           {category}
@@ -756,7 +842,7 @@ export default function AdminPanel({
                       className={inputClass}
                     />
                   </Field>
-                  <Field id="product-image" label="Imagem (URL)" hint="Sem URL, o site gera uma imagem com as iniciais.">
+                  <Field id="product-image" label="Imagem (URL)" hint="Sem URL, o site gera uma imagem com as iniciais." error={productErrors.imageUrl}>
                     <input
                       id="product-image"
                       type="url"
@@ -835,13 +921,15 @@ export default function AdminPanel({
             ) : (
               orders
                 .slice()
-                .sort((a, b) => b.id - a.id)
+                .sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0))
                 .map((order) => (
                   <tr key={order.id} className="hover:bg-[#18181d] transition">
                     <td className="py-3 px-4 font-semibold text-white">#{order.id}</td>
                     <td className="py-3 px-4 text-zinc-300">{order.buyer}</td>
                     <td className="py-3 px-4 text-zinc-400">
-                      {order.items.map((item) => `${item.qty}× ${item.name}`).join(', ')}
+                      {(Array.isArray(order.items) ? order.items : [])
+                        .map((item) => `${item.qty ?? 1}× ${item.name ?? ''}`)
+                        .join(', ')}
                     </td>
                     <td className="py-3 px-4 text-white font-medium">{formatPrice(order.total)}</td>
                     <td className="py-3 px-4 text-zinc-400 whitespace-nowrap">{formatDate(order.date)}</td>
@@ -918,7 +1006,7 @@ export default function AdminPanel({
                       className={inputClass}
                     />
                   </Field>
-                  <Field id="site-banner" label="Banner (URL)">
+                  <Field id="site-banner" label="Banner (URL)" error={siteErrors.bannerUrl}>
                     <input
                       id="site-banner"
                       type="url"

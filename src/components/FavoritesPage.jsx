@@ -1,4 +1,3 @@
-import React from 'react';
 import { Heart } from 'lucide-react';
 import TrackTable from './TrackTable';
 
@@ -8,6 +7,7 @@ import TrackTable from './TrackTable';
  */
 export default function FavoritesPage({
   tracks,
+  albums = [],
   favorites,
   onToggleFavorite,
   onPlayTrack,
@@ -17,7 +17,16 @@ export default function FavoritesPage({
   onTogglePlay,
   onNavigate,
 }) {
-  const favTracks = tracks.filter((t) => favorites.includes(t.id) && t.published !== false);
+  const hiddenAlbumIds = new Set(albums.filter((a) => a.published === false).map((a) => a.id));
+  const hiddenAlbumTitles = new Set(
+    albums.filter((a) => a.published === false).map((a) => a.title)
+  );
+  const favTracks = tracks.filter(
+    (t) =>
+      favorites.includes(t.id) &&
+      t.published !== false &&
+      (t.albumId == null ? !hiddenAlbumTitles.has(t.album) : !hiddenAlbumIds.has(t.albumId))
+  );
 
   return (
     <div className="px-4 sm:px-6 lg:px-8 py-6 max-w-6xl mx-auto">
@@ -28,8 +37,7 @@ export default function FavoritesPage({
         <h1 className="text-lg font-extrabold text-white">Favoritos</h1>
       </div>
       <p className="text-xs text-zinc-400 mb-5">
-        {favTracks.length} {favTracks.length === 1 ? 'faixa salva' : 'faixas salvas'} · salvas
-        neste navegador
+        {favTracks.length} {favTracks.length === 1 ? 'faixa salva' : 'faixas salvas'}
       </p>
 
       {favTracks.length === 0 ? (

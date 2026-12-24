@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Music2,
   Home,
@@ -54,6 +54,19 @@ export default function Layout({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [avatarSrc, setAvatarSrc] = useState(AVATAR_LOCAL);
+  const menuButtonRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const wasMenuOpenRef = useRef(false);
+
+  // Foco vai para a gaveta ao abrir e volta ao botão ao fechar.
+  useEffect(() => {
+    if (menuOpen) {
+      closeButtonRef.current?.focus();
+    } else if (wasMenuOpenRef.current) {
+      menuButtonRef.current?.focus();
+    }
+    wasMenuOpenRef.current = menuOpen;
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -82,7 +95,10 @@ export default function Layout({
       return (
         <img
           src={avatarSrc}
-          alt={artistName}
+          alt=""
+          width={36}
+          height={36}
+          decoding="async"
           onError={() =>
             setAvatarSrc(avatarSrc === AVATAR_LOCAL ? AVATAR_REMOTE : null)
           }
@@ -125,15 +141,11 @@ export default function Layout({
   );
 
   const logo = (variant) => (
-    <div
+    <button
+      type="button"
       onClick={() => navigate('home')}
-      className="p-5 flex items-center gap-2.5 cursor-pointer"
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') navigate('home');
-      }}
-      aria-label={`Início — ${artistName}`}
+      className="p-5 flex items-center gap-2.5 cursor-pointer text-left w-full"
+      aria-label={`Início — ${artistName || 'Joseph Matthos'}`}
     >
       {avatar('w-9 h-9', 'w-4 h-4')}
       <div className="min-w-0 flex-1">
@@ -154,7 +166,7 @@ export default function Layout({
           </span>
         )}
       </div>
-    </div>
+    </button>
   );
 
   // Rodapé do menu: usuário logado vê o e-mail e "Sair" (admin ou ouvinte);
@@ -221,10 +233,12 @@ export default function Layout({
           </div>
         </div>
         <button
+          ref={menuButtonRef}
           type="button"
           onClick={() => setMenuOpen(true)}
           aria-label="Abrir menu de navegação"
           aria-expanded={menuOpen}
+          aria-controls="menu-mobile"
           className="w-9 h-9 rounded-lg flex items-center justify-center text-zinc-300 hover:text-white hover:bg-[#18181c] transition"
         >
           <Menu className="w-5 h-5" aria-hidden="true" />
@@ -251,6 +265,7 @@ export default function Layout({
 
       {/* Gaveta mobile */}
       <aside
+        id="menu-mobile"
         className={`lg:hidden fixed inset-y-0 left-0 z-50 w-64 bg-[#111114] border-r border-[#1f1f24] flex flex-col justify-between transform transition-[transform,visibility] duration-200 ${
           menuOpen ? 'translate-x-0 visible' : '-translate-x-full invisible'
         }`}
@@ -260,6 +275,7 @@ export default function Layout({
           <div className="flex items-center justify-between pr-3">
             {logo('mobile')}
             <button
+              ref={closeButtonRef}
               type="button"
               onClick={() => setMenuOpen(false)}
               aria-label="Fechar menu"

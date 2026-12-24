@@ -1,4 +1,3 @@
-import React from 'react';
 import { Play, Sparkles } from 'lucide-react';
 import TrackTable from './TrackTable';
 import SocialLinks from './SocialLinks';
@@ -22,11 +21,22 @@ export default function Home({
   onNavigate,
   onOpenAlbum,
 }) {
-  const published = tracks.filter((t) => t.published !== false);
   const publishedAlbums = albums.filter((a) => a.published !== false);
-  const topTracks = [...published].sort((a, b) => (b.plays || 0) - (a.plays || 0)).slice(0, 5);
+  // Faixas de álbuns ocultados não aparecem (mesma regra de Faixas/fila).
+  const hiddenAlbumIds = new Set(albums.filter((a) => a.published === false).map((a) => a.id));
+  const hiddenAlbumTitles = new Set(
+    albums.filter((a) => a.published === false).map((a) => a.title)
+  );
+  const published = tracks.filter(
+    (t) =>
+      t.published !== false &&
+      (t.albumId == null ? !hiddenAlbumTitles.has(t.album) : !hiddenAlbumIds.has(t.albumId))
+  );
+  const topTracks = [...published]
+    .sort((a, b) => (Number(b.plays) || 0) - (Number(a.plays) || 0))
+    .slice(0, 5);
   const highlight = published.find((t) => t.featured) || topTracks[0] || null;
-  const totalPlays = published.reduce((sum, t) => sum + (t.plays || 0), 0);
+  const totalPlays = published.reduce((sum, t) => sum + (Number(t.plays) || 0), 0);
   const coverOf = (album) => album.cover || albumPlaceholder(album.title);
 
   return (
@@ -37,6 +47,10 @@ export default function Home({
           <img
             src={siteConfig.bannerUrl}
             alt=""
+            decoding="async"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
             className="absolute inset-0 w-full h-full object-cover"
           />
         ) : (
@@ -137,7 +151,7 @@ export default function Home({
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
           {publishedAlbums.map((album) => {
             const count = published.filter(
-              (t) => t.album === album.title
+              (t) => t.albumId === album.id || (t.albumId == null && t.album === album.title)
             ).length;
             return (
               <button
@@ -150,7 +164,16 @@ export default function Home({
                 <div className="aspect-square overflow-hidden">
                   <img
                     src={coverOf(album)}
-                    alt={`Capa do álbum ${album.title}`}
+                    alt=""
+                    width={400}
+                    height={400}
+                    loading="lazy"
+                    decoding="async"
+                    onError={(e) => {
+                      if (!e.currentTarget.src.startsWith('data:')) {
+                        e.currentTarget.src = albumPlaceholder(album.title);
+                      }
+                    }}
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                   />
                 </div>

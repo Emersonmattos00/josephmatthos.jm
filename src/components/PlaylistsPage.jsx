@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ListPlus,
   Plus,
@@ -12,7 +12,7 @@ import {
   ChevronLeft,
   Music2,
 } from 'lucide-react';
-import { formatSeconds } from '../utils/format';
+import { formatSeconds, parseDuration } from '../utils/format';
 
 /**
  * Playlists do usuário (v2.7.0) — sistema irmão dos Favoritos:
@@ -23,8 +23,6 @@ import { formatSeconds } from '../utils/format';
 export default function PlaylistsPage({
   playlists,
   tracks,
-  favorites,
-  onToggleFavorite,
   onPlayTrack,
   playingTrackId,
   isPlaying,
@@ -57,7 +55,7 @@ export default function PlaylistsPage({
 
   const resolvedTracks = useMemo(() => {
     if (!selected) return [];
-    return selected.trackIds
+    return (selected.trackIds || [])
       .map((id) => trackById.get(id))
       .filter((t) => t && t.published !== false);
   }, [selected, trackById]);
@@ -185,20 +183,39 @@ export default function PlaylistsPage({
                   </span>
                   <button
                     type="button"
-                    onClick={() => onPlayTrack(track)}
-                    aria-label={`Tocar ${track.title}`}
+                    onClick={() =>
+                      playingTrackId === track.id ? onTogglePlay() : onPlayTrack(track, selected)
+                    }
+                    aria-label={
+                      playingTrackId === track.id
+                        ? isPlaying
+                          ? `Pausar ${track.title}`
+                          : `Retomar ${track.title}`
+                        : `Tocar ${track.title}`
+                    }
                     className={`w-7 h-7 rounded-full flex items-center justify-center transition shrink-0 ${
                       playingTrackId === track.id
                         ? 'bg-purple-600'
                         : 'bg-[#1f1f26] group-hover:bg-purple-600'
                     }`}
                   >
-                    <Play className="w-3 h-3 fill-white text-white ml-0.5" aria-hidden="true" />
+                    {playingTrackId === track.id && isPlaying ? (
+                      <Pause className="w-3 h-3 fill-white text-white" aria-hidden="true" />
+                    ) : (
+                      <Play className="w-3 h-3 fill-white text-white ml-0.5" aria-hidden="true" />
+                    )}
                   </button>
                   {getCover?.(track) && (
                     <img
                       src={getCover(track)}
                       alt=""
+                      width={32}
+                      height={32}
+                      loading="lazy"
+                      decoding="async"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
                       className="w-8 h-8 rounded object-cover border border-[#2c2c34] shrink-0"
                     />
                   )}
@@ -209,7 +226,7 @@ export default function PlaylistsPage({
                     <span className="block text-[10px] text-zinc-500 truncate">{track.album}</span>
                   </span>
                   <span className="hidden sm:block text-xs text-zinc-400 tabular-nums shrink-0">
-                    {formatSeconds(track.duration)}
+                    {formatSeconds(parseDuration(track.duration))}
                   </span>
                   <span className="flex items-center shrink-0">
                     <button

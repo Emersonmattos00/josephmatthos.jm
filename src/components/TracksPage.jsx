@@ -1,4 +1,3 @@
-import React from 'react';
 import { Search, X } from 'lucide-react';
 import TrackTable from './TrackTable';
 import { normalizeText } from '../utils/format';
@@ -22,8 +21,12 @@ export default function TracksPage({
   isPlaying,
   onTogglePlay,
 }) {
-  const [query, setQuery] = useLocalStorage('tracksSearch', '');
-  const [availability, setAvailability] = useLocalStorage('tracksAvailability', 'all');
+  const [query, setQuery] = useLocalStorage('tracksSearch', '', {
+    sanitize: (v) => (typeof v === 'string' ? v : ''),
+  });
+  const [availability, setAvailability] = useLocalStorage('tracksAvailability', 'all', {
+    sanitize: (v) => (['all', 'audio', 'simulado'].includes(v) ? v : 'all'),
+  });
 
   // Álbuns ocultados pelo admin escondem suas faixas (por albumId, com
   // fallback ao título para dados locais antigos).
@@ -51,7 +54,7 @@ export default function TracksPage({
   return (
     <div className="px-4 sm:px-6 lg:px-8 py-6 max-w-6xl mx-auto">
       <h1 className="text-lg font-extrabold text-white mb-1">Faixas</h1>
-      <p className="text-xs text-zinc-400 mb-4">
+      <p className="text-xs text-zinc-400 mb-4" aria-live="polite">
         {filtered.length} de {visible.length} faixas
       </p>
 

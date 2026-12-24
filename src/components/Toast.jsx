@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 
 const STYLES = {
@@ -29,17 +29,21 @@ export default function Toast({ toast, playerActive }) {
     return () => clearTimeout(timerRef.current);
   }, [toast]);
 
-  if (!toast) return null;
+  // A região aria-live fica SEMPRE montada: se ela nasce junto com o texto,
+  // leitores de tela frequentemente não anunciam a notificação.
+  if (!toast) {
+    return <div aria-live="polite" className="sr-only" />;
+  }
 
   const { icon: Icon, border, iconClass } = STYLES[toast.type] || STYLES.info;
+  const message = String(toast.message ?? '');
   const text =
-    toast.message.length > MAX_CHARS
-      ? `${toast.message.slice(0, MAX_CHARS).trimEnd()}…`
-      : toast.message;
+    message.length > MAX_CHARS ? `${message.slice(0, MAX_CHARS).trimEnd()}…` : message;
 
   return (
     <div
-      aria-live="polite"
+      aria-live={toast.type === 'error' ? 'assertive' : 'polite'}
+      role={toast.type === 'error' ? 'alert' : 'status'}
       className={`fixed right-4 sm:right-6 z-[70] ${
         // Acima do cartão de player no celular (mais alto) e da barra no desktop.
         playerActive ? 'bottom-[13rem] sm:bottom-24' : 'bottom-6'
@@ -51,7 +55,7 @@ export default function Toast({ toast, playerActive }) {
         <Icon className={`w-4 h-4 shrink-0 ${iconClass}`} aria-hidden="true" />
         <p
           className="text-xs text-white leading-snug break-words"
-          title={toast.message}
+          title={message}
         >
           {text}
         </p>

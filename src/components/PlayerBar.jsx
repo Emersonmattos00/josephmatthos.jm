@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Play,
   Pause,
@@ -21,8 +21,9 @@ import { formatSeconds, parseDuration } from '../utils/format';
  * mostrador da notificação de mídia do sistema (One UI/Spotify).
  */
 const mmss = (total) => {
-  const m = Math.floor(total / 60);
-  const s = Math.floor(total % 60);
+  const safe = Number.isFinite(Number(total)) && Number(total) > 0 ? Number(total) : 0;
+  const m = Math.floor(safe / 60);
+  const s = Math.floor(safe % 60);
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 };
 
@@ -69,8 +70,12 @@ export default function PlayerBar({
   onSelectTrack,
   artistName = 'Joseph Matthos',
 }) {
-  const duration = Math.max(1, Math.round(totalSec));
-  const progress = Math.min(100, (positionSec / duration) * 100);
+  const duration = Math.max(1, Math.round(Number(totalSec)) || 1);
+  const safePosition = Math.min(
+    duration,
+    Math.max(0, Number.isFinite(Number(positionSec)) ? Number(positionSec) : 0)
+  );
+  const progress = Math.min(100, Math.max(0, (safePosition / duration) * 100));
   const barRef = useRef(null);
   const mobileBarRef = useRef(null);
   const [queueOpen, setQueueOpen] = useState(false);
@@ -82,14 +87,22 @@ export default function PlayerBar({
     setCoverOk(true);
   }, [track.coverUrl]);
 
-  // Fecha a fila com a tecla Esc.
+  // Fecha a fila com Esc ou clique fora dela.
+  const queueRef = useRef(null);
   useEffect(() => {
     if (!queueOpen) return undefined;
     const onKey = (e) => {
       if (e.key === 'Escape') setQueueOpen(false);
     };
+    const onPointer = (e) => {
+      if (queueRef.current && !queueRef.current.contains(e.target)) setQueueOpen(false);
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onPointer);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onPointer);
+    };
   }, [queueOpen]);
 
   const seekFromEvent = useCallback(
@@ -97,6 +110,7 @@ export default function PlayerBar({
       const target = el || barRef.current;
       if (!target) return;
       const rect = target.getBoundingClientRect();
+      if (!rect.width) return;
       const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
       onSeek(Math.round(ratio * duration));
     },
@@ -104,16 +118,31 @@ export default function PlayerBar({
   );
 
   const handleProgressKey = (e) => {
-    if (e.key === 'ArrowRight') {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
       e.preventDefault();
-      onSeek(Math.min(duration - 1, positionSec + 5));
-    } else if (e.key === 'ArrowLeft') {
+      onSeek(Math.min(duration - 1, safePosition + 5));
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
       e.preventDefault();
-      onSeek(Math.max(0, positionSec - 5));
+      onSeek(Math.max(0, safePosition - 5));
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      onSeek(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      onSeek(Math.max(0, duration - 1));
+    } else if (e.key === 'PageUp') {
+      e.preventDefault();
+      onSeek(Math.min(duration - 1, safePosition + 30));
+    } else if (e.key === 'PageDown') {
+      e.preventDefault();
+      onSeek(Math.max(0, safePosition - 30));
     }
   };
 
-  const effectiveVolume = muted ? 0 : volume;
+  const safeVolume = Number.isFinite(Number(volume))
+    ? Math.min(1, Math.max(0, Number(volume)))
+    : 0.8;
+  const effectiveVolume = muted ? 0 : safeVolume;
   const VolumeIcon =
     effectiveVolume === 0 ? VolumeX : effectiveVolume < 0.5 ? Volume1 : Volume2;
 
@@ -173,8 +202,8 @@ export default function PlayerBar({
             aria-label="Progresso da faixa"
             aria-valuemin={0}
             aria-valuemax={duration}
-            aria-valuenow={positionSec}
-            aria-valuetext={`${formatSeconds(positionSec)} de ${formatSeconds(duration)}`}
+            aria-valuenow={Math.round(safePosition)}
+            aria-valuetext={`${formatSeconds(safePosition)} de ${formatSeconds(duration)}`}
             onKeyDown={handleProgressKey}
             onClick={(e) => seekFromEvent(e.clientX, mobileBarRef.current)}
             className="relative h-4 flex items-center cursor-pointer mt-3"
@@ -187,7 +216,7 @@ export default function PlayerBar({
             </div>
           </div>
           <div className="flex justify-between text-[11px] text-white/70 tabular-nums mt-0.5">
-            <span>{mmss(positionSec)}</span>
+            <span>{mmss(safePosition)}</span>
             <span>{mmss(duration)}</span>
           </div>
 
@@ -265,8 +294,8 @@ export default function PlayerBar({
             aria-label="Progresso da faixa"
             aria-valuemin={0}
             aria-valuemax={duration}
-            aria-valuenow={positionSec}
-            aria-valuetext={`${formatSeconds(positionSec)} de ${formatSeconds(duration)}`}
+            aria-valuenow={Math.round(safePosition)}
+            aria-valuetext={`${formatSeconds(safePosition)} de ${formatSeconds(duration)}`}
             onKeyDown={handleProgressKey}
             onClick={(e) => seekFromEvent(e.clientX, barRef.current)}
             className="group/pb relative h-4 flex items-center cursor-pointer"
@@ -368,6 +397,12 @@ export default function PlayerBar({
             <img
               src={track.coverUrl}
               alt=""
+              width={40}
+              height={40}
+              decoding="async"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
               className="w-10 h-10 rounded-md object-cover shrink-0"
             />
           ) : (
@@ -387,7 +422,7 @@ export default function PlayerBar({
               </p>
             </div>
             <span className="text-[11px] text-zinc-400 tabular-nums whitespace-nowrap shrink-0">
-              {formatSeconds(positionSec)} / {formatSeconds(duration)}
+              {formatSeconds(safePosition)} / {formatSeconds(duration)}
             </span>
             {isRealAudio && (
               <span className="hidden md:inline-flex items-center text-[10px] text-purple-300 border border-purple-500/40 rounded-full px-2 py-0.5 shrink-0">
@@ -399,35 +434,34 @@ export default function PlayerBar({
           <div className="flex-1 hidden sm:block" aria-hidden="true" />
 
           {/* Fila de reprodução */}
-          <div className="relative shrink-0 hidden sm:block">
+          <div ref={queueRef} className="relative shrink-0 hidden sm:block">
             <button
               type="button"
               onClick={() => setQueueOpen((open) => !open)}
               aria-expanded={queueOpen}
+              aria-haspopup="true"
+              aria-controls="player-queue"
               aria-label="Fila de reprodução"
               className={iconBtn}
             >
               <ListMusic className="w-4 h-4" aria-hidden="true" />
             </button>
             {queueOpen && (
-              <div className="absolute bottom-full right-0 mb-3 w-72 bg-[#1a1a1f] border border-[#2a2a31] rounded-xl shadow-2xl overflow-hidden">
+              <div id="player-queue" className="absolute bottom-full right-0 mb-3 w-72 bg-[#1a1a1f] border border-[#2a2a31] rounded-xl shadow-2xl overflow-hidden">
                 <p className="px-3.5 py-2.5 text-[11px] font-semibold text-zinc-300 border-b border-[#26262d]">
                   Fila — {queue.length} {queue.length === 1 ? 'faixa' : 'faixas'}
                 </p>
-                <div
-                  className="max-h-64 overflow-y-auto py-1"
-                  role="list"
-                  aria-label="Fila de reprodução"
-                >
+                <ul className="max-h-64 overflow-y-auto py-1" aria-label="Fila de reprodução">
                   {queue.map((queueTrack) => {
                     const current = queueTrack.id === track.id;
                     return (
+                      <li key={queueTrack.id}>
                       <button
-                        key={queueTrack.id}
                         type="button"
-                        role="listitem"
+                        aria-current={current ? 'true' : undefined}
                         onClick={() => {
                           if (!current) onSelectTrack(queueTrack.id);
+                          setQueueOpen(false);
                         }}
                         className={`w-full flex items-center gap-2.5 px-3 py-2 text-left transition ${
                           current ? 'bg-[#2e1065]/60' : 'hover:bg-[#222228]'
@@ -452,9 +486,10 @@ export default function PlayerBar({
                           {formatSeconds(parseDuration(queueTrack.duration))}
                         </span>
                       </button>
+                      </li>
                     );
                   })}
-                </div>
+                </ul>
               </div>
             )}
           </div>

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Radio, Play, Pause, SkipForward, Shuffle, Crown, LogIn, X } from 'lucide-react';
 
 /**
@@ -16,13 +15,13 @@ import { Radio, Play, Pause, SkipForward, Shuffle, Crown, LogIn, X } from 'lucid
  */
 export default function RadioPage({
   apiReady,
+  apiChecking = false,
   isLogged,
   isPremium,
   radioState,
   currentTrack,
   coverUrl,
   isPlaying,
-  onTogglePlay,
   onTogglePlayRadio, // play/pause preferindo retomar a rádio
   onStartRadio,
   onReshuffle,
@@ -33,6 +32,19 @@ export default function RadioPage({
   catalogTotal,
 }) {
   const { active, demo, loading, error, denied, queue, pos } = radioState;
+
+  // Enquanto a sonda /api/health não responde, não oferecer a demonstração:
+  // com a API no ar a rádio é premium e o cartão mudaria debaixo do clique.
+  if (apiChecking && !active) {
+    return (
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10" aria-busy="true">
+        <RadioHero total={catalogTotal} />
+        <p className="mt-8 text-sm text-zinc-400" role="status">
+          Verificando o servidor…
+        </p>
+      </section>
+    );
+  }
 
   // ------------------------------------------------------------------
   // Cartões de acesso (apenas com API no ar — sem API é demonstração)
@@ -105,7 +117,7 @@ export default function RadioPage({
       <RadioHero total={queue.length || catalogTotal} onAir={active} demo={demo} />
 
       {error && (
-        <p className="mt-4 rounded-xl border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-200">
+        <p role="alert" className="mt-4 rounded-xl border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-200">
           {error}
         </p>
       )}
@@ -140,6 +152,12 @@ export default function RadioPage({
                 <img
                   src={coverUrl}
                   alt=""
+                  width={64}
+                  height={64}
+                  decoding="async"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
                   className="w-16 h-16 rounded-xl object-cover border border-[#2c2c34]"
                 />
               ) : (
@@ -204,7 +222,18 @@ export default function RadioPage({
                       {t.n}
                     </span>
                     {t.cover ? (
-                      <img src={t.cover} alt="" className="w-8 h-8 rounded object-cover border border-[#2c2c34]" />
+                      <img
+                        src={t.cover}
+                        alt=""
+                        width={32}
+                        height={32}
+                        loading="lazy"
+                        decoding="async"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                        className="w-8 h-8 rounded object-cover border border-[#2c2c34]"
+                      />
                     ) : (
                       <span className="w-8 h-8 rounded bg-[#27272a] shrink-0" />
                     )}
@@ -240,13 +269,9 @@ export default function RadioPage({
               <X className="w-3.5 h-3.5" aria-hidden="true" />
               Sair da rádio
             </button>
-            <button
-              type="button"
-              onClick={onTogglePlay}
-              className="ml-auto text-xs text-zinc-500 hover:text-zinc-300 underline underline-offset-2"
-            >
-              usar controles do player
-            </button>
+            <span className="ml-auto text-xs text-zinc-500">
+              {isPlaying ? 'Tocando — pause pelo botão acima ou pelo player.' : 'Pausado.'}
+            </span>
           </div>
         </div>
       )}
