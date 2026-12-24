@@ -11,6 +11,8 @@
 import { query } from '../db/neon.js';
 
 export const requireRole = (role) => async (req, res, next) => {
+  // Sem authenticate antes, req.user é undefined: 401 em vez de crash 500.
+  if (!req.user?.id) return res.status(401).json({ error: 'Autenticação necessária.' });
   try {
     const { rows } = await query('SELECT role FROM profiles WHERE id = $1', [req.user.id]);
     if (rows[0]?.role !== role) {

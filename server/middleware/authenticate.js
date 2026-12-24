@@ -24,3 +24,21 @@ export async function authenticate(req, res, next) {
   req.session = session.session;
   next();
 }
+
+/**
+ * Sessão opcional (rotas que aceitam visitante, ex.: registro de play):
+ * popula req.user se houver sessão válida; visitante segue como null.
+ * Nunca bloqueia — quem decide o acesso é a rota.
+ */
+export async function optionalAuthenticate(req, res, next) {
+  try {
+    const session = await auth.api.getSession({ headers: req.headers });
+    req.user = session?.user ?? null;
+    req.session = session?.session ?? null;
+  } catch (err) {
+    console.error('[auth] falha ao verificar sessão (opcional):', err.message);
+    req.user = null;
+    req.session = null;
+  }
+  next();
+}
