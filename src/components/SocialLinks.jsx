@@ -99,8 +99,9 @@ function BrandIcon({ network, className }) {
  * e das estatísticas, alinhada à esquerda (pedido do artista: nenhuma outra
  * localização — o widget flutuante lateral foi removido na v2.8.1).
  *
- * Círculos com a cor oficial da marca e glifo branco. O YouTube é exceção:
- * o próprio logotipo (retângulo vermelho + play branco) é o botão.
+ * Círculos com a cor oficial da marca e glifo branco, tamanho 28×28 px
+ * (pedido do artista na v2.8.2). O YouTube é exceção: o próprio logotipo
+ * (retângulo vermelho + play branco) é o botão.
  *
  * Todos os links abrem em nova aba (rel="noopener noreferrer").
  */
@@ -119,11 +120,11 @@ export default function SocialLinks({ className = '' }) {
           aria-label={`Joseph Matthos no ${link.label}`}
           title={`Joseph Matthos no ${link.label}`}
           style={link.bg ? { backgroundColor: link.bg } : undefined}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-white shadow-md border border-white/10 transition duration-200 hover:scale-110 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-full text-white shadow-md border border-white/10 transition duration-200 hover:scale-110 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
         >
           <BrandIcon
             network={link.key}
-            className="w-5 h-5 pointer-events-none"
+            className="w-3.5 h-3.5 pointer-events-none"
           />
         </a>
       ))}
