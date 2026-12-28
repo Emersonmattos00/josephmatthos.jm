@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Layout from './components/Layout';
 import Login from './components/Login';
 import Home from './components/Home';
@@ -25,29 +25,6 @@ import {
 } from './data/mockData';
 
 const PAGES = ['home', 'tracks', 'albums', 'radio', 'favorites', 'playlists', 'store', 'account', 'login', 'admin'];
-
-// ---- Sanitização do estado persistido ----
-// localStorage pode conter formato de build antiga ou valor corrompido;
-// sem isto, um tracks como objeto (não array) derrubava o site inteiro.
-const isRecord = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const sanitizeRecordList = (fallback) => (value) =>
-  Array.isArray(value) ? value.filter(isRecord) : fallback;
-const sanitizeIdList = (value) =>
-  Array.isArray(value)
-    ? Array.from(new Set(value.map(Number).filter((id) => Number.isInteger(id) && id > 0)))
-    : [];
-const sanitizePlaylists = (value) =>
-  Array.isArray(value)
-    ? value
-        .filter((pl) => isRecord(pl) && pl.id != null && typeof pl.name === 'string')
-        .map((pl) => ({ ...pl, trackIds: sanitizeIdList(pl.trackIds) }))
-    : [];
-const sanitizeJournal = (value, fallback) => ({
-  tracks: sanitizeIdList(value?.tracks),
-  albums: sanitizeIdList(value?.albums),
-  products: sanitizeIdList(value?.products),
-  ...(isRecord(value) ? {} : fallback),
-});
 const ADMIN_EMAIL = 'emerson.mattos00@gmail.com';
 /** Tempo mínimo de execução (s) para uma faixa contabilizar 1 reprodução. */
 const MIN_PLAY_SEC = 10;
@@ -90,51 +67,44 @@ export default function App() {
   // ---- Estado persistido (localStorage) ----
   // Sessão de demonstração (modo local, API fora do ar). Com a API no ar o
   // App usa authUser (servidor) e esta cópia é limpa ao entrar/sair.
-  const [legacyUser, setLegacyUser] = useLocalStorage('user', null, {
-    sanitize: (v) => (isRecord(v) && typeof v.email === 'string' ? v : null),
-  });
-  const [page, setPage] = useLocalStorage('page', 'home', {
-    sanitize: (v) => (PAGES.includes(v) ? v : 'home'),
-  });
+  const [legacyUser, setLegacyUser] = useLocalStorage('user', null);
+  const [page, setPage] = useLocalStorage('page', 'home');
   // Catálogo embutido + camada administrativa: em vez de descartar tudo quando
   // CATALOG_VERSION muda (perdia edições do painel), o catálogo novo é
   // incorporado por um "merge" que preserva edições, itens criados pelo admin
   // e exclusões (túmulos). Veja o efeito de incorporação mais abaixo.
-  const [tracks, setTracks] = useLocalStorage('tracks', INITIAL_TRACKS, {
-    sanitize: sanitizeRecordList(INITIAL_TRACKS),
-  });
-  const [albums, setAlbums] = useLocalStorage('albums', INITIAL_ALBUMS, {
-    sanitize: sanitizeRecordList(INITIAL_ALBUMS),
-  });
-  const [products, setProducts] = useLocalStorage('products', INITIAL_PRODUCTS, {
-    sanitize: sanitizeRecordList(INITIAL_PRODUCTS),
-  });
-  const [orders, setOrders] = useLocalStorage('orders', [], { sanitize: sanitizeRecordList([]) });
-  const [favorites, setFavorites] = useLocalStorage('favorites', [], { sanitize: sanitizeIdList });
+  const [tracks, setTracks] = useLocalStorage('tracks', INITIAL_TRACKS);
+  const [albums, setAlbums] = useLocalStorage('albums', INITIAL_ALBUMS);
+  const [products, setProducts] = useLocalStorage('products', INITIAL_PRODUCTS);
+  const [orders, setOrders] = useLocalStorage('orders', []);
+  const [favorites, setFavorites] = useLocalStorage('favorites', []);
   // ---- Playlists (v2.7.0) — irmãs dos favoritos: base local + sync na conta.
   // Shape: [{ id, name, trackIds: [ids em ordem] }] — id numérico quando veio
   // do servidor, 'local-…' enquanto só existe neste navegador.
-  const [playlists, setPlaylists] = useLocalStorage('playlists', [], { sanitize: sanitizePlaylists });
+  const [playlists, setPlaylists] = useLocalStorage('playlists', []);
   // Fila ativa de playlist (contexto de reprodução) e modal "adicionar à playlist".
   const [playingPlaylist, setPlayingPlaylist] = useState(null);
   const [playlistPicker, setPlaylistPicker] = useState(null);
-  const [siteConfig, setSiteConfig] = useLocalStorage('siteConfig', INITIAL_SITE_CONFIG, {
-    sanitize: (v) => ({ ...INITIAL_SITE_CONFIG, ...(isRecord(v) ? v : {}) }),
-  });
+  const [siteConfig, setSiteConfig] = useLocalStorage('siteConfig', INITIAL_SITE_CONFIG);
   // Itens criados no painel (sobrevivem à troca de CATALOG_VERSION).
-  const [adminAdded, setAdminAdded] = useLocalStorage('adminAdded', { tracks: [], albums: [], products: [] }, { sanitize: sanitizeJournal });
+  const [adminAdded, setAdminAdded] = useLocalStorage('adminAdded', { tracks: [], albums: [], products: [] });
   // Itens excluídos pelo admin — impedem que o catálogo novo os recrie.
-  const [tombstones, setTombstones] = useLocalStorage('tombstones', { tracks: [], albums: [], products: [] }, { sanitize: sanitizeJournal });
+  const [tombstones, setTombstones] = useLocalStorage('tombstones', { tracks: [], albums: [], products: [] });
   // Última versão do catálogo incorporada neste navegador.
-  const [seededVersion, setSeededVersion] = useLocalStorage('catalogVersion', '', {
-    sanitize: (v) => (typeof v === 'string' ? v : ''),
-  });
+  const [seededVersion, setSeededVersion] = useLocalStorage('catalogVersion', '');
   const [selectedAlbumId, setSelectedAlbumId] = useState(null);
 
   // ---- Incorporação do catálogo embutido (uma vez por CATALOG_VERSION) ----
-  // Ao mudar a versão no código, os itens novos/renumerados entram SEM apagar
-  // o trabalho do administrador: edições em itens existentes vencem (são mais
-  // recentes), itens criados no painel permanecem e exclusões são respeitadas.
+  // Ao mudar a versão no código, o catálogo NOVO VENCE para os ids que ele
+  // traz — é o BUMP que entrega ao visitante as correções do artista
+  // (endereço do áudio, duração real, título). O comportamento anterior
+  // (cópia antiga do localStorage vencendo) congelava os endereços antigos
+  // para sempre: caminhos corrigidos em versões posteriores respondiam 404
+  // nesses navegadores e o player caía em "Não foi possível carregar o
+  // áudio — modo simulado", sem conserto para quem já havia visitado.
+  // Continuam preservados: itens criados no painel (adminAdded) e exclusões
+  // (túmulos). O BUMP é um lançamento explícito: o conteúdo embutido novo
+  // substitui o antigo em cada id que ele traz.
   const mergedRef = useRef(false);
   useEffect(() => {
     if (mergedRef.current) return;
@@ -145,32 +115,25 @@ export default function App() {
     setTracks((prev) => {
       const stored = unwrapArr(prev);
       const byId = new Map(stored.map((t) => [t.id, t]));
-      const merged = INITIAL_TRACKS.map((t) => byId.get(t.id) || t);
+      // Catálogo novo vence; o que só existe neste navegador (criado no
+      // painel) entra pelo adminAdded abaixo — nunca é perdido pelo bump.
+      const merged = INITIAL_TRACKS.map((t) => t);
       const added = (adminAdded.tracks || []).map((id) => byId.get(id)).filter(Boolean);
-      const seen = new Set(merged.map((item) => item.id));
-      return [...merged, ...added.filter((item) => !seen.has(item.id))].filter(
-        (item) => !(tombstones.tracks || []).includes(item.id)
-      );
+      return [...merged, ...added].filter((t) => !(tombstones.tracks || []).includes(t.id));
     });
     setAlbums((prev) => {
       const stored = unwrapArr(prev);
       const byId = new Map(stored.map((a) => [a.id, a]));
-      const merged = INITIAL_ALBUMS.map((a) => byId.get(a.id) || a);
+      const merged = INITIAL_ALBUMS.map((a) => a);
       const added = (adminAdded.albums || []).map((id) => byId.get(id)).filter(Boolean);
-      const seen = new Set(merged.map((item) => item.id));
-      return [...merged, ...added.filter((item) => !seen.has(item.id))].filter(
-        (item) => !(tombstones.albums || []).includes(item.id)
-      );
+      return [...merged, ...added].filter((a) => !(tombstones.albums || []).includes(a.id));
     });
     setProducts((prev) => {
       const stored = unwrapArr(prev);
       const byId = new Map(stored.map((p) => [p.id, p]));
-      const merged = INITIAL_PRODUCTS.map((p) => byId.get(p.id) || p);
+      const merged = INITIAL_PRODUCTS.map((p) => p);
       const added = (adminAdded.products || []).map((id) => byId.get(id)).filter(Boolean);
-      const seen = new Set(merged.map((item) => item.id));
-      return [...merged, ...added.filter((item) => !seen.has(item.id))].filter(
-        (item) => !(tombstones.products || []).includes(item.id)
-      );
+      return [...merged, ...added].filter((p) => !(tombstones.products || []).includes(p.id));
     });
     setSiteConfig((prev) => {
       const stored =
@@ -214,17 +177,10 @@ export default function App() {
     };
   }, []);
 
-  // Geração da sessão: respostas antigas de /api/me (ex.: refresh disparado
-  // antes do logout) nunca sobrescrevem o estado mais recente.
-  const authGenRef = useRef(0);
-  const authUserRef = useRef(null);
-
   /** Recarrega a sessão no servidor (/api/me): usuário, papel, assinatura. */
   const refreshMe = useCallback(async () => {
-    const gen = (authGenRef.current += 1);
     try {
       const me = await api.me();
-      if (gen !== authGenRef.current) return me;
       setAuthUser(
         me
           ? {
@@ -237,8 +193,7 @@ export default function App() {
       );
       return me;
     } catch {
-      // 401 → visitante; rede/timeout → segue como visitante até a próxima.
-      // Não apaga uma sessão válida por falha transitória de rede.
+      // 401 → visitante; rede/timeout → segue como visitante até a próxima
       return null;
     }
   }, []);
@@ -246,10 +201,6 @@ export default function App() {
   useEffect(() => {
     if (apiStatus === 'ok') refreshMe();
   }, [apiStatus, refreshMe]);
-
-  useEffect(() => {
-    authUserRef.current = authUser;
-  }, [authUser]);
 
   // ---- Player ----
   const [currentTrackId, setCurrentTrackId] = useState(null);
@@ -259,11 +210,8 @@ export default function App() {
   // Repetição em três modos: 'off' | 'all' (fila) | 'one' (faixa atual).
   const [repeatMode, setRepeatMode] = useState('off');
   // Volume e mudo persistidos — a preferência sobrevive ao refresh.
-  const [volume, setVolume] = useLocalStorage('volume', 0.8, {
-    // Fora de 0..1, audio.volume lança IndexSizeError e quebra o efeito.
-    sanitize: (v) => (Number.isFinite(Number(v)) ? Math.min(1, Math.max(0, Number(v))) : 0.8),
-  });
-  const [muted, setMuted] = useLocalStorage('muted', false, { sanitize: (v) => v === true });
+  const [volume, setVolume] = useLocalStorage('volume', 0.8);
+  const [muted, setMuted] = useLocalStorage('muted', false);
   const [audioFailed, setAudioFailed] = useState(false);
   const audioRef = useRef(null);
   /** URL realmente atribuída ao elemento — usada para descartar erros antigos. */
@@ -433,7 +381,6 @@ export default function App() {
     []
   );
 
-
   const playTrackById = useCallback(
     (id) => {
       const track = tracks.find((t) => t.id === id);
@@ -442,29 +389,8 @@ export default function App() {
     [tracks, playTrack]
   );
 
-/** Seleção na fila do player: mantém a posição da rádio coerente. */
-  const selectFromQueue = useCallback(
-    (id) => {
-      const r = radioRef.current;
-      if (r.active) {
-        const pos = r.queue.indexOf(id);
-        if (pos !== -1) setRadio((prev) => ({ ...prev, pos }));
-      }
-      playTrackById(id);
-    },
-[playTrackById]
-  );
-
   const handleSeek = useCallback(
-    (rawSec) => {
-      const audioEl = audioRef.current;
-      const cap =
-        audioEl && Number.isFinite(audioEl.duration) && audioEl.duration > 0
-          ? audioEl.duration
-          : parseDuration(currentTrack?.duration ?? 0) || Infinity;
-      const sec = Number.isFinite(Number(rawSec))
-        ? Math.min(Math.max(0, Number(rawSec)), cap)
-        : 0;
+    (sec) => {
       setPositionSec(sec);
       const audio = audioRef.current;
       if (audio && currentTrack?.audioUrl && !audioFailed) {
@@ -489,10 +415,6 @@ export default function App() {
         if (nextPos < r.queue.length) {
           setRadio((prev) => ({ ...prev, pos: nextPos }));
           playTrackById(r.queue[nextPos]);
-          return;
-        }
-        if (!r.queue.length) {
-          setIsPlaying(false);
           return;
         }
         const fresh = shuffleIds(r.queue);
@@ -541,7 +463,7 @@ export default function App() {
       if (prevPos >= 0) {
         setRadio((prev) => ({ ...prev, pos: prevPos }));
         playTrackById(r.queue[prevPos]);
-      } else if (r.queue.length) {
+      } else {
         const fresh = shuffleIds(r.queue);
         setRadio((prev) => ({ ...prev, queue: fresh, pos: fresh.length - 1 }));
         playTrackById(fresh[fresh.length - 1]);
@@ -564,11 +486,7 @@ export default function App() {
   // ---- Controles da rádio (v2.6.0) ----
   /** Inicia a rádio: sequência do SERVIDOR (assinante) ou demonstração local.
    *  403 PREMIUM_REQUIRED → estado 'denied' (a página mostra a oferta de planos). */
-  const radioStartingRef = useRef(false);
   const startRadio = useCallback(async () => {
-    if (radioStartingRef.current) return; // clique duplo não dispara 2 sequências
-    radioStartingRef.current = true;
-    try {
     setPlayingPlaylist(null); // rádio e playlist não dividem a mesma fila
     setRadio((prev) => ({ ...prev, loading: true, error: null, denied: false }));
     let ids = null;
@@ -590,30 +508,18 @@ export default function App() {
           showToast('Sua sessão expirou — entre novamente para ouvir a rádio.', 'info');
           return;
         }
-        if (err instanceof ApiUnavailableError) {
-          // API caiu agora → híbrido: demonstração local, sem regressão.
-          demo = true;
-        } else {
-          // Erro HTTP do servidor (500 etc.) não vira demonstração: isso
-          // furaria a exclusividade premium sem o servidor autorizar.
-          setRadio((prev) => ({
-            ...prev,
-            loading: false,
-            error: 'Não foi possível iniciar a rádio agora. Tente novamente.',
-          }));
-          return;
-        }
+        // API em pé caiu agora → híbrido: demonstração local, sem regressão.
+        demo = true;
       }
     } else {
       demo = true;
     }
-    if (demo && (!ids || !ids.length)) {
+    if (!ids || !ids.length) {
       ids = playableQueue.filter((t) => t.audioUrl).map((t) => t.id);
+      demo = true;
     }
-    // Interseção com a fila visível (publicadas, álbum visível, com áudio),
-    // sem duplicatas — proteção contra drift servidor × catálogo local.
-    const visibleIds = new Set(playableQueue.filter((t) => t.audioUrl).map((t) => t.id));
-    const valid = Array.from(new Set((ids || []).filter((id) => visibleIds.has(id))));
+    // Interseção com o catálogo local (ids migrados batem; proteção contra drift).
+    const valid = ids.filter((id) => tracks.some((t) => t.id === id && t.audioUrl));
     if (!valid.length) {
       setRadio((prev) => ({
         ...prev,
@@ -626,10 +532,7 @@ export default function App() {
     setRadio({ active: true, demo, queue, pos: 0, loading: false, error: null, denied: false });
     playTrackById(queue[0]);
     setIsPlaying(true);
-    } finally {
-      radioStartingRef.current = false;
-    }
-  }, [apiOn, playableQueue, playTrackById, showToast]);
+  }, [apiOn, playableQueue, tracks, playTrackById, showToast]);
 
   /** Encerra a rádio; a faixa atual segue no player normal. */
   const stopRadio = useCallback(() => {
@@ -712,12 +615,45 @@ export default function App() {
       setTracks((prev) =>
         prev.map((t) => (t.id === currentTrackId ? { ...t, plays: (t.plays || 0) + 1 } : t))
       );
-      // Histórico central (Fase 3): registro no servidor — o visitante também
-      // registra (user_id NULL no schema); falha é silenciosa, o contador
-      // local continua sendo a fonte exibida nesta versão.
-      if (apiOn) api.reportPlay(currentTrackId).catch(() => {});
+      // Contagem GLOBAL (v2.9.0): com a API no ar, o servidor incrementa o
+      // contador no Neon e devolve o total novo — esse número (igual para
+      // todos os visitantes) substitui o incremento local. Falha é
+      // silenciosa: fica o contador local desta sessão.
+      if (apiOn) {
+        api.reportPlay(currentTrackId).then((res) => {
+          const total = Number(res?.plays);
+          if (!Number.isFinite(total)) return;
+          setTracks((prev) =>
+            prev.map((t) => (t.id === currentTrackId ? { ...t, plays: total } : t))
+          );
+        }).catch(() => {});
+      }
     }
   }, [positionSec, currentTrackId, isPlaying, setTracks, apiOn]);
+
+  // Hidratação da contagem global (v2.9.0): API no ar → os totais do Neon
+  // substituem os números locais de plays (SÓ esse campo — edições do painel,
+  // publicações e demais dados locais ficam intactos). Sem API nada acontece
+  // e o contador local por navegador continua como antes.
+  useEffect(() => {
+    if (apiStatus !== 'ok') return;
+    let alive = true;
+    api.fetchAllPlays()
+      .then((rows) => {
+        if (!alive || !Array.isArray(rows)) return;
+        const byId = new Map(rows.map((r) => [Number(r.id), Number(r.plays) || 0]));
+        setTracks((prev) =>
+          prev.map((t) => {
+            const total = byId.get(Number(t.id));
+            return total === undefined ? t : { ...t, plays: total };
+          })
+        );
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [apiStatus, setTracks]);
 
   // Controle do áudio real: define a fonte e sincroniza play/pause num
   // único efeito (antes play() rodava antes do src ser trocado e o
@@ -756,10 +692,7 @@ export default function App() {
 
   // Volume sincronizado com o elemento de áudio.
   useEffect(() => {
-    if (audioRef.current) {
-      const safe = Number.isFinite(Number(volume)) ? Math.min(1, Math.max(0, Number(volume))) : 0.8;
-      audioRef.current.volume = muted ? 0 : safe;
-    }
+    if (audioRef.current) audioRef.current.volume = muted ? 0 : volume;
   }, [volume, muted]);
 
   // Modo simulado: o tempo avança 1s por segundo (sem arquivo de áudio).
@@ -805,8 +738,7 @@ export default function App() {
   // sempre enxergando o estado atual, sem re-registro a cada segundo.
   const msRef = useRef({});
   msRef.current = {
-    play: () => setIsPlaying(true),
-    pause: () => setIsPlaying(false),
+    togglePlay: () => setIsPlaying((p) => !p),
     next: () => goToNext(false),
     prev: goToPrev,
     seek: handleSeek,
@@ -828,10 +760,8 @@ export default function App() {
         /* ação não suportada neste navegador */
       }
     };
-    // play/pause do sistema são comandos absolutos, não toggle: se o
-    // sistema mandar "play" já tocando, alternar pausaria a faixa.
-    set('play', () => get().play());
-    set('pause', () => get().pause());
+    set('play', () => get().togglePlay());
+    set('pause', () => get().togglePlay());
     set('previoustrack', () => get().prev());
     set('nexttrack', () => get().next());
     set('seekbackward', (details) => {
@@ -930,7 +860,6 @@ export default function App() {
   };
   useEffect(() => {
     const onKey = (e) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
       const kb = kbRef.current;
       if (!kb || !kb.active) return;
       const t = e.target;
@@ -939,8 +868,7 @@ export default function App() {
         tag === 'INPUT' ||
         tag === 'TEXTAREA' ||
         tag === 'SELECT' ||
-        t?.isContentEditable ||
-        t?.getAttribute?.('role') === 'slider' // o slider já trata as setas
+        t?.isContentEditable
       ) {
         return;
       }
@@ -964,9 +892,8 @@ export default function App() {
   const handleToggleMute = () => setMuted((m) => !m);
 
   const handleVolumeChange = (value) => {
-    const safe = Number.isFinite(Number(value)) ? Math.min(1, Math.max(0, Number(value))) : 0;
-    setVolume(safe);
-    if (safe > 0) setMuted(false);
+    setVolume(value);
+    if (value > 0) setMuted(false);
   };
 
   // ---- Autenticação ----
@@ -1004,21 +931,16 @@ export default function App() {
     setPlayingPlaylist(null);
     setPlaylistPicker(null);
     setLegacyUser(null);
-    // Invalida refreshes em voo e limpa a sessão já (sem esperar a rede):
-    // um login novo logo em seguida não pode ser apagado pelo finally antigo.
-    authGenRef.current += 1;
-    setAuthUser(null);
-    favSyncedForRef.current = null;
-    plSyncedForRef.current = null;
     if (apiOn) {
-      // Favoritos/playlists da conta não ficam neste navegador: sem isto,
-      // outra conta entrando aqui herdaria (e sincronizaria) os dados da
-      // anterior. Eles voltam do servidor no próximo login.
-      setFavorites([]);
-      setPlaylists([]);
-      api.signOut().catch(() => {
-        showToast('Sessão encerrada neste navegador; o servidor não confirmou a saída.', 'info');
-      });
+      api
+        .signOut()
+        .catch(() => {})
+        .finally(() => {
+          setAuthUser(null);
+          favSyncedForRef.current = null;
+        });
+    } else {
+      setAuthUser(null);
     }
     if (page === 'admin' || page === 'account') setPage('home');
     showToast('Sessão encerrada.', 'info');
@@ -1032,8 +954,8 @@ export default function App() {
   const favSyncedForRef = useRef(null);
 
   const toggleFavorite = (id) => {
-    const has = favoritesRef.current.includes(id);
-    setFavorites((prev) => (has ? prev.filter((f) => f !== id) : [...new Set([...prev, id])]));
+    const has = favorites.includes(id);
+    setFavorites(has ? favorites.filter((f) => f !== id) : [...favorites, id]);
     showToast(has ? 'Removido dos favoritos.' : 'Adicionado aos favoritos!', has ? 'info' : 'success');
     // Persistência real no banco quando há sessão (Fase 3). A cópia local
     // segue como base: offline, o favorito continua funcionando neste
@@ -1064,11 +986,9 @@ export default function App() {
     }
     if (favSyncedForRef.current === authUser.id) return;
     favSyncedForRef.current = authUser.id;
-    const syncUserId = authUser.id;
     (async () => {
       try {
         const serverIds = await api.favorites();
-        if (authUserRef.current?.id !== syncUserId) return; // trocou de conta no meio
         const local = (favoritesRef.current || []).map(Number);
         const union = Array.from(new Set([...serverIds, ...local]));
         const onlyLocal = local.filter((id) => !serverIds.includes(id));
@@ -1082,7 +1002,7 @@ export default function App() {
         }
         if (onlyLocal.length > 0) {
           showToast(
-            `${onlyLocal.length} ${onlyLocal.length === 1 ? 'favorito do navegador sincronizado' : 'favoritos do navegador sincronizados'} na conta.`,
+            `${onlyLocal.length} favorito(s) do navegador sincronizado(s) na conta.`,
             'info'
           );
         }
@@ -1109,19 +1029,14 @@ export default function App() {
   playlistsRef.current = playlists;
   const plSyncedForRef = useRef(null);
 
-  const playlistIsServerId = (id) =>
-    Number.isInteger(Number(id)) && Number(id) > 0 && !String(id).startsWith('local-');
+  const playlistIsServerId = (id) => Number.isInteger(Number(id)) && !String(id).startsWith('local-');
 
   /** Cria playlist (local otimista; servidor troca o id quando confirma).
    *  Devolve o objeto criado para cadeias tipo "criar e adicionar". */
   const createPlaylist = (name) => {
     const trimmed = String(name || '').trim().slice(0, 100);
     if (!trimmed) return null;
-    const local = {
-      id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      name: trimmed,
-      trackIds: [],
-    };
+    const local = { id: `local-${uid(playlistsRef.current)}`, name: trimmed, trackIds: [] };
     setPlaylists((prev) => [...prev, local]);
     showToast(`Playlist "${trimmed}" criada.`, 'success');
     if (apiOn && authUser) {
@@ -1165,9 +1080,7 @@ export default function App() {
     if (playingPlaylist?.id === playlistId) setPlayingPlaylist(null);
     showToast('Playlist excluída.', 'info');
     if (apiOn && authUser && playlistIsServerId(playlistId)) {
-      api.deletePlaylist(playlistId).catch(() => {
-        showToast('Excluída neste navegador — o servidor não confirmou e ela pode voltar ao sincronizar.', 'info');
-      });
+      api.deletePlaylist(playlistId).catch(() => {});
     }
   };
 
@@ -1175,14 +1088,18 @@ export default function App() {
   const addToPlaylist = (playlistId, trackId) => {
     const pl = playlistsRef.current.find((p) => p.id === playlistId);
     const already = Boolean(pl?.trackIds?.includes(trackId));
-    // Já presente → move para o fim (mesma regra do servidor e do toast).
-    const moveToEnd = (ids) => [...ids.filter((t) => t !== trackId), trackId];
     setPlaylists((prev) =>
-      prev.map((p) => (p.id === playlistId ? { ...p, trackIds: moveToEnd(p.trackIds) } : p))
+      prev.map((p) =>
+        p.id === playlistId && !p.trackIds.includes(trackId)
+          ? { ...p, trackIds: [...p.trackIds, trackId] }
+          : p
+      )
     );
     if (playingPlaylist?.id === playlistId) {
       setPlayingPlaylist((prev) =>
-        prev ? { ...prev, trackIds: moveToEnd(prev.trackIds) } : prev
+        prev && !prev.trackIds.includes(trackId)
+          ? { ...prev, trackIds: [...prev.trackIds, trackId] }
+          : prev
       );
     }
     showToast(
@@ -1209,9 +1126,7 @@ export default function App() {
     }
     showToast('Faixa removida da playlist.', 'info');
     if (apiOn && authUser && playlistIsServerId(playlistId)) {
-      api.removeFromPlaylist(playlistId, trackId).catch(() => {
-        showToast('Removida neste navegador — o servidor não confirmou.', 'info');
-      });
+      api.removeFromPlaylist(playlistId, trackId).catch(() => {});
     }
   };
 
@@ -1238,10 +1153,6 @@ export default function App() {
   /** Toca a playlist como fila (ordem salva). Rádio e playlist não dividem a
    *  fila: começar uma encerra a outra, sem toast — troca de contexto. */
   const playPlaylistTracks = (pl) => {
-    if (playingPlaylist?.id === pl.id && currentTrackId) {
-      setIsPlaying((playing) => !playing);
-      return;
-    }
     const resolved = (pl.trackIds || [])
       .map((id) => tracks.find((t) => t.id === id))
       .filter((t) => t && t.published !== false);
@@ -1259,24 +1170,6 @@ export default function App() {
    *  (a fila da playlist fica só quando ela está em reprodução). */
   const playTrackCatalog = (track) => {
     setPlayingPlaylist(null);
-    // Sem isto a rádio continuava "ativa" e a próxima faixa pulava para a
-    // rotação, mesmo o usuário tendo escolhido uma faixa do catálogo.
-    if (radioRef.current.active) setRadio(RADIO_IDLE);
-    playTrack(track);
-  };
-
-  /** Toque dentro do detalhe de uma playlist: mantém a playlist como fila. */
-  const playTrackFromPlaylist = (track, pl) => {
-    if (radioRef.current.active) setRadio(RADIO_IDLE);
-    if (pl) {
-      setPlayingPlaylist({
-        id: pl.id,
-        name: pl.name,
-        trackIds: (pl.trackIds || []).filter((id) =>
-          tracks.some((t) => t.id === id && t.published !== false)
-        ),
-      });
-    }
     playTrack(track);
   };
 
@@ -1290,21 +1183,14 @@ export default function App() {
     }
     if (plSyncedForRef.current === authUser.id) return;
     plSyncedForRef.current = authUser.id;
-    const syncUserId = authUser.id;
     (async () => {
       try {
         const server = await api.playlists(); // [{id, name, tracks}]
-        if (authUserRef.current?.id !== syncUserId) return; // trocou de conta no meio
         const local = playlistsRef.current || [];
-        const consumed = new Set();
+        const serverNames = new Set(server.map((p) => p.name));
         const merged = [];
         for (const sp of server) {
-          // Casa primeiro pelo id do servidor; pelo nome só uma playlist
-          // local ainda não consumida (duplicadas de nome não são descartadas).
-          const localMatch =
-            local.find((l) => l.id === sp.id && !consumed.has(l.id)) ||
-            local.find((l) => l.name === sp.name && !consumed.has(l.id));
-          if (localMatch) consumed.add(localMatch.id);
+          const localMatch = local.find((l) => l.name === sp.name);
           const serverIds = (sp.tracks || []).map(Number);
           const union = localMatch
             ? Array.from(new Set([...serverIds, ...(localMatch.trackIds || [])]))
@@ -1321,7 +1207,7 @@ export default function App() {
             }
           }
         }
-        for (const lo of local.filter((l) => !consumed.has(l.id))) {
+        for (const lo of local.filter((l) => !serverNames.has(l.name))) {
           try {
             const created = await api.createPlaylist(lo.name);
             const newId = created?.playlist?.id;
@@ -1341,13 +1227,7 @@ export default function App() {
             merged.push(lo); // sem servidor para esta — permanece local
           }
         }
-        if (authUserRef.current?.id !== syncUserId) return;
-        // Preserva playlists criadas enquanto a sincronização rodava.
-        const knownIds = new Set(merged.map((pl) => pl.id));
-        const createdMeanwhile = (playlistsRef.current || []).filter(
-          (pl) => !knownIds.has(pl.id) && !consumed.has(pl.id)
-        );
-        setPlaylists([...merged, ...createdMeanwhile]);
+        setPlaylists(merged);
         if (merged.length > 0) {
           showToast('Playlists sincronizadas com sua conta.', 'info');
         }
@@ -1360,9 +1240,7 @@ export default function App() {
   // Poda de órfãos nas playlists: ids que não existem mais no catálogo
   // (faixa excluída ou renumerada em uma nova versão do catálogo).
   useEffect(() => {
-    // Só ids inexistentes: despublicar uma faixa não pode apagá-la das
-    // playlists do usuário (ao republicar, ela volta a aparecer).
-    const valid = new Set(tracks.map((t) => t.id));
+    const valid = new Set(tracks.filter((t) => t.published !== false).map((t) => t.id));
     setPlaylists((prev) => {
       let changed = false;
       const next = prev.map((p) => {
@@ -1383,62 +1261,45 @@ export default function App() {
   // e o id do pedido serão transacionais e únicos no banco de dados.
   const buyingRef = useRef(new Set());
   const buyProduct = (product) => {
-    if (!product || buyingRef.current.has(product.id)) return;
+    if (buyingRef.current.has(product.id)) return;
     const current = products.find((p) => p.id === product.id) || product;
-    const stock = Number(current.stock);
-    const price = Number(current.price);
-    if (!Number.isFinite(stock) || stock <= 0) {
+    if (current.stock <= 0) {
       showToast('Produto esgotado.', 'error');
-      return;
-    }
-    if (!Number.isFinite(price) || price <= 0) {
-      showToast('Produto com preço inválido — compra não registrada.', 'error');
       return;
     }
     buyingRef.current.add(product.id);
     setTimeout(() => buyingRef.current.delete(product.id), 1000);
     setProducts((prev) =>
-      prev.map((p) =>
-        p.id === product.id ? { ...p, stock: Math.max(0, (Number(p.stock) || 0) - 1) } : p
-      )
+      prev.map((p) => (p.id === product.id ? { ...p, stock: Math.max(0, (p.stock ?? 0) - 1) } : p))
     );
-    let orderId = null;
-    setOrders((prev) => {
-      orderId = uid(prev);
-      return [
-        ...prev,
-        {
-          id: orderId,
-          buyer: currentUser?.email || 'visitante',
-          items: [{ productId: current.id, name: current.name, price, qty: 1 }],
-          total: price,
-          date: new Date().toISOString(),
-          status: 'Pago',
-        },
-      ];
-    });
-    showToast(`Pedido #${orderId} confirmado — ${current.name}.`);
+    let orderId = uid(orders);
+    while (orders.some((o) => o.id === orderId)) orderId += 1;
+    const order = {
+      id: orderId,
+      buyer: currentUser?.email || 'visitante',
+      items: [{ productId: product.id, name: product.name, price: product.price, qty: 1 }],
+      total: product.price,
+      date: new Date().toISOString(),
+      status: 'Pago',
+    };
+    setOrders((prev) => [...prev, order]);
+    showToast(`Pedido #${order.id} confirmado — ${product.name}.`);
   };
 
   // ---- CRUD do painel ----
   // Relacionamento faixa→álbum por id: `albumId` é resolvido do título
   // escolhido no formulário; o texto segue para exibição.
   const saveTrack = (data, id) => {
-    const { id: _ignoredId, plays: _ignoredPlays, ...rest } = data || {};
     const payload = {
-      ...rest,
-      albumId: albums.find((a) => a.title === rest.album)?.id ?? null,
+      ...data,
+      albumId: albums.find((a) => a.title === data.album)?.id ?? null,
     };
     if (id) {
-      if (!tracks.some((t) => t.id === id)) {
-        showToast('Faixa não encontrada — nada foi alterado.', 'error');
-        return;
-      }
       setTracks((prev) => prev.map((t) => (t.id === id ? { ...t, ...payload } : t)));
       showToast('Faixa atualizada.');
     } else {
       const newId = uid(tracks);
-      setTracks((prev) => [...prev, { ...payload, id: newId, plays: 0 }]);
+      setTracks((prev) => [...prev, { id: newId, plays: 0, ...payload }]);
       // Journal de criação: o item sobrevive à próxima troca de CATALOG_VERSION.
       setAdminAdded((prev) => ({ ...prev, tracks: [...new Set([...prev.tracks, newId])] }));
       showToast('Faixa adicionada.');
@@ -1448,30 +1309,14 @@ export default function App() {
   const deleteTrack = (track) => {
     setTracks((prev) => prev.filter((t) => t.id !== track.id));
     setFavorites((prev) => prev.filter((f) => f !== track.id));
-    setPlaylists((prev) =>
-      prev.map((pl) => ({ ...pl, trackIds: pl.trackIds.filter((tid) => tid !== track.id) }))
-    );
-    if (playingPlaylist?.trackIds?.includes(track.id)) {
-      setPlayingPlaylist((prev) =>
-        prev ? { ...prev, trackIds: prev.trackIds.filter((tid) => tid !== track.id) } : prev
-      );
-    }
-    if (radioRef.current.queue.includes(track.id)) {
-      setRadio((prev) => ({ ...prev, queue: prev.queue.filter((tid) => tid !== track.id) }));
-    }
     // Túmulo: impede que uma futura versão do catálogo recrie a faixa.
     setTombstones((prev) => ({ ...prev, tracks: [...new Set([...prev.tracks, track.id])] }));
     if (currentTrackId === track.id) closePlayer();
     showToast(`Faixa "${track.title}" excluída.`, 'info');
   };
 
-  const saveAlbum = (rawData, id) => {
-    const { id: _ignoredId, ...data } = rawData || {};
+  const saveAlbum = (data, id) => {
     if (id) {
-      if (!albums.some((a) => a.id === id)) {
-        showToast('Álbum não encontrado — nada foi alterado.', 'error');
-        return;
-      }
       // Renomeação pelo id do álbum (estável); fallback ao título antigo para
       // dados locais criados antes de albumId existir.
       const old = albums.find((a) => a.id === id);
@@ -1486,7 +1331,7 @@ export default function App() {
       showToast('Álbum atualizado.');
     } else {
       const newId = uid(albums);
-      setAlbums((prev) => [...prev, { ...data, id: newId }]);
+      setAlbums((prev) => [...prev, { id: newId, ...data }]);
       setAdminAdded((prev) => ({ ...prev, albums: [...new Set([...prev.albums, newId])] }));
       showToast('Álbum adicionado.');
     }
@@ -1506,18 +1351,13 @@ export default function App() {
     showToast(`Álbum "${album.title}" excluído — as faixas ficaram sem álbum.`, 'info');
   };
 
-  const saveProduct = (rawData, id) => {
-    const { id: _ignoredId, ...data } = rawData || {};
+  const saveProduct = (data, id) => {
     if (id) {
-      if (!products.some((p) => p.id === id)) {
-        showToast('Produto não encontrado — nada foi alterado.', 'error');
-        return;
-      }
       setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, ...data } : p)));
       showToast('Produto atualizado.');
     } else {
       const newId = uid(products);
-      setProducts((prev) => [...prev, { ...data, id: newId }]);
+      setProducts((prev) => [...prev, { id: newId, ...data }]);
       setAdminAdded((prev) => ({ ...prev, products: [...new Set([...prev.products, newId])] }));
       showToast('Produto adicionado.');
     }
@@ -1583,30 +1423,19 @@ export default function App() {
       ref={audioRef}
       hidden
       preload="none"
-      onTimeUpdate={(e) => {
-        // timeupdate dispara ~4×/s e re-renderizava o App inteiro;
-        // 0,25s de granularidade mantém a barra fluida sem esse custo.
-        const t = e.target.currentTime;
-        setPositionSec((prev) => (Math.abs(t - prev) >= 0.25 ? t : prev));
-      }}
+      onTimeUpdate={(e) => setPositionSec(e.target.currentTime)}
       onLoadedMetadata={(e) => {
         const d = e.target.duration;
         setAudioDurationSec(Number.isFinite(d) && d > 0 ? d : null);
       }}
       onEnded={handleEnded}
-      onError={(e) => {
-        if (!currentTrack?.audioUrl) return;
+      onError={() => {
         // Ignora erros de fontes antigas: o usuário pode ter trocado de
-        // faixa antes deste erro assíncrono chegar ao elemento. A fonte
-        // esperada é a do stream (quando ativo) ou a URL pública.
-        const expectedSrc =
-          audioSrcMode === 'stream' && !streamBlocked
-            ? api.streamUrl(currentTrack.id)
-            : currentTrack.audioUrl;
-        if (srcRef.current !== expectedSrc) return;
+        // faixa antes deste erro assíncrono chegar ao elemento.
+        if (!currentTrack?.audioUrl) return;
         // Origem autorizada (/api/stream) falhou (401/403/404/rede) → tenta
         // a URL pública antes de cair no modo simulado.
-        if (expectedSrc !== currentTrack.audioUrl) {
+        if (srcRef.current !== currentTrack.audioUrl) {
           setStreamBlocked(true);
           return;
         }
@@ -1640,10 +1469,7 @@ export default function App() {
   // Fila efetiva para os indicadores do player: playlist em reprodução usa a
   // ordem dela (playlistQueue.tracks é o ARRAY; playlistQueue é o objeto de
   // contexto); sem playlist, a fila geral do catálogo.
-  const radioQueueTracks = radio.active
-    ? radio.queue.map((id) => tracks.find((t) => t.id === id)).filter(Boolean)
-    : null;
-  const effectiveQueue = radioQueueTracks || (playlistQueue ? playlistQueue.tracks : playableQueue);
+  const effectiveQueue = playlistQueue ? playlistQueue.tracks : playableQueue;
   const queueIdx = effectiveQueue.findIndex((t) => t.id === currentTrackId);
   const effectiveLen = effectiveQueue.length;
   const hasNext = radio.active
@@ -1690,13 +1516,13 @@ export default function App() {
         return (
           <RadioPage
             apiReady={apiOn}
-            apiChecking={apiStatus === 'checking'}
             isLogged={isLogged}
             isPremium={isPremiumUser}
             radioState={radio}
             currentTrack={currentTrack}
             coverUrl={playerTrack?.coverUrl || null}
             isPlaying={isPlaying}
+            onTogglePlay={() => setIsPlaying((p) => !p)}
             onTogglePlayRadio={toggleRadioPlayback}
             onStartRadio={startRadio}
             onReshuffle={reshuffleRadio}
@@ -1711,7 +1537,6 @@ export default function App() {
         return (
           <FavoritesPage
             tracks={tracks}
-            albums={albums}
             favorites={favorites}
             onToggleFavorite={toggleFavorite}
             onPlayTrack={playTrackCatalog}
@@ -1727,7 +1552,9 @@ export default function App() {
           <PlaylistsPage
             playlists={playlists}
             tracks={tracks}
-            onPlayTrack={playTrackFromPlaylist}
+            favorites={favorites}
+            onToggleFavorite={toggleFavorite}
+            onPlayTrack={playTrack}
             playingTrackId={currentTrackId}
             isPlaying={isPlaying}
             onTogglePlay={() => setIsPlaying((p) => !p)}
@@ -1759,6 +1586,7 @@ export default function App() {
             user={currentUser}
             apiReady={apiOn}
             tracks={playableQueue}
+            albums={albums}
             onNavigate={navigate}
             showToast={showToast}
           />
@@ -1831,7 +1659,7 @@ export default function App() {
       {playerTrack && (
         <PlayerBar
           track={playerTrack}
-          queue={effectiveQueue}
+          queue={playableQueue}
           isPlaying={isPlaying}
           positionSec={positionSec}
           totalSec={totalSec}
@@ -1853,16 +1681,16 @@ export default function App() {
           muted={muted}
           onVolumeChange={handleVolumeChange}
           onToggleMute={handleToggleMute}
-          onSelectTrack={selectFromQueue}
+          onSelectTrack={playTrackById}
           artistName={siteConfig.artistName || 'Joseph Matthos'}
         />
       )}
 
       <Toast toast={toast} playerActive={Boolean(playerTrack)} />
 
-      {playlistPicker && tracks.some((t) => t.id === playlistPicker) && (
+      {playlistPicker && (
         <PlaylistPicker
-          track={tracks.find((t) => t.id === playlistPicker)}
+          track={tracks.find((t) => t.id === playlistPicker) || null}
           playlists={playlists}
           onPick={(pl) => {
             addToPlaylist(pl.id, playlistPicker);
