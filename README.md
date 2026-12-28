@@ -295,7 +295,7 @@ com MP3 cadastrado, favorita e compra na loja (demonstração).
 Com a API no ar, **Entrar / Criar conta** é real (Better Auth sobre o Neon):
 contas de ouvinte sincronizam favoritos e podem assinar/alugar. O **Painel**
 aparece apenas para quem o servidor marca como `role = 'admin'` em
-`profiles` — promova com `npm run set-admin emerson.mattos00@gmail.com`
+`profiles` — promova com `npm run set-admin xxxxxxx.xxxxx@xxxx.xxx`
 (uma vez, após criar a conta pelo site). Sem API, o login de demonstração
 aceita apenas o e-mail do administrador (`Login.jsx`/`App.jsx`).
 
