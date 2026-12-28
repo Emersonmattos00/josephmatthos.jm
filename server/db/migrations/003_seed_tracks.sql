@@ -1,10 +1,6 @@
--- 003_seed_tracks.sql — sincronizado na auditoria de 2026-12-24
--- Catálogo v2026-12-24-v10 — 433 faixas com IDs preservados (433 com áudio,
--- 0 simuladas, 404 chaves distintas), relacionadas por album_id (chave
--- estrangeira real, fim do relacionamento por texto).
--- Idempotente: INSERT … ON CONFLICT (id) DO UPDATE (reexecutar atualiza as
--- linhas do catálogo; nunca apaga dados). ATENÇÃO: reexecutar sobrescreve
--- edições feitas direto no banco nestas colunas (plays é preservado).
+-- 003_seed_tracks.sql — gerado em 2026-12-28T14:52:02.477Z
+-- Catálogo v2026-12-28-v11 — 433 faixas com IDs preservados,
+-- relacionadas por album_id (chave estrangeira real, fim do relacionamento por texto).
 BEGIN;
 INSERT INTO tracks (id, album_id, title, track_order, duration_seconds, preview_key, audio_key, plays, featured, published) VALUES
   (151, 14, 'Ser Não Ser', 1, 157, NULL, 'mentalidadedeourov1/ser-nao-ser.mp3', 14, true, true),
@@ -440,14 +436,6 @@ INSERT INTO tracks (id, album_id, title, track_order, duration_seconds, preview_
   (522, 38, 'O Elo da Trajetória', 23, 252, NULL, 'oelodatrajetoria/o-elo-da-trajetoria.mp3', 0, false, true),
   (523, 38, 'Nesse Mundo Atual', 24, 243, NULL, 'mentalidadedeourothebest/nesse-mundo-atual-tb.mp3', 0, false, true),
   (524, 38, 'Normal', 25, 217, NULL, 'mentalidadedeourothebest/normal-tb.mp3', 0, false, true)
-ON CONFLICT (id) DO UPDATE SET
-  album_id = EXCLUDED.album_id,
-  title = EXCLUDED.title,
-  track_order = EXCLUDED.track_order,
-  duration_seconds = EXCLUDED.duration_seconds,
-  preview_key = EXCLUDED.preview_key,
-  audio_key = EXCLUDED.audio_key,
-  featured = EXCLUDED.featured,
-  published = EXCLUDED.published;
+;
 SELECT setval(pg_get_serial_sequence('tracks','id'), (SELECT MAX(id) FROM tracks));
 COMMIT;
