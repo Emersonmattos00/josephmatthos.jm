@@ -54,7 +54,9 @@ if (!process.env.PAYMENT_WEBHOOK_SECRET) {
 if (missing.length) {
   console.error('[env] Variáveis ausentes:', missing.join(', '));
   console.error('[env] Copie .env.example para .env e preencha (guia: docs/GUIA-MIGRACAO-NEON.md).');
-  process.exit(1);
+  // Execução direta sem ambiente: não sobe. Importado (serverless): não
+  // derruba a função — /api/health responde degradado e o front usa o local.
+  if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) process.exit(1);
 }
 
 const app = express();
@@ -151,7 +153,10 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Erro interno do servidor.' });
 });
 
-app.listen(PORT, () => {
+// Serverless (Vercel): api/index.js importa este app sem abrir porta.
+// Local (npm run server): execução direta abre a porta.
+const executadoDireto = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href;
+if (executadoDireto) app.listen(PORT, () => {
   console.log(`\nJM Music API no ar em http://localhost:${PORT}`);
   console.log('  Saúde:      GET  /api/health');
   console.log('  Catálogo:   GET  /api/albums · /api/tracks');
@@ -160,3 +165,5 @@ app.listen(PORT, () => {
   console.log('  Sessão:     GET  /api/me (usuário, papel, assinatura ativa)');
   console.log('  Auth:       /api/auth/sign-up · /api/auth/sign-in (Better Auth)\n');
 });
+
+export default app;
