@@ -109,8 +109,17 @@ app.post('/api/auth/recover-owner', rateLimit('sensitive'), express.json({ limit
     return res.status(400).json({ error: 'A nova senha precisa de 8 a 128 caracteres.' });
   }
   try {
-    const { rows } = await query('SELECT id FROM "user" WHERE lower(email) = $1', [adminEmail]);
-    if (!rows[0]) return res.status(404).json({ error: 'Conta do dono não encontrada.' });
+    let { rows } = await query('SELECT id FROM "user" WHERE lower(email) = $1', [adminEmail]);
+    if (!rows[0]) {
+      // Conta ainda não existe no banco: cria já com a nova senha e papel
+      // admin (hook de cadastro promove o ADMIN_EMAIL).
+      await auth.api.signUpEmail({
+        body: { name: 'Emerson Mattos', email: adminEmail, password: newPassword },
+      });
+      ({ rows } = await query('SELECT id FROM "user" WHERE lower(email) = $1', [adminEmail]));
+      if (!rows[0]) return res.status(500).json({ error: 'Não foi possível criar a conta do dono.' });
+      return res.json({ ok: true, created: true });
+    }
     const hashed = await hashPassword(newPassword);
     await query(
       `UPDATE "account" SET password = $2, "updatedAt" = now()
