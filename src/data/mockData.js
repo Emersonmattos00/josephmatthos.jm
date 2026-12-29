@@ -588,16 +588,16 @@ export const INITIAL_TRACKS = [
   makeTrack(524, 'Normal',                               'The Best Of Joseph Matthos', 25, 'mentalidadedeourothebest/normal-tb.mp3', { duration: 217 }),
 
   // Geração de Vidro
-  makeTrack(525, 'Ainda há Sonhos',                      'Geração de Vidro', 1, 'geracaodevidro/amor-frio.mp3', { duration: 183 }),
-  makeTrack(526, 'Eu Não Consigo',                       'Geração de Vidro', 2, 'geracaodevidro/entretenimento.mp3', { duration: 264 }),
-  makeTrack(527, 'A Regua é de Quem?',                   'Geração de Vidro', 3, 'geracaodevidro/feridas-que-ferem.mp3', { duration: 281 }),
-  makeTrack(528, 'Ainda dá Tempo',                       'Geração de Vidro', 4, 'geracaodevidro/geracao-de-vidro.mp3', { duration: 187 }),
-  makeTrack(529, 'Minha Preta',                          'Geração de Vidro', 5, 'geracaodevidro/insignificante.mp3', { duration: 212 }),
-  makeTrack(530, 'Sonho e Durmo',                        'Geração de Vidro', 6, 'geracaodevidro/mentes-em-silencio.mp3', { duration: 194 }),
-  makeTrack(531, 'Sem Elo, Sem Direção',                 'Geração de Vidro', 7, 'geracaodevidro/protagonista.mp3', { duration: 236 }),
-  makeTrack(532, 'Pare de Morrer Vivendo',               'Geração de Vidro', 8, 'geracaodevidro/rei-na-barriga.mp3', { duration: 266 }),
-  makeTrack(533, 'Não Pare de Viver',                    'Geração de Vidros', 9, 'geracaodevidro/validacao-futil.mp3', { duration: 271 }),
-  makeTrack(534, 'O Mundo Virou',                        'Geração de Vidro', 10, 'geracaodevidro/viver-de-aparencias.mp3', { duration: 191 }),
+  makeTrack(525, 'Amor Frio',                            'Geração de Vidro', 1, 'geracaodevidro/amor-frio.mp3', { duration: 183 }),
+  makeTrack(526, 'Entretenimento?',                      'Geração de Vidro', 2, 'geracaodevidro/entretenimento.mp3', { duration: 264 }),
+  makeTrack(527, 'Feridas Que Ferem',                    'Geração de Vidro', 3, 'geracaodevidro/feridas-que-ferem.mp3', { duration: 281 }),
+  makeTrack(528, 'Geração de Vidro',                     'Geração de Vidro', 4, 'geracaodevidro/geracao-de-vidro.mp3', { duration: 187 }),
+  makeTrack(529, 'Insignificante',                       'Geração de Vidro', 5, 'geracaodevidro/insignificante.mp3', { duration: 212 }),
+  makeTrack(530, 'Mentes em Silêncio',                   'Geração de Vidro', 6, 'geracaodevidro/mentes-em-silencio.mp3', { duration: 194 }),
+  makeTrack(531, 'Protagonista?',                        'Geração de Vidro', 7, 'geracaodevidro/protagonista.mp3', { duration: 236 }),
+  makeTrack(532, 'Rei na Barriga',                       'Geração de Vidro', 8, 'geracaodevidro/rei-na-barriga.mp3', { duration: 266 }),
+  makeTrack(533, 'Validação Fútil ',                     'Geração de Vidros', 9, 'geracaodevidro/validacao-futil.mp3', { duration: 271 }),
+  makeTrack(534, 'Viver de Aparências',                  'Geração de Vidro', 10, 'geracaodevidro/viver-de-aparencias.mp3', { duration: 191 }),
 ];
 
 // ------------------------------------------------------------
