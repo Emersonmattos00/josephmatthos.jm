@@ -267,6 +267,14 @@ export const api = {
     return all;
   },
 
+  async adminSyncAudioKeys(tracks) {
+    return request('/api/admin/sync-audio-keys', {
+      method: 'POST',
+      body: { tracks },
+      timeout: 60000,
+    });
+  },
+
   async adminCreateAlbum(data) {
     return request('/api/admin/albums', { method: 'POST', body: data });
   },

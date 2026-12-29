@@ -1443,6 +1443,21 @@ export default function App() {
     return catalogMapRef.current;
   }, []);
 
+  const audioKeysSyncedRef = useRef(false);
+  useEffect(() => {
+    if (!apiOn || !isAdminUser || audioKeysSyncedRef.current) return;
+    audioKeysSyncedRef.current = true;
+    const payload = INITIAL_TRACKS.filter((t) => t.audioUrl).map((t) => ({
+      id: t.id,
+      audioKey: String(t.audioUrl).split('/premium/')[1] || '',
+    })).filter((t) => t.audioKey);
+    api.adminSyncAudioKeys(payload)
+      .then((r) => {
+        if (r?.updated) showToast(`Servidor sincronizado: ${r.updated} faixas ganharam áudio no banco.`);
+      })
+      .catch(() => { audioKeysSyncedRef.current = false; });
+  }, [apiOn, isAdminUser, showToast]);
+
   const adminSync = useCallback(
     async (fn, okMsg) => {
       if (!apiOn || !isAdminUser) return;

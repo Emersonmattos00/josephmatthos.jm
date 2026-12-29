@@ -27,6 +27,29 @@ const validCoverKey = (v) =>
 const validMediaKey = (v, prefix) =>
   v === null || (isSafeObjectKey(v) && !v.startsWith(prefix));
 
+// POST /api/admin/sync-audio-keys { tracks: [{ id, audioKey }] }
+// Preenche audio_key ausente a partir do catálogo embutido (ids preservados
+// no seed). Só completa o que falta — nunca sobrescreve chave existente.
+router.post('/sync-audio-keys', async (req, res, next) => {
+  try {
+    const rows = Array.isArray(req.body?.tracks) ? req.body.tracks.slice(0, 2000) : [];
+    let updated = 0;
+    for (const t of rows) {
+      const id = positiveInt(String(t?.id ?? ''));
+      const key = typeof t?.audioKey === 'string' ? t.audioKey.trim() : '';
+      if (!id || !key || key.length > 500 || key.includes('..') || key.startsWith('/')) continue;
+      const { rowCount } = await query(
+        'UPDATE tracks SET audio_key = $2 WHERE id = $1 AND audio_key IS NULL',
+        [id, key]
+      );
+      updated += rowCount;
+    }
+    res.json({ ok: true, updated });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // GET /api/admin/stats — visão geral
 router.get('/stats', async (req, res, next) => {
   try {
