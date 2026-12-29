@@ -108,7 +108,7 @@ export const api = {
     return request('/api/auth/sign-in/email', {
       method: 'POST',
       body: { email, password },
-      timeout: 30000,
+      timeout: 60000,
     });
   },
 
@@ -116,7 +116,7 @@ export const api = {
     return request('/api/auth/recover-owner', {
       method: 'POST',
       body: { email, token, newPassword },
-      timeout: 30000,
+      timeout: 60000,
     });
   },
 
