@@ -744,6 +744,9 @@ export default function App() {
         req.catch((err) => {
           // AbortError: a troca de faixa interrompeu o play() — não é falha.
           if (err?.name === 'AbortError' || srcRef.current !== url) return;
+          // Stream autorizado falhou → URL pública silenciosamente (o
+          // onError faz o mesmo); erro só se a pública também falhar.
+          if (useStream) { setStreamBlocked(true); return; }
           setAudioFailed(true);
           showToast('Falha ao reproduzir o áudio — faixa em modo simulado.', 'error');
         });
