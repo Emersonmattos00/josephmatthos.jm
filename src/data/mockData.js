@@ -597,7 +597,7 @@ export const INITIAL_TRACKS = [
   makeTrack(531, 'Sem Elo, Sem Direção',                 'Geração de Vidro', 7, 'geracaodevidro/protagonista.mp3', { duration: 236 }),
   makeTrack(532, 'Pare de Morrer Vivendo',               'Geração de Vidro', 8, 'geracaodevidro/rei-na-barriga.mp3', { duration: 266 }),
   makeTrack(533, 'Não Pare de Viver',                    'Geração de Vidros', 9, 'geracaodevidro/validacao-futil.mp3', { duration: 271 }),
-  makeTrack(534, 'O Mundo Virou',                        'Geração de Vidro', 10, 'geracaodevidro/viver-de-aparencia.mp3', { duration: 191 }),
+  makeTrack(534, 'O Mundo Virou',                        'Geração de Vidro', 10, 'geracaodevidro/viver-de-aparencias.mp3', { duration: 191 }),
 ];
 
 // ------------------------------------------------------------
