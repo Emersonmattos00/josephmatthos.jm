@@ -39,10 +39,25 @@ if (process.env.NODE_ENV === 'production' && !process.env.BETTER_AUTH_URL) {
   console.warn('[auth] BETTER_AUTH_URL ausente em produção — usando http://localhost:8787; cookies/origens podem quebrar.');
 }
 
+// Dono do site: conta criada com este e-mail nasce admin (e é promovida
+// no login se já existia como listener). Configurável por ADMIN_EMAIL.
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'emerson.mattos00@gmail.com').trim().toLowerCase();
+const roleFor = (email) => (String(email || '').trim().toLowerCase() === ADMIN_EMAIL ? 'admin' : 'listener');
+
+// Em produção na Vercel, a URL pública é conhecida mesmo sem BETTER_AUTH_URL.
+const publicBaseUrl =
+  process.env.BETTER_AUTH_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : 'http://localhost:8787');
+if (!trustedOrigins.includes(publicBaseUrl) && publicBaseUrl.startsWith('https://')) {
+  trustedOrigins.push(publicBaseUrl);
+}
+
 export const auth = betterAuth({
   database: pool, // Better Auth aceita o Pool do node-postgres diretamente
   secret: process.env.BETTER_AUTH_SECRET,
-  baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:8787',
+  baseURL: publicBaseUrl,
   ...(trustedOrigins.length ? { trustedOrigins } : {}),
   emailAndPassword: {
     enabled: true,
@@ -64,6 +79,18 @@ export const auth = betterAuth({
     cookiePrefix: 'jm',
   },
   databaseHooks: {
+    session: {
+      create: {
+        after: async (session) => {
+          // Conta do dono criada antes desta regra: promove no login.
+          await pool.query(
+            `UPDATE profiles SET role = 'admin'
+              WHERE id = $1 AND lower(email) = $2 AND role <> 'admin'`,
+            [session.userId, ADMIN_EMAIL]
+          );
+        },
+      },
+    },
     user: {
       create: {
         after: async (user) => {
@@ -72,11 +99,12 @@ export const auth = betterAuth({
           // playlists/assinaturas (FK para profiles) de forma silenciosa.
           await pool.query(
             `INSERT INTO profiles (id, email, display_name, role)
-             VALUES ($1, $2, $3, 'listener')
+             VALUES ($1, $2, $3, $4)
              ON CONFLICT (id) DO UPDATE
                SET email = EXCLUDED.email,
-                   display_name = COALESCE(EXCLUDED.display_name, profiles.display_name)`,
-            [user.id, user.email, user.name ?? null]
+                   display_name = COALESCE(EXCLUDED.display_name, profiles.display_name),
+                   role = CASE WHEN EXCLUDED.role = 'admin' THEN 'admin' ELSE profiles.role END`,
+            [user.id, user.email, user.name ?? null, roleFor(user.email)]
           );
         },
       },
