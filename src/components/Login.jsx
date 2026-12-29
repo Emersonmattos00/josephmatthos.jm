@@ -36,6 +36,7 @@ function friendlyAuthError(err, mode) {
   if (err.status === 400) {
     return 'Dados inválidos — confira os campos e tente novamente.';
   }
+  if (typeof err?.payload?.error === 'string' && err.payload.error) return err.payload.error;
   return mode === 'signup'
     ? 'Não foi possível criar a conta agora. Tente novamente.'
     : 'Não foi possível entrar agora. Tente novamente.';

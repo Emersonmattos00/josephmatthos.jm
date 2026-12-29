@@ -92,8 +92,6 @@ app.use(
   ['/api/auth/sign-in', '/api/auth/sign-up'],
   rateLimit('sensitive')
 );
-app.all('/api/auth/*', toNodeHandler(auth));
-
 // Recuperação do dono (sem provedor de e-mail): redefine a senha da conta
 // ADMIN_EMAIL mediante ADMIN_RECOVERY_TOKEN definido nas variáveis da
 // Vercel pelo próprio dono. Sem o token configurado, a rota não existe.
@@ -127,6 +125,8 @@ app.post('/api/auth/recover-owner', rateLimit('sensitive'), express.json({ limit
     res.status(500).json({ error: 'Erro interno do servidor.' });
   }
 });
+
+app.all('/api/auth/*', toNodeHandler(auth));
 
 // ---------------------------------------------------------------------------
 // API pública e autenticada
