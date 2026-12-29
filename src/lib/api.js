@@ -111,6 +111,13 @@ export const api = {
     });
   },
 
+  async recoverOwner({ email, token, newPassword }) {
+    return request('/api/auth/recover-owner', {
+      method: 'POST',
+      body: { email, token, newPassword },
+    });
+  },
+
   async signOut() {
     return request('/api/auth/sign-out', { method: 'POST', body: {} });
   },

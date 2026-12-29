@@ -64,6 +64,7 @@ export default function Login({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [recoveryToken, setRecoveryToken] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [themeSrc, setThemeSrc] = useState(THEME_IMAGE_LOCAL);
@@ -90,7 +91,7 @@ export default function Login({
     }
     // Mínimo de 8 só na criação: no login, senhas antigas mais curtas
     // precisam poder tentar (quem valida é o servidor).
-    if (mode === 'signup' && String(password || '').length < 8) {
+    if ((mode === 'signup' || mode === 'recover') && String(password || '').length < 8) {
       setError('A senha precisa de pelo menos 8 caracteres.');
       return;
     }
@@ -101,7 +102,10 @@ export default function Login({
     setError('');
     setBusy(true);
     try {
-      if (mode === 'signup') {
+      if (mode === 'recover') {
+        await api.recoverOwner({ email: value, token: recoveryToken.trim(), newPassword: password });
+        await api.signIn({ email: value, password });
+      } else if (mode === 'signup') {
         await api.signUp({ name: String(name).trim(), email: value, password });
       } else {
         await api.signIn({ email: value, password });
@@ -218,7 +222,7 @@ export default function Login({
             <>
               <div className="text-center mb-5">
                 <h2 className="text-lg font-bold text-white">
-                  {mode === 'signin' ? 'Entrar na sua conta' : 'Criar sua conta'}
+                  {mode === 'signin' ? 'Entrar na sua conta' : mode === 'recover' ? 'Recuperar acesso do dono' : 'Criar sua conta'}
                 </h2>
                 <p className="text-xs text-zinc-400 mt-1">
                   {mode === 'signin'
@@ -336,6 +340,26 @@ export default function Login({
                   )}
                 </div>
 
+                {mode === 'recover' && (
+                  <div>
+                    <label htmlFor="auth-token" className="block text-xs text-zinc-300 mb-1.5">
+                      Token de recuperação (ADMIN_RECOVERY_TOKEN da Vercel)
+                    </label>
+                    <input
+                      id="auth-token"
+                      type="password"
+                      autoComplete="off"
+                      value={recoveryToken}
+                      onChange={(e) => { setRecoveryToken(e.target.value); clearError(); }}
+                      placeholder="Token definido por você na Vercel"
+                      className="w-full bg-[#0d0d10] border border-[#27272e] focus:border-purple-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none transition"
+                    />
+                    <p className="text-[10px] text-zinc-500 mt-1">
+                      A senha acima passa a ser a nova senha da conta do dono.
+                    </p>
+                  </div>
+                )}
+
                 {error && (
                   <p
                     id="auth-error"
@@ -359,7 +383,18 @@ export default function Login({
                       : 'Entrando…'
                     : mode === 'signup'
                       ? 'Criar conta'
-                      : 'Entrar'}
+                      : mode === 'recover'
+                        ? 'Redefinir senha e entrar'
+                        : 'Entrar'}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => switchMode(mode === 'recover' ? 'signin' : 'recover')}
+                  className="w-full text-center text-[11px] text-zinc-400 hover:text-white transition"
+                >
+                  {mode === 'recover' ? 'Voltar para entrar' : 'Esqueci a senha (dono do site)'}
                 </button>
 
                 {onSkip && (
@@ -432,6 +467,15 @@ export default function Login({
                 <p className="text-[10px] text-zinc-500 text-center">
                   Modo local — contas reais de ouvinte voltam quando a API estiver no ar.
                 </p>
+
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => switchMode(mode === 'recover' ? 'signin' : 'recover')}
+                  className="w-full text-center text-[11px] text-zinc-400 hover:text-white transition"
+                >
+                  {mode === 'recover' ? 'Voltar para entrar' : 'Esqueci a senha (dono do site)'}
+                </button>
 
                 {onSkip && (
                   <button
