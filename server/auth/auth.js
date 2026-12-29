@@ -50,8 +50,15 @@ const publicBaseUrl =
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : 'http://localhost:8787');
-if (!trustedOrigins.includes(publicBaseUrl) && publicBaseUrl.startsWith('https://')) {
-  trustedOrigins.push(publicBaseUrl);
+for (const origin of [
+  publicBaseUrl,
+  'https://josephmatthos.vercel.app',
+  process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
+  process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : null,
+]) {
+  if (origin && origin.startsWith('https://') && !trustedOrigins.includes(origin)) {
+    trustedOrigins.push(origin);
+  }
 }
 
 export const auth = betterAuth({
