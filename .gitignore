@@ -1,7 +1,21 @@
+# Dependências e build
 node_modules/
 dist/
+
+# Ambiente (nunca commitar segredos; o exemplo é a referência)
 .env
 .env.*
 !.env.example
 *.local
+
+# Logs e backups locais
+*.log
+npm-debug.log*
+*.bak
+
+# Sistema operacional / editores
 .DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

@@ -14,7 +14,7 @@ const cover = (file) => `${R2}/assets/img/${file}`;
 // 433 faixas com áudio, 0 simuladas, 38 capas OK.
 // BUMP obrigatório: sem a nova versão, visitantes com cache antigo não
 // receberiam estas correções (o merge preserva as cópias armazenadas).
-export const CATALOG_VERSION = '2026-12-24-v10';
+export const CATALOG_VERSION = '2026-12-29-v11';
 
 const makeTrack = (id, title, album, order, audioPath, opts = {}) => ({
   id,
