@@ -71,6 +71,7 @@ export const INITIAL_ALBUMS = [
   { id: 37, title: 'Ou Não Será?',                   year: 2026, cover: cover('ounaosera.webp'),               featured: false, published: true },
   { id: 34, title: 'O Tempo é Tempo',                year: 2026, cover: cover('otempoetempo.webp'),            featured: true,  published: true },
   { id: 38, title: 'The Best Of Joseph Matthos',     year: 2026, cover: cover('thebestofjosephmatthos.webp'),  featured: true,  published: true },
+  { id: 39, title: 'Geração de Vidro',               year: 2026, cover: cover('geracaodevidro.webp'),          featured: true,  published: true },
 ];
 
 // ------------------------------------------------------------
@@ -585,6 +586,18 @@ export const INITIAL_TRACKS = [
   makeTrack(522, 'O Elo da Trajetória',                  'The Best Of Joseph Matthos', 23, 'oelodatrajetoria/o-elo-da-trajetoria.mp3', { duration: 252 }),
   makeTrack(523, 'Nesse Mundo Atual',                    'The Best Of Joseph Matthos', 24, 'mentalidadedeourothebest/nesse-mundo-atual-tb.mp3', { duration: 243 }),
   makeTrack(524, 'Normal',                               'The Best Of Joseph Matthos', 25, 'mentalidadedeourothebest/normal-tb.mp3', { duration: 217 }),
+
+  // Geração de Vidro
+  makeTrack(525, 'Ainda há Sonhos',                      'Geração de Vidro', 1, 'geracaodevidro/amor-frio.mp3', { duration: 183 }),
+  makeTrack(526, 'Eu Não Consigo',                       'Geração de Vidro', 2, 'geracaodevidro/entretenimento.mp3', { duration: 264 }),
+  makeTrack(527, 'A Regua é de Quem?',                   'Geração de Vidro', 3, 'geracaodevidro/feridas-que-ferem.mp3', { duration: 281 }),
+  makeTrack(528, 'Ainda dá Tempo',                       'Geração de Vidro', 4, 'geracaodevidro/geracao-de-vidro.mp3', { duration: 187 }),
+  makeTrack(529, 'Minha Preta',                          'Geração de Vidro', 5, 'geracaodevidro/insignificante.mp3', { duration: 212 }),
+  makeTrack(530, 'Sonho e Durmo',                        'Geração de Vidro', 6, 'geracaodevidro/mentes-em-silencio.mp3', { duration: 194 }),
+  makeTrack(531, 'Sem Elo, Sem Direção',                 'Geração de Vidro', 7, 'geracaodevidro/protagonista.mp3', { duration: 236 }),
+  makeTrack(532, 'Pare de Morrer Vivendo',               'Geração de Vidro', 8, 'geracaodevidro/rei-na-barriga.mp3', { duration: 266 }),
+  makeTrack(533, 'Não Pare de Viver',                    'Geração de Vidros', 9, 'geracaodevidro/validacao-futil.mp3', { duration: 271 }),
+  makeTrack(534, 'O Mundo Virou',                        'Geração de Vidro', 10, 'geracaodevidro/viver-de-aparencia.mp3', { duration: 191 }),
 ];
 
 // ------------------------------------------------------------
