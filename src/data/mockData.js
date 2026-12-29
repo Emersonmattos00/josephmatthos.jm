@@ -14,7 +14,7 @@ const cover = (file) => `${R2}/assets/img/${file}`;
 // 433 faixas com áudio, 0 simuladas, 38 capas OK.
 // BUMP obrigatório: sem a nova versão, visitantes com cache antigo não
 // receberiam estas correções (o merge preserva as cópias armazenadas).
-export const CATALOG_VERSION = '2026-12-29-v11';
+export const CATALOG_VERSION = '2026-12-29-v12';
 
 const makeTrack = (id, title, album, order, audioPath, opts = {}) => ({
   id,
@@ -596,7 +596,7 @@ export const INITIAL_TRACKS = [
   makeTrack(530, 'Mentes em Silêncio',                   'Geração de Vidro', 6, 'geracaodevidro/mentes-em-silencio.mp3', { duration: 194 }),
   makeTrack(531, 'Protagonista?',                        'Geração de Vidro', 7, 'geracaodevidro/protagonista.mp3', { duration: 236 }),
   makeTrack(532, 'Rei na Barriga',                       'Geração de Vidro', 8, 'geracaodevidro/rei-na-barriga.mp3', { duration: 266 }),
-  makeTrack(533, 'Validação Fútil ',                     'Geração de Vidros', 9, 'geracaodevidro/validacao-futil.mp3', { duration: 271 }),
+  makeTrack(533, 'Validação Fútil', 'Geração de Vidro', 9, 'geracaodevidro/validacao-futil.mp3', { duration: 271 }),
   makeTrack(534, 'Viver de Aparências',                  'Geração de Vidro', 10, 'geracaodevidro/viver-de-aparencias.mp3', { duration: 191 }),
 ];
 
