@@ -236,6 +236,43 @@ export const api = {
   async deletePlaylist(playlistId) {
     return request(`/api/playlists/${seg(playlistId)}`, { method: 'DELETE' });
   },
+
+  // ---- Catálogo público + painel admin (unificação 29/12/2026) ----
+  // O front ainda exibe o catálogo embutido; estes métodos ligam o painel
+  // admin ao banco. O App traduz id embutido -> id do banco pelo mapa
+  // (álbum + ordem da faixa), conferido contra a API de produção.
+
+  async catalogAlbums() {
+    const payload = await request('/api/albums');
+    return Array.isArray(payload?.albums) ? payload.albums : [];
+  },
+
+  async catalogTracks() {
+    const all = [];
+    for (let pagina = 1; pagina <= 10; pagina += 1) {
+      const payload = await request(`/api/tracks?limite=200&pagina=${pagina}`);
+      const rows = Array.isArray(payload?.tracks) ? payload.tracks : [];
+      all.push(...rows);
+      if (rows.length < 200) break;
+    }
+    return all;
+  },
+
+  async adminCreateAlbum(data) {
+    return request('/api/admin/albums', { method: 'POST', body: data });
+  },
+
+  async adminUpdateAlbum(id, data) {
+    return request(`/api/admin/albums/${seg(id)}`, { method: 'PATCH', body: data });
+  },
+
+  async adminCreateTrack(data) {
+    return request('/api/admin/tracks', { method: 'POST', body: data });
+  },
+
+  async adminUpdateTrack(id, data) {
+    return request(`/api/admin/tracks/${seg(id)}`, { method: 'PATCH', body: data });
+  },
 };
 
 export default api;

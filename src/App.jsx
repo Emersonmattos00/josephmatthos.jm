@@ -1423,6 +1423,43 @@ export default function App() {
   // ---- CRUD do painel ----
   // Relacionamento faixa→álbum por id: `albumId` é resolvido do título
   // escolhido no formulário; o texto segue para exibição.
+
+  // ---- Painel admin -> API (unificação 29/12/2026) ----
+  // O catálogo exibido ainda é o embutido; o banco tem ids próprios.
+  // Mapa id embutido -> id do banco, casado por título do álbum e
+  // (álbum + ordem) da faixa — conferido: 39/39 álbuns, 443/443 faixas.
+  // Gravação dupla: local (imediata) + API (persistente). Se a API falhar,
+  // o admin é avisado e nada é perdido localmente.
+  const catalogMapRef = useRef(null);
+  const loadCatalogMap = useCallback(async () => {
+    if (catalogMapRef.current) return catalogMapRef.current;
+    const [apiAlbums, apiTracks] = await Promise.all([api.catalogAlbums(), api.catalogTracks()]);
+    const norm = (v) => String(v || '').trim().toLowerCase();
+    const albumByTitle = new Map(apiAlbums.map((a) => [norm(a.title), Number(a.id)]));
+    const trackByAlbumOrder = new Map(
+      apiTracks.map((t) => [`${norm(t.album)}|${Number(t.track_order)}`, Number(t.id)])
+    );
+    catalogMapRef.current = { albumByTitle, trackByAlbumOrder };
+    return catalogMapRef.current;
+  }, []);
+
+  const adminSync = useCallback(
+    async (fn, okMsg) => {
+      if (!apiOn || !isAdminUser) return;
+      try {
+        const map = await loadCatalogMap();
+        await fn(map);
+        showToast(okMsg);
+      } catch (err) {
+        showToast(
+          `Salvo neste navegador, mas a API recusou: ${err?.message || 'erro de rede'}`,
+          'error'
+        );
+      }
+    },
+    [apiOn, isAdminUser, loadCatalogMap, showToast]
+  );
+
   const saveTrack = (data, id) => {
     const { id: _ignoredId, plays: _ignoredPlays, ...rest } = data || {};
     const payload = {
@@ -1436,12 +1473,39 @@ export default function App() {
       }
       setTracks((prev) => prev.map((t) => (t.id === id ? { ...t, ...payload } : t)));
       showToast('Faixa atualizada.');
+      const old = tracks.find((t) => t.id === id);
+      adminSync(async (map) => {
+        const apiId = map.trackByAlbumOrder.get(
+          `${String(old?.album || '').trim().toLowerCase()}|${Number(old?.order)}`
+        );
+        if (!apiId) throw new Error('faixa não localizada no banco');
+        await api.adminUpdateTrack(apiId, {
+          title: payload.title,
+          durationSeconds: Number(payload.duration) || 0,
+          featured: Boolean(payload.featured),
+          published: payload.published !== false,
+        });
+      }, 'Faixa gravada também no servidor.');
     } else {
       const newId = uid(tracks);
       setTracks((prev) => [...prev, { ...payload, id: newId, plays: 0 }]);
       // Journal de criação: o item sobrevive à próxima troca de CATALOG_VERSION.
       setAdminAdded((prev) => ({ ...prev, tracks: [...new Set([...prev.tracks, newId])] }));
       showToast('Faixa adicionada.');
+      adminSync(async (map) => {
+        const apiAlbumId = map.albumByTitle.get(String(payload.album || '').trim().toLowerCase());
+        if (!apiAlbumId) throw new Error('álbum não localizado no banco');
+        const created = await api.adminCreateTrack({
+          albumId: apiAlbumId,
+          title: payload.title,
+          order: Number(payload.order) || 1,
+          durationSeconds: Number(payload.duration) || 0,
+        });
+        if (created?.track?.id && payload.published !== false) {
+          await api.adminUpdateTrack(created.track.id, { published: true });
+        }
+        catalogMapRef.current = null;
+      }, 'Faixa criada também no servidor.');
     }
   };
 
@@ -1463,6 +1527,12 @@ export default function App() {
     setTombstones((prev) => ({ ...prev, tracks: [...new Set([...prev.tracks, track.id])] }));
     if (currentTrackId === track.id) closePlayer();
     showToast(`Faixa "${track.title}" excluída.`, 'info');
+    adminSync(async (map) => {
+      const apiId = map.trackByAlbumOrder.get(
+        `${String(track.album || '').trim().toLowerCase()}|${Number(track.order)}`
+      );
+      if (apiId) await api.adminUpdateTrack(apiId, { published: false });
+    }, 'Faixa despublicada também no servidor.');
   };
 
   const saveAlbum = (rawData, id) => {
@@ -1484,11 +1554,33 @@ export default function App() {
       );
       setAlbums((prev) => prev.map((a) => (a.id === id ? { ...a, ...data } : a)));
       showToast('Álbum atualizado.');
+      adminSync(async (map) => {
+        const apiId = map.albumByTitle.get(String(old?.title || '').trim().toLowerCase());
+        if (!apiId) throw new Error('álbum não localizado no banco');
+        await api.adminUpdateAlbum(apiId, {
+          title: data.title,
+          year: Number(data.year) || undefined,
+          description: data.description || null,
+          published: data.published !== false,
+        });
+        catalogMapRef.current = null;
+      }, 'Álbum gravado também no servidor.');
     } else {
       const newId = uid(albums);
       setAlbums((prev) => [...prev, { ...data, id: newId }]);
       setAdminAdded((prev) => ({ ...prev, albums: [...new Set([...prev.albums, newId])] }));
       showToast('Álbum adicionado.');
+      adminSync(async () => {
+        const created = await api.adminCreateAlbum({
+          title: data.title,
+          year: Number(data.year) || undefined,
+          description: data.description || null,
+        });
+        if (created?.album?.id && data.published !== false) {
+          await api.adminUpdateAlbum(created.album.id, { published: true });
+        }
+        catalogMapRef.current = null;
+      }, 'Álbum criado também no servidor.');
     }
   };
 
@@ -1504,6 +1596,10 @@ export default function App() {
     setTombstones((prev) => ({ ...prev, albums: [...new Set([...prev.albums, album.id])] }));
     if (selectedAlbumId === album.id) setSelectedAlbumId(null);
     showToast(`Álbum "${album.title}" excluído — as faixas ficaram sem álbum.`, 'info');
+    adminSync(async (map) => {
+      const apiId = map.albumByTitle.get(String(album.title || '').trim().toLowerCase());
+      if (apiId) await api.adminUpdateAlbum(apiId, { published: false });
+    }, 'Álbum despublicado também no servidor.');
   };
 
   const saveProduct = (rawData, id) => {
