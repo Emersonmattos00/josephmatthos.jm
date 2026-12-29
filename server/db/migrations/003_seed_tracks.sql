@@ -435,7 +435,17 @@ INSERT INTO tracks (id, album_id, title, track_order, duration_seconds, preview_
   (521, 38, 'Se Estou Com Você', 22, 246, NULL, 'dilemas/se-estou-com-voce.mp3', 0, false, true),
   (522, 38, 'O Elo da Trajetória', 23, 252, NULL, 'oelodatrajetoria/o-elo-da-trajetoria.mp3', 0, false, true),
   (523, 38, 'Nesse Mundo Atual', 24, 243, NULL, 'mentalidadedeourothebest/nesse-mundo-atual-tb.mp3', 0, false, true),
-  (524, 38, 'Normal', 25, 217, NULL, 'mentalidadedeourothebest/normal-tb.mp3', 0, false, true)
+  (524, 38, 'Normal', 25, 217, NULL, 'mentalidadedeourothebest/normal-tb.mp3', 0, false, true),
+  (525, 39, 'Amor Frio', 1, 316, NULL, 'geracaodevidro/amor-frio.mp3', 0, false, true),
+  (526, 39, 'Entretenimento?', 2, 166, NULL, 'geracaodevidro/entretenimento.mp3', 0, false, true),
+  (527, 39, 'Feridas Que Ferem', 3, 242, NULL, 'geracaodevidro/feridas-que-ferem.mp3', 0, false, true),
+  (528, 39, 'Geração de Vidro', 4, 264, NULL, 'geracaodevidro/geracao-de-vidro.mp3', 0, false, true),
+  (529, 39, 'Insignificante', 5, 224, NULL, 'geracaodevidro/insignificante.mp3', 0, false, true),
+  (530, 39, 'Mentes em Silêncio', 6, 203, NULL, 'geracaodevidro/mentes-em-silencio.mp3', 0, false, true),
+  (531, 39, 'Protagonista?', 7, 200, NULL, 'geracaodevidro/protagonista.mp3', 0, false, true),
+  (532, 39, 'Rei na Barriga', 8, 184, NULL, 'geracaodevidro/rei-na-barriga.mp3', 0, false, true),
+  (533, 39, 'Validação Fútil', 9, 279, NULL, 'geracaodevidro/validacao-futil.mp3', 0, false, true),
+  (534, 39, 'Viver de Aparências', 10, 162, NULL, 'geracaodevidro/vier-de-aparencias.mp3', 0, false, true)
 ;
 SELECT setval(pg_get_serial_sequence('tracks','id'), (SELECT MAX(id) FROM tracks));
 COMMIT;
