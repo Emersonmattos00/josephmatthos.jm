@@ -45,11 +45,14 @@ const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'emerson.mattos00@gmail.com').tr
 const roleFor = (email) => (String(email || '').trim().toLowerCase() === ADMIN_EMAIL ? 'admin' : 'listener');
 
 // Em produção na Vercel, a URL pública é conhecida mesmo sem BETTER_AUTH_URL.
+const validUrl = (v) => {
+  try { const u = new URL(String(v || '').trim()); return ['http:', 'https:'].includes(u.protocol) ? u.origin : null; }
+  catch { return null; }
+};
 const publicBaseUrl =
-  process.env.BETTER_AUTH_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : 'http://localhost:8787');
+  validUrl(process.env.BETTER_AUTH_URL) ||
+  validUrl(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '') ||
+  'https://josephmatthos.vercel.app';
 for (const origin of [
   publicBaseUrl,
   'https://josephmatthos.vercel.app',
