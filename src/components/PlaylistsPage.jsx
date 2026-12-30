@@ -11,6 +11,7 @@ import {
   ArrowDown,
   ChevronLeft,
   Music2,
+  ImagePlus,
 } from 'lucide-react';
 import { formatSeconds, parseDuration } from '../utils/format';
 
@@ -29,6 +30,7 @@ export default function PlaylistsPage({
   onTogglePlay,
   onCreatePlaylist,
   onRenamePlaylist,
+  onSetCover,
   onDeletePlaylist,
   onRemoveTrack,
   onMoveTrack,
@@ -131,6 +133,58 @@ export default function PlaylistsPage({
           {resolvedTracks.length} {resolvedTracks.length === 1 ? 'faixa' : 'faixas'} ·{' '}
           {syncedToServer ? 'salva na sua conta' : 'salva neste navegador'}
         </p>
+
+        <div className="flex flex-wrap items-center gap-4 mb-6">
+          {selected.cover ? (
+            <img src={selected.cover} alt={`Capa da playlist ${selected.name}`} className="w-28 h-28 rounded-2xl object-cover border border-[#2c2c34]" />
+          ) : (
+            <span className="w-28 h-28 rounded-2xl bg-gradient-to-tr from-[#1db954] to-[#169c46] flex items-center justify-center">
+              <Music2 className="w-10 h-10 text-white" aria-hidden="true" />
+            </span>
+          )}
+          <div className="space-y-2">
+            <p className="text-xs font-semibold text-white">Capa da playlist</p>
+            <div className="flex flex-wrap gap-2">
+              <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-200 bg-[#1f1f1f] hover:bg-[#2a2a2a] rounded-full px-3.5 py-1.5 cursor-pointer transition">
+                <ImagePlus className="w-3.5 h-3.5" aria-hidden="true" />
+                {selected.cover ? 'Trocar capa' : 'Adicionar capa'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = '';
+                    if (!file) return;
+                    const img = new Image();
+                    const url = URL.createObjectURL(file);
+                    img.onload = () => {
+                      const size = Math.min(512, Math.max(img.width, img.height));
+                      const canvas = document.createElement('canvas');
+                      canvas.width = size; canvas.height = size;
+                      const ctx = canvas.getContext('2d');
+                      const side = Math.min(img.width, img.height);
+                      ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+                      URL.revokeObjectURL(url);
+                      onSetCover?.(selected.id, canvas.toDataURL('image/jpeg', 0.85));
+                    };
+                    img.src = url;
+                  }}
+                />
+              </label>
+              {selected.cover && (
+                <button
+                  type="button"
+                  onClick={() => onSetCover?.(selected.id, '')}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-300 bg-[#1f1f1f] hover:bg-[#2a2a2a] hover:text-white rounded-full px-3.5 py-1.5 transition"
+                >
+                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> Remover capa
+                </button>
+              )}
+            </div>
+            <p className="text-[11px] text-zinc-500">Imagem quadrada fica melhor, como capa de álbum.</p>
+          </div>
+        </div>
 
         {resolvedTracks.length === 0 ? (
           <div className="bg-[#121215] border border-[#1f1f24] rounded-2xl py-14 text-center">
@@ -400,6 +454,13 @@ export default function PlaylistsPage({
                       className="block text-left w-full"
                       aria-label={`Abrir playlist ${pl.name}`}
                     >
+                      {pl.cover ? (
+                        <img src={pl.cover} alt="" className="w-full aspect-square rounded-xl object-cover border border-[#2c2c34] mb-3" />
+                      ) : (
+                        <span className="w-full aspect-square rounded-xl bg-gradient-to-tr from-[#1db954] to-[#169c46] flex items-center justify-center mb-3">
+                          <Music2 className="w-10 h-10 text-white" aria-hidden="true" />
+                        </span>
+                      )}
                       <span className="block text-sm font-semibold text-white truncate">{pl.name}</span>
                       <span className="block text-[11px] text-zinc-400 mt-0.5">
                         {total} {total === 1 ? 'faixa' : 'faixas'}

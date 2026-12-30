@@ -1258,6 +1258,11 @@ export default function App() {
     return local;
   };
 
+  const setPlaylistCover = (playlistId, cover) => {
+    setPlaylists((prev) => prev.map((p) => (p.id === playlistId ? { ...p, cover: cover || '' } : p)));
+    showToast(cover ? 'Capa da playlist atualizada.' : 'Capa da playlist removida.');
+  };
+
   const renamePlaylist = (playlistId, name) => {
     const trimmed = String(name || '').trim().slice(0, 100);
     if (!trimmed) return;
@@ -2013,6 +2018,7 @@ export default function App() {
             onTogglePlay={() => setIsPlaying((p) => !p)}
             onCreatePlaylist={createPlaylist}
             onRenamePlaylist={renamePlaylist}
+            onSetCover={setPlaylistCover}
             onDeletePlaylist={deletePlaylist}
             onRemoveTrack={removeFromPlaylist}
             onMoveTrack={moveInPlaylist}
