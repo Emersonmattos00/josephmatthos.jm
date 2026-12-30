@@ -598,6 +598,20 @@ export default function App() {
     let ids = null;
     let demo = false;
     if (apiOn) {
+      // Antes de buscar a rotação, o admin sincroniza o catálogo com o
+      // banco (publica/preenche áudio do que falta) — assim álbum novo
+      // entra na rádio sem depender de recarregar a página.
+      if (isAdminUser) {
+        try {
+          const payloadSync = INITIAL_TRACKS.filter((t) => t.audioUrl).map((t) => ({
+            id: t.id, title: t.title, album: t.album, order: t.order,
+            durationSeconds: parseDuration(t.duration),
+            audioKey: String(t.audioUrl).split('/premium/')[1] || '',
+          })).filter((t) => t.audioKey);
+          const r = await api.adminSyncAudioKeys(payloadSync);
+          if (r?.updated) showToast(`Servidor sincronizado: ${r.updated} faixas atualizadas no banco.`);
+        } catch { /* rádio segue com o que o banco já tem */ }
+      }
       try {
         const payload = await api.radio();
         ids = (payload?.ids ?? []).map(Number);
