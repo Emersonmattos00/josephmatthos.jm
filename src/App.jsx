@@ -610,7 +610,7 @@ export default function App() {
           })).filter((t) => t.audioKey);
           const r = await api.adminSyncAudioKeys(payloadSync);
           if (r?.updated) showToast(`Servidor sincronizado: ${r.updated} faixas atualizadas no banco.`);
-        } catch { /* rádio segue com o que o banco já tem */ }
+        } catch (err) { showToast(`Sincronização com o banco falhou: ${err?.message || 'erro desconhecido'}`, 'error'); }
       }
       try {
         const payload = await api.radio();
