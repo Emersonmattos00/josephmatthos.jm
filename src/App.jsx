@@ -1500,42 +1500,25 @@ export default function App() {
   // compras do mesmo produto por 1s. No backend (Fase C) a reserva de estoque
   // e o id do pedido serão transacionais e únicos no banco de dados.
   const buyingRef = useRef(new Set());
-  const buyProduct = (product) => {
+  const buyProduct = async (product) => {
     if (!product || buyingRef.current.has(product.id)) return;
     const current = products.find((p) => p.id === product.id) || product;
-    const stock = Number(current.stock);
-    const price = Number(current.price);
-    if (!Number.isFinite(stock) || stock <= 0) {
-      showToast('Produto esgotado.', 'error');
-      return;
-    }
-    if (!Number.isFinite(price) || price <= 0) {
-      showToast('Produto com preço inválido — compra não registrada.', 'error');
+    if (!(Number(current.stock) > 0)) { showToast('Produto esgotado.', 'error'); return; }
+    if (!authUser) {
+      showToast('Entre na sua conta para finalizar a compra.', 'info');
+      setPage('login');
       return;
     }
     buyingRef.current.add(product.id);
-    setTimeout(() => buyingRef.current.delete(product.id), 1000);
-    setProducts((prev) =>
-      prev.map((p) =>
-        p.id === product.id ? { ...p, stock: Math.max(0, (Number(p.stock) || 0) - 1) } : p
-      )
-    );
-    let orderId = null;
-    setOrders((prev) => {
-      orderId = uid(prev);
-      return [
-        ...prev,
-        {
-          id: orderId,
-          buyer: currentUser?.email || 'visitante',
-          items: [{ productId: current.id, name: current.name, price, qty: 1 }],
-          total: price,
-          date: new Date().toISOString(),
-          status: 'Pago',
-        },
-      ];
-    });
-    showToast(`Pedido #${orderId} confirmado — ${current.name}.`);
+    try {
+      const res = await api.storeCheckout(current.id);
+      if (res?.checkoutUrl) { window.location.href = res.checkoutUrl; return; }
+      showToast(res?.message || 'Checkout indisponível agora — nada foi cobrado.', 'info');
+    } catch (err) {
+      showToast(err?.message || 'Não foi possível abrir o checkout agora.', 'error');
+    } finally {
+      buyingRef.current.delete(product.id);
+    }
   };
 
   // ---- CRUD do painel ----

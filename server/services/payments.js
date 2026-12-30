@@ -45,16 +45,26 @@ function invalid(message) {
 const SITE_URL = process.env.SITE_URL || 'https://josephmatthos.vercel.app';
 
 /** Preço SEMPRE do servidor — o cliente nunca informa valor. */
-export function checkoutPrice({ kind, plan, tier, albumId }) {
+export const STORE_PRODUCTS = {
+  1: { name: 'Camiseta Oficial Joseph Matthos', price: 89.9 },
+  2: { name: 'Vinil O Tempo é Tempo', price: 199.9 },
+  3: { name: 'CD Mentalidade de Ouro Vol. 1', price: 49.9 },
+  4: { name: 'Pôster Autografado', price: 39.9 },
+  5: { name: 'Caneca Poética', price: 44.9 },
+  6: { name: 'Moletom Sessões', price: 189.9 },
+};
+
+export function checkoutPrice({ kind, plan, tier, albumId, productId }) {
+  if (kind === 'store') return STORE_PRODUCTS[productId]?.price ?? null;
   if (kind === 'subscription') return PLANS[plan]?.price ?? null;
   const t = RENTAL_TIERS.find((x) => x.id === tier);
   if (!t) return null;
   return albumId ? t.albumPrice : t.trackPrice;
 }
 
-export async function createCheckout({ kind, userId, plan, tier, trackId, albumId }) {
+export async function createCheckout({ kind, userId, plan, tier, trackId, albumId, productId }) {
   const token = process.env.MP_ACCESS_TOKEN;
-  const price = checkoutPrice({ kind, plan, tier, albumId });
+  const price = checkoutPrice({ kind, plan, tier, albumId, productId });
   if (!price) throw invalid('Item de checkout inválido.');
   if (!token) {
     return {
@@ -69,8 +79,10 @@ export async function createCheckout({ kind, userId, plan, tier, trackId, albumI
   const title =
     kind === 'subscription'
       ? `Joseph Matthos — ${PLANS[plan].label}`
-      : `Joseph Matthos — Aluguel ${albumId ? 'de álbum' : 'de música'} (${tier})`;
-  const externalReference = JSON.stringify({ kind, userId, plan, tier, trackId, albumId });
+      : kind === 'store'
+        ? `Joseph Matthos — ${STORE_PRODUCTS[productId].name}`
+        : `Joseph Matthos — Aluguel ${albumId ? 'de álbum' : 'de música'} (${tier})`;
+  const externalReference = JSON.stringify({ kind, userId, plan, tier, trackId, albumId, productId });
   const res = await fetch('https://api.mercadopago.com/checkout/preferences', {
     method: 'POST',
     headers: {

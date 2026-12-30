@@ -213,6 +213,10 @@ export const api = {
    * SERVIDOR) de todas as faixas publicadas com áudio. Exclusiva para
    * assinantes ativos — 403 PREMIUM_REQUIRED sem direito; 401 sem sessão.
    */
+  async storeCheckout(productId) {
+    return request('/api/store/checkout', { method: 'POST', body: { productId }, timeout: 30000 });
+  },
+
   async radio() {
     return request('/api/radio', { timeout: 10000 });
   },

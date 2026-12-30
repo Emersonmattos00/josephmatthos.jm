@@ -35,6 +35,7 @@ import favoritesRouter from './routes/favorites.js';
 import playlistsRouter from './routes/playlists.js';
 import subscriptionsRouter from './routes/subscriptions.js';
 import rentalsRouter from './routes/rentals.js';
+import storeRouter from './routes/store.js';
 import adminRouter from './routes/admin.js';
 import webhooksRouter from './routes/webhooks.js';
 
@@ -169,6 +170,7 @@ api.use('/favorites', favoritesRouter);
 api.use('/playlists', playlistsRouter);
 api.use('/subscriptions', subscriptionsRouter);
 api.use('/rentals', rentalsRouter);
+api.use('/store', storeRouter);
 api.use('/admin', adminRouter);
 
 app.use('/api', api);
