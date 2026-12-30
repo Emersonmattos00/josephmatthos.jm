@@ -796,10 +796,16 @@ export default function App() {
         artist: currentTrack.album ? `${artist} • ${currentTrack.album}` : artist,
         album: currentTrack.album || '',
         artwork: [
-          {
-            src: coverFor(currentTrack) || album?.cover || `${window.location.origin}/avatar.webp`,
-            sizes: '512x512',
-          },
+          ...(coverFor(currentTrack) || album?.cover
+            ? [
+                {
+                  src: coverFor(currentTrack) || album.cover,
+                  sizes: '1024x1024',
+                  type: 'image/webp',
+                },
+              ]
+            : []),
+          { src: `${window.location.origin}/avatar.webp`, sizes: '512x512', type: 'image/webp' },
         ],
       });
       navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
