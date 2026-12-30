@@ -1873,8 +1873,8 @@ export default function App() {
           onAuthSuccess={handleAuthSuccess}
           onSkip={() => setPage('home')}
           artistName={siteConfig.artistName}
-          apiReady={apiOn}
-          apiChecking={apiStatus === 'checking'}
+          apiReady
+          apiChecking={false}
         />
         <Toast toast={toast} playerActive={false} />
       </>
