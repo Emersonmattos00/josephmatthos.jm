@@ -797,7 +797,7 @@ export default function App() {
         album: currentTrack.album || '',
         artwork: [
           {
-            src: album?.cover || `${window.location.origin}/avatar.webp`,
+            src: coverFor(currentTrack) || album?.cover || `${window.location.origin}/avatar.webp`,
             sizes: '512x512',
           },
         ],
@@ -832,7 +832,7 @@ export default function App() {
       });
     } catch { /* navegador sem suporte completo */ }
     return undefined;
-  }, [currentTrack, isPlaying, albums, siteConfig.artistName, goToNext, goToPrev, handleSeek]);
+  }, [currentTrack, isPlaying, albums, siteConfig.artistName, goToNext, goToPrev, handleSeek, coverFor]);
 
   // Volume sincronizado com o elemento de áudio.
   useEffect(() => {
