@@ -714,7 +714,7 @@ export default function App() {
   const upcomingRadio = useMemo(() => {
     if (!radio.active) return [];
     return radio.queue
-      .slice(radio.pos + 1, radio.pos + 6)
+      .slice(radio.pos + 1)
       .map((id, i) => {
         const t = tracks.find((x) => x.id === id);
         if (!t) return null;
