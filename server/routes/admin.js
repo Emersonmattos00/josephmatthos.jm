@@ -32,40 +32,36 @@ const validMediaKey = (v, prefix) =>
 // no seed). Só completa o que falta — nunca sobrescreve chave existente.
 router.post('/sync-audio-keys', async (req, res, next) => {
   try {
-    const rows = Array.isArray(req.body?.tracks) ? req.body.tracks.slice(0, 2000) : [];
-    let updated = 0;
-    for (const t of rows) {
-      const id = positiveInt(String(t?.id ?? ''));
-      const key = typeof t?.audioKey === 'string' ? t.audioKey.trim() : '';
-      if (!id || !key || key.length > 500 || key.includes('..') || key.startsWith('/')) continue;
-      const { rowCount } = await query(
-        'UPDATE tracks SET audio_key = $2 WHERE id = $1 AND audio_key IS NULL',
-        [id, key]
-      );
-      updated += rowCount;
-      // Faixa nova do catálogo que ainda não existe no banco (ex.: álbum
-      // adicionado depois do seed): insere com o mesmo id, publicada.
-      if (rowCount === 0 && t?.title && t?.album) {
-        const { rows: alb } = await query(
-          'SELECT id FROM albums WHERE lower(title) = lower($1) LIMIT 1',
-          [String(t.album).slice(0, 200)]
-        );
-        if (alb[0]) {
-          const ins = await query(
-            `INSERT INTO tracks (id, album_id, title, track_order, duration_seconds, audio_key, published)
-             VALUES ($1, $2, $3, $4, $5, $6, TRUE)
-             ON CONFLICT (album_id, track_order) DO UPDATE
-               SET published = TRUE,
-                   audio_key = COALESCE(tracks.audio_key, EXCLUDED.audio_key),
-                   title = EXCLUDED.title`,
-            [id, alb[0].id, String(t.title).slice(0, 200), Number(t.order) || 0,
-             Number(t.durationSeconds) || 0, key]
-          );
-          updated += ins.rowCount;
-        }
-      }
-    }
-    res.json({ ok: true, updated });
+    const rows = (Array.isArray(req.body?.tracks) ? req.body.tracks.slice(0, 2000) : [])
+      .map((t) => ({
+        id: positiveInt(String(t?.id ?? '')),
+        key: typeof t?.audioKey === 'string' ? t.audioKey.trim() : '',
+        title: String(t?.title || '').slice(0, 200),
+        album: String(t?.album || '').slice(0, 200),
+        order: Number(t?.order) || 0,
+        duration: Number(t?.durationSeconds) || 0,
+      }))
+      .filter((t) => t.id && t.key && t.key.length <= 500 && !t.key.includes('..') && !t.key.startsWith('/') && t.title && t.album);
+    if (!rows.length) return res.json({ ok: true, updated: 0 });
+    // Uma consulta só (antes eram 443 em sequência e a rádio demorava):
+    // insere o que falta e publica/preenche o áudio do que já existe.
+    const values = rows.map((_, i) => {
+      const b = i * 6;
+      return `($${b + 1}::bigint, $${b + 2}, $${b + 3}, $${b + 4}::int, $${b + 5}::int, $${b + 6})`;
+    }).join(',');
+    const params = rows.flatMap((t) => [t.id, t.album, t.title, t.order, t.duration, t.key]);
+    const { rowCount } = await query(
+      `INSERT INTO tracks (id, album_id, title, track_order, duration_seconds, audio_key, published)
+       SELECT v.id, a.id, v.title, v.ord, v.dur, v.key, TRUE
+         FROM (VALUES ${values}) AS v(id, album, title, ord, dur, key)
+         JOIN albums a ON lower(a.title) = lower(v.album)
+       ON CONFLICT (album_id, track_order) DO UPDATE
+         SET published = TRUE,
+             audio_key = COALESCE(tracks.audio_key, EXCLUDED.audio_key)
+       WHERE tracks.published = FALSE OR tracks.audio_key IS NULL`,
+      params
+    );
+    res.json({ ok: true, updated: rowCount });
   } catch (err) {
     next(err);
   }
