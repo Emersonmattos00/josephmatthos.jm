@@ -325,6 +325,11 @@ export default function App() {
       ? new Date(authUser.subscription.expires_at) > new Date()
       : false;
   const isPremiumUser = apiOn ? subscriptionActive || isAdminUser : false;
+  // Regra do dono (2026-12-29): quem não é assinante ouve só 30s de cada
+  // música gratuitamente. Admin e assinante ativo ouvem a faixa completa.
+  const PREVIEW_SECONDS = 30;
+  const previewOnly = !isPremiumUser && !(!apiOn && isAdminUser);
+  const previewToastRef = useRef(null);
 
   // Trava do modo de demonstração: sessão salva que não seja do administrador
   // é descartada (só no modo local — com API quem decide é o servidor).
@@ -462,8 +467,9 @@ export default function App() {
         audioEl && Number.isFinite(audioEl.duration) && audioEl.duration > 0
           ? audioEl.duration
           : parseDuration(currentTrack?.duration ?? 0) || Infinity;
+      const limit = previewOnly ? Math.min(cap, PREVIEW_SECONDS) : cap;
       const sec = Number.isFinite(Number(rawSec))
-        ? Math.min(Math.max(0, Number(rawSec)), cap)
+        ? Math.min(Math.max(0, Number(rawSec)), limit)
         : 0;
       setPositionSec(sec);
       const audio = audioRef.current;
@@ -475,7 +481,7 @@ export default function App() {
         }
       }
     },
-    [currentTrack, audioFailed]
+    [currentTrack, audioFailed, previewOnly]
   );
 
   /** Avança para a próxima faixa (com shuffle/repeat); auto=true encerra ao fim da fila.
@@ -1698,9 +1704,20 @@ export default function App() {
       hidden
       preload="none"
       onTimeUpdate={(e) => {
+        const t = e.target.currentTime;
+        if (previewOnly && t >= PREVIEW_SECONDS) {
+          e.target.pause();
+          e.target.currentTime = PREVIEW_SECONDS;
+          setIsPlaying(false);
+          setPositionSec(PREVIEW_SECONDS);
+          if (previewToastRef.current !== currentTrackId) {
+            previewToastRef.current = currentTrackId;
+            showToast('Prévia de 30s encerrada — assine para ouvir a música completa.', 'info');
+          }
+          return;
+        }
         // timeupdate dispara ~4×/s e re-renderizava o App inteiro;
         // 0,25s de granularidade mantém a barra fluida sem esse custo.
-        const t = e.target.currentTime;
         setPositionSec((prev) => (Math.abs(t - prev) >= 0.25 ? t : prev));
       }}
       onLoadedMetadata={(e) => {
