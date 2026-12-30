@@ -74,7 +74,12 @@ router.get('/users', async (req, res, next) => {
     const offset = Math.min(100_000, Math.max(0, parseInt(req.query.offset, 10) || 0));
     const { rows } = await query(
       `SELECT p.id, p.email, p.display_name, p.role, p.created_at,
-              (SELECT COUNT(*)::int FROM subscriptions s WHERE s.user_id = p.id AND s.status = 'active') AS assinaturas
+              (SELECT s.plan FROM subscriptions s
+                WHERE s.user_id = p.id AND s.status = 'active' AND s.expires_at > NOW()
+                ORDER BY s.expires_at DESC LIMIT 1) AS plano,
+              (SELECT s.expires_at FROM subscriptions s
+                WHERE s.user_id = p.id AND s.status = 'active' AND s.expires_at > NOW()
+                ORDER BY s.expires_at DESC LIMIT 1) AS plano_expira
          FROM profiles p
         ORDER BY p.created_at DESC
         LIMIT $1 OFFSET $2`,
@@ -263,6 +268,66 @@ router.patch('/users/:id/role', async (req, res, next) => {
     }
     if (!updated) return res.status(404).json({ error: 'Usuário não encontrado.' });
     res.json({ user: updated });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// PATCH /api/admin/users/:id/plan  { plan: 'free'|'monthly'|'annual' }
+// Controle do dono: concede/remove Premium manualmente.
+router.patch('/users/:id/plan', async (req, res, next) => {
+  try {
+    const plan = String(req.body?.plan ?? '');
+    if (!['free', 'monthly', 'annual'].includes(plan)) {
+      return bad(res, "Plano deve ser 'free', 'monthly' ou 'annual'.");
+    }
+    const { rows: user } = await query('SELECT id FROM profiles WHERE id = $1', [req.params.id]);
+    if (!user[0]) return res.status(404).json({ error: 'Usuário não encontrado.' });
+    await tx(async (client) => {
+      await client.query(
+        "UPDATE subscriptions SET status = 'expired' WHERE user_id = $1 AND status = 'active'",
+        [req.params.id]
+      );
+      if (plan !== 'free') {
+        const months = plan === 'annual' ? 12 : 1;
+        await client.query(
+          `INSERT INTO subscriptions (user_id, plan, status, starts_at, expires_at, payment_ref)
+           VALUES ($1, $2, 'active', NOW(), NOW() + ($3 || ' months')::interval, $4)`,
+          [req.params.id, plan, String(months), `admin:${Date.now()}:${req.params.id}`]
+        );
+      }
+    });
+    res.json({ ok: true, plan });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// DELETE /api/admin/users/:id — exclui a conta e os dados dela.
+router.delete('/users/:id', async (req, res, next) => {
+  try {
+    if (req.params.id === req.user.id) {
+      return bad(res, 'Você não pode excluir a própria conta de administrador.');
+    }
+    const result = await tx(async (client) => {
+      const { rows: admins } = await client.query(
+        "SELECT id FROM profiles WHERE role = 'admin' FOR UPDATE"
+      );
+      const { rows: target } = await client.query(
+        'SELECT id, role FROM profiles WHERE id = $1',
+        [req.params.id]
+      );
+      if (!target[0]) return 'not-found';
+      if (target[0].role === 'admin' && admins.length <= 1) return 'last-admin';
+      await client.query('DELETE FROM rentals WHERE user_id = $1', [req.params.id]);
+      await client.query('DELETE FROM subscriptions WHERE user_id = $1', [req.params.id]);
+      await client.query('DELETE FROM profiles WHERE id = $1', [req.params.id]);
+      await client.query('DELETE FROM "user" WHERE id = $1', [req.params.id]);
+      return 'deleted';
+    });
+    if (result === 'not-found') return res.status(404).json({ error: 'Usuário não encontrado.' });
+    if (result === 'last-admin') return bad(res, 'Não é possível excluir o último administrador.');
+    res.json({ ok: true });
   } catch (err) {
     next(err);
   }

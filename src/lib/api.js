@@ -305,6 +305,22 @@ export const api = {
     return all;
   },
 
+  async adminUsers() {
+    return request('/api/admin/users', { timeout: 30000 });
+  },
+
+  async adminSetUserPlan(id, plan) {
+    return request(`/api/admin/users/${seg(id)}/plan`, {
+      method: 'PATCH',
+      body: { plan },
+      timeout: 30000,
+    });
+  },
+
+  async adminDeleteUser(id) {
+    return request(`/api/admin/users/${seg(id)}`, { method: 'DELETE', timeout: 30000 });
+  },
+
   async adminSyncAudioKeys(tracks) {
     return request('/api/admin/sync-audio-keys', {
       method: 'POST',

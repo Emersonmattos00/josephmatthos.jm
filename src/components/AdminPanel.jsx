@@ -14,7 +14,9 @@ import {
   Headphones,
   TrendingUp,
   AlertTriangle,
+  Users,
 } from 'lucide-react';
+import AdminUsers from './AdminUsers';
 import { formatPrice, formatDate, formatSeconds, parseDuration, albumPlaceholder } from '../utils/format';
 
 const TABS = [
@@ -22,6 +24,7 @@ const TABS = [
   { id: 'albums', label: 'Álbuns', icon: Disc3 },
   { id: 'products', label: 'Produtos', icon: Package },
   { id: 'orders', label: 'Pedidos', icon: Receipt },
+  { id: 'users', label: 'Usuários', icon: Users },
   { id: 'site', label: 'Site', icon: Globe },
 ];
 
@@ -966,6 +969,9 @@ export default function AdminPanel({
             )}
           </TableShell>
         )}
+
+        {/* ================= USUÁRIOS ================= */}
+        {tab === 'users' && <AdminUsers />}
 
         {/* ================= SITE ================= */}
         {tab === 'site' && (
