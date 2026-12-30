@@ -14,6 +14,7 @@ import PlaylistPicker from './components/PlaylistPicker';
 import RentModal from './components/RentModal';
 import SubscribePage from './components/SubscribePage';
 import LegalPage from './components/LegalPage';
+import AboutPage from './components/AboutPage';
 import PlayerBar from './components/PlayerBar';
 import Toast from './components/Toast';
 import { useLocalStorage } from './hooks/useLocalStorage';
@@ -27,7 +28,7 @@ import {
   CATALOG_VERSION,
 } from './data/mockData';
 
-const PAGES = ['home', 'tracks', 'albums', 'radio', 'favorites', 'playlists', 'store', 'subscribe', 'terms', 'privacy', 'account', 'login', 'admin'];
+const PAGES = ['home', 'tracks', 'albums', 'radio', 'favorites', 'playlists', 'store', 'subscribe', 'about', 'terms', 'privacy', 'account', 'login', 'admin'];
 
 // ---- Sanitização do estado persistido ----
 // localStorage pode conter formato de build antiga ou valor corrompido;
@@ -96,9 +97,11 @@ export default function App() {
   const [legacyUser, setLegacyUser] = useLocalStorage('user', null, {
     sanitize: (v) => (isRecord(v) && typeof v.email === 'string' ? v : null),
   });
-  const [page, setPage] = useLocalStorage('page', 'home', {
-    sanitize: (v) => (PAGES.includes(v) ? v : 'home'),
-  });
+  const [page, setPage] = useLocalStorage(
+    'page',
+    typeof window !== 'undefined' && window.location.pathname === '/sobre' ? 'about' : 'home',
+    { sanitize: (v) => (PAGES.includes(v) ? v : 'home') }
+  );
   // Catálogo embutido + camada administrativa: em vez de descartar tudo quando
   // CATALOG_VERSION muda (perdia edições do painel), o catálogo novo é
   // incorporado por um "merge" que preserva edições, itens criados pelo admin
@@ -2032,6 +2035,8 @@ export default function App() {
             onNavigate={navigate}
           />
         );
+      case 'about':
+        return <AboutPage onNavigate={navigate} />;
       case 'terms':
         return <LegalPage kind="terms" onNavigate={navigate} />;
       case 'privacy':

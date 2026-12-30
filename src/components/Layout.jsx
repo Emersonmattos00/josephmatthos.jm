@@ -15,6 +15,7 @@ import {
   LogIn,
   Menu,
   X,
+  Info,
 } from 'lucide-react';
 
 /**
@@ -36,6 +37,7 @@ const NAV_ITEMS = [
   { id: 'playlists', label: 'Playlists', icon: ListPlus },
   { id: 'store', label: 'Loja', icon: ShoppingBag },
   { id: 'subscribe', label: 'Assinar', icon: Crown },
+  { id: 'about', label: 'Sobre', icon: Info },
   { id: 'account', label: 'Conta', icon: UserRound, loggedOnly: true },
   { id: 'admin', label: 'Painel', icon: Settings },
 ];
