@@ -42,17 +42,99 @@ function invalid(message) {
   return err;
 }
 
-export async function createCheckout({ kind, userId, plan, tier, trackId }) {
-  // TODO (Fase C): criar cobrança real no gateway escolhido e devolver a URL.
-  // Por enquanto registra a intenção e devolve um objeto claro de "pendente".
-  console.log('[payments] checkout solicitado (stub, gateway não configurado):', { kind, plan, tier });
+const SITE_URL = process.env.SITE_URL || 'https://josephmatthos.vercel.app';
+
+/** Preço SEMPRE do servidor — o cliente nunca informa valor. */
+export function checkoutPrice({ kind, plan, tier, albumId }) {
+  if (kind === 'subscription') return PLANS[plan]?.price ?? null;
+  const t = RENTAL_TIERS.find((x) => x.id === tier);
+  if (!t) return null;
+  return albumId ? t.albumPrice : t.trackPrice;
+}
+
+export async function createCheckout({ kind, userId, plan, tier, trackId, albumId }) {
+  const token = process.env.MP_ACCESS_TOKEN;
+  const price = checkoutPrice({ kind, plan, tier, albumId });
+  if (!price) throw invalid('Item de checkout inválido.');
+  if (!token) {
+    return {
+      provider: 'pending-config',
+      checkoutUrl: null,
+      status: 'pending',
+      price,
+      message:
+        'Mercado Pago ainda não configurado no servidor (MP_ACCESS_TOKEN). Nada foi cobrado.',
+    };
+  }
+  const title =
+    kind === 'subscription'
+      ? `Joseph Matthos — ${PLANS[plan].label}`
+      : `Joseph Matthos — Aluguel ${albumId ? 'de álbum' : 'de música'} (${tier})`;
+  const externalReference = JSON.stringify({ kind, userId, plan, tier, trackId, albumId });
+  const res = await fetch('https://api.mercadopago.com/checkout/preferences', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      items: [{ title, quantity: 1, unit_price: price, currency_id: 'BRL' }],
+      external_reference: externalReference,
+      notification_url: `${SITE_URL}/api/webhooks/mercadopago`,
+      back_urls: {
+        success: `${SITE_URL}/?pagamento=aprovado`,
+        pending: `${SITE_URL}/?pagamento=pendente`,
+        failure: `${SITE_URL}/?pagamento=recusado`,
+      },
+      auto_return: 'approved',
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.init_point) {
+    console.error('[payments] Mercado Pago recusou a preferência:', res.status, data?.message || '');
+    const err = new Error('Não foi possível iniciar o pagamento no Mercado Pago.');
+    err.statusCode = 502;
+    throw err;
+  }
   return {
-    provider: 'pending-config',
-    checkoutUrl: null,
+    provider: 'mercadopago',
+    checkoutUrl: data.init_point,
     status: 'pending',
-    message:
-      'Gateway de pagamento ainda não configurado. Assinaturas e aluguéis ficam "pending" até o webhook confirmar o pagamento.',
+    price,
+    preferenceId: data.id,
   };
+}
+
+/** Busca o pagamento no Mercado Pago (fonte da verdade do webhook). */
+export async function fetchMercadoPagoPayment(paymentId) {
+  const token = process.env.MP_ACCESS_TOKEN;
+  if (!token) return null;
+  const res = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(paymentId)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) return null;
+  return res.json();
+}
+
+/**
+ * Valida a assinatura x-signature do Mercado Pago
+ * (manifest: id:<data.id>;request-id:<x-request-id>;ts:<ts>;).
+ * Sem MP_WEBHOOK_SECRET configurado, aceita apenas após conferir o
+ * pagamento direto na API (o chamador faz isso) — nunca confia no corpo.
+ */
+export function verifyMercadoPagoSignature(req, dataId) {
+  const secret = process.env.MP_WEBHOOK_SECRET;
+  if (!secret) return true;
+  const header = String(req.get('x-signature') || '');
+  const parts = Object.fromEntries(
+    header.split(',').map((p) => p.trim().split('=').map((x) => x.trim()))
+  );
+  if (!parts.ts || !parts.v1) return false;
+  const manifest = `id:${String(dataId).toLowerCase()};request-id:${req.get('x-request-id') || ''};ts:${parts.ts};`;
+  const expected = createHmac('sha256', secret).update(manifest).digest('hex');
+  const a = Buffer.from(expected);
+  const b = Buffer.from(parts.v1);
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 export function verifyWebhookSignature(rawBody, signatureHeader) {

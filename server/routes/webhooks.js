@@ -10,7 +10,7 @@
 // ----------------------------------------------------------------------------
 
 import { Router } from 'express';
-import { verifyWebhookSignature, applyConfirmedPayment } from '../services/payments.js';
+import { verifyWebhookSignature, applyConfirmedPayment, fetchMercadoPagoPayment, verifyMercadoPagoSignature, checkoutPrice } from '../services/payments.js';
 import { query, tx } from '../db/neon.js';
 
 const router = Router();
@@ -44,6 +44,48 @@ router.post('/payments', (req, res) => {
       const status = err?.statusCode === 400 ? 400 : 500;
       res.status(status).json({ error: 'Não foi possível aplicar o pagamento.' });
     });
+});
+
+// POST /api/webhooks/mercadopago — notificação do Mercado Pago.
+// Nunca confia no corpo: busca o pagamento na API com o token do servidor,
+// confere status aprovado, valor e external_reference, e só então ativa.
+router.post('/mercadopago', async (req, res) => {
+  try {
+    let payload = {};
+    try {
+      payload = JSON.parse(Buffer.isBuffer(req.body) ? req.body.toString('utf8') : String(req.body ?? ''));
+    } catch { /* corpo vazio/inválido: usa query */ }
+    const paymentId = payload?.data?.id || req.query['data.id'] || req.query.id;
+    const type = payload?.type || req.query.type || req.query.topic;
+    if (!paymentId || (type && type !== 'payment')) return res.json({ ok: true, ignored: true });
+    if (!verifyMercadoPagoSignature(req, paymentId)) {
+      return res.status(401).json({ error: 'Assinatura inválida.' });
+    }
+    const payment = await fetchMercadoPagoPayment(paymentId);
+    if (!payment) return res.status(502).json({ error: 'Pagamento não conferido.' });
+    if (payment.status !== 'approved') return res.json({ ok: true, status: payment.status });
+
+    let ref;
+    try {
+      ref = JSON.parse(payment.external_reference || '');
+    } catch {
+      return res.json({ ok: true, ignored: true });
+    }
+    const expected = checkoutPrice(ref);
+    if (!expected || Math.abs(Number(payment.transaction_amount) - expected) > 0.01) {
+      console.error('[webhook-mp] valor divergente:', payment.transaction_amount, 'esperado', expected);
+      return res.json({ ok: true, ignored: true });
+    }
+    const result = await applyConfirmedPayment(query, tx, {
+      ...ref,
+      paymentRef: `mp:${payment.id}`,
+    });
+    console.log(`[webhook-mp] pagamento ${result?.duplicate ? 'duplicado' : 'aplicado'}: ${ref.kind}`);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('[webhook-mp] erro:', err.message);
+    res.status(err?.statusCode === 400 ? 400 : 500).json({ error: 'Não foi possível aplicar o pagamento.' });
+  }
 });
 
 export default router;
