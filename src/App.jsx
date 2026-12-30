@@ -2036,7 +2036,7 @@ export default function App() {
           />
         );
       case 'about':
-        return <AboutPage onNavigate={navigate} />;
+        return <AboutPage onNavigate={navigate} isAdmin={isAdminUser} />;
       case 'terms':
         return <LegalPage kind="terms" onNavigate={navigate} />;
       case 'privacy':

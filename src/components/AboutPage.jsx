@@ -1,8 +1,67 @@
-import { ArrowLeft } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowLeft, ImagePlus } from 'lucide-react';
 
-export default function AboutPage({ onNavigate }) {
+const BANNER_PADRAO =
+  'https://pub-9eaf26fd8c784a62bae2457a45edc7d2.r2.dev/assets/img/tema.webp';
+
+export default function AboutPage({ onNavigate, isAdmin }) {
+  const [banner, setBanner] = useState(() => {
+    try { return localStorage.getItem('jm-about-banner') || BANNER_PADRAO; } catch { return BANNER_PADRAO; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem('jm-about-banner', banner); } catch { /* sem armazenamento */ }
+  }, [banner]);
+
   return (
     <main className="px-4 sm:px-6 lg:px-8 py-10 max-w-3xl mx-auto">
+      <div className="mb-8">
+        <img
+          src={banner}
+          alt="Joseph Matthos"
+          className="w-full aspect-[21/9] object-cover rounded-2xl border border-[#2c2c34]"
+          onError={(e) => { e.currentTarget.src = BANNER_PADRAO; }}
+        />
+        {isAdmin && (
+          <div className="flex flex-wrap gap-2 mt-3">
+            <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-200 bg-[#1f1f1f] hover:bg-[#2a2a2a] rounded-full px-3.5 py-1.5 cursor-pointer transition">
+              <ImagePlus className="w-3.5 h-3.5" aria-hidden="true" /> Trocar banner
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (!file) return;
+                  const img = new Image();
+                  const url = URL.createObjectURL(file);
+                  img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 1260; canvas.height = 540;
+                    const ctx = canvas.getContext('2d');
+                    const scale = Math.max(1260 / img.width, 540 / img.height);
+                    const w = img.width * scale; const h = img.height * scale;
+                    ctx.drawImage(img, (1260 - w) / 2, (540 - h) / 2, w, h);
+                    URL.revokeObjectURL(url);
+                    setBanner(canvas.toDataURL('image/jpeg', 0.85));
+                  };
+                  img.src = url;
+                }}
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                const url = window.prompt('Caminho da imagem do banner (R2 ou URL):', banner.startsWith('http') ? banner : '');
+                if (url?.trim()) setBanner(url.trim());
+              }}
+              className="text-xs font-semibold text-zinc-300 bg-[#1f1f1f] hover:bg-[#2a2a2a] hover:text-white rounded-full px-3.5 py-1.5 transition"
+            >
+              Usar caminho R2
+            </button>
+          </div>
+        )}
+      </div>
       <header className="mb-10">
         <p className="uppercase tracking-[0.12em] text-xs text-green-400 mb-2">
           Hip Hop Poético, Filosófico e Inspirador
