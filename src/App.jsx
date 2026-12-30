@@ -825,7 +825,15 @@ export default function App() {
         // título + artista; assim o álbum aparece sempre.
         artist: currentTrack.album ? `${artist} • ${currentTrack.album}` : artist,
         album: currentTrack.album || '',
-        artwork: album?.cover ? [{ src: album.cover, sizes: '512x512' }] : [],
+        artwork: album?.cover
+          ? [{
+              // Capas originais são 3000x3000 e o Chrome rejeita na tela
+              // bloqueada (caía no avatar). Redimensiona para 512.
+              src: `https://wsrv.nl/?url=${encodeURIComponent(album.cover)}&w=512&h=512&fit=cover&output=jpg`,
+              sizes: '512x512',
+              type: 'image/jpeg',
+            }]
+          : [],
       });
       navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
       navigator.mediaSession.setActionHandler('play', () => setIsPlaying(true));
