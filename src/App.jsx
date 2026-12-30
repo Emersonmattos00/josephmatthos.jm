@@ -583,6 +583,12 @@ export default function App() {
    *  403 PREMIUM_REQUIRED → estado 'denied' (a página mostra a oferta de planos). */
   const radioStartingRef = useRef(false);
   const startRadio = useCallback(async () => {
+    // Regra do dono: rádio só para assinantes e o administrador.
+    if (!isPremiumUser && !(!apiOn && isAdminUser)) {
+      setRadio({ ...RADIO_IDLE, denied: true });
+      showToast('A Rádio Joseph Matthos é exclusiva para assinantes.', 'info');
+      return;
+    }
     if (radioStartingRef.current) return; // clique duplo não dispara 2 sequências
     radioStartingRef.current = true;
     try {
@@ -646,7 +652,7 @@ export default function App() {
     } finally {
       radioStartingRef.current = false;
     }
-  }, [apiOn, playableQueue, playTrackById, showToast]);
+  }, [apiOn, playableQueue, playTrackById, showToast, isPremiumUser, isAdminUser]);
 
   /** Encerra a rádio; a faixa atual segue no player normal. */
   const stopRadio = useCallback(() => {
