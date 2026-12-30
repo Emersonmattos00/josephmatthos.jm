@@ -196,10 +196,15 @@ export const api = {
   },
 
   /** Solicita aluguel de faixa → status pendente até o webhook pagar. */
-  async rentalCheckout(trackId, tier) {
+  async rentalCheckout(trackIdOrObj, tier) {
+    const body =
+      trackIdOrObj && typeof trackIdOrObj === 'object'
+        ? trackIdOrObj
+        : { trackId: Number(trackIdOrObj), tier };
     return request('/api/rentals/checkout', {
       method: 'POST',
-      body: { trackId: Number(trackId), tier },
+      body,
+      timeout: 30000,
     });
   },
 
@@ -208,34 +213,6 @@ export const api = {
    * SERVIDOR) de todas as faixas publicadas com áudio. Exclusiva para
    * assinantes ativos — 403 PREMIUM_REQUIRED sem direito; 401 sem sessão.
    */
-  async rentalTiers() {
-    return request('/api/rentals/tiers');
-  },
-
-  async myRentals() {
-    return request('/api/rentals/me');
-  },
-
-  async rentalCheckout({ trackId, albumId, tier }) {
-    return request('/api/rentals/checkout', {
-      method: 'POST',
-      body: { trackId, albumId, tier },
-      timeout: 30000,
-    });
-  },
-
-  async subscriptionPlans() {
-    return request('/api/subscriptions/plans');
-  },
-
-  async subscriptionCheckout(plan) {
-    return request('/api/subscriptions/checkout', {
-      method: 'POST',
-      body: { plan },
-      timeout: 30000,
-    });
-  },
-
   async radio() {
     return request('/api/radio', { timeout: 10000 });
   },
