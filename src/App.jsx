@@ -13,6 +13,7 @@ import PlaylistsPage from './components/PlaylistsPage';
 import PlaylistPicker from './components/PlaylistPicker';
 import RentModal from './components/RentModal';
 import SubscribePage from './components/SubscribePage';
+import LegalPage from './components/LegalPage';
 import PlayerBar from './components/PlayerBar';
 import Toast from './components/Toast';
 import { useLocalStorage } from './hooks/useLocalStorage';
@@ -26,7 +27,7 @@ import {
   CATALOG_VERSION,
 } from './data/mockData';
 
-const PAGES = ['home', 'tracks', 'albums', 'radio', 'favorites', 'playlists', 'store', 'subscribe', 'account', 'login', 'admin'];
+const PAGES = ['home', 'tracks', 'albums', 'radio', 'favorites', 'playlists', 'store', 'subscribe', 'terms', 'privacy', 'account', 'login', 'admin'];
 
 // ---- Sanitização do estado persistido ----
 // localStorage pode conter formato de build antiga ou valor corrompido;
@@ -1977,6 +1978,10 @@ export default function App() {
             onNavigate={navigate}
           />
         );
+      case 'terms':
+        return <LegalPage kind="terms" />;
+      case 'privacy':
+        return <LegalPage kind="privacy" />;
       case 'account':
         return (
           <AccountPage
@@ -2046,7 +2051,21 @@ export default function App() {
       >
         {renderPage()}
         <footer className="px-4 sm:px-6 lg:px-8 py-6 text-[11px] text-zinc-500 max-w-6xl mx-auto">
-          {siteConfig.footerText}
+          <p>{siteConfig.footerText}</p>
+          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+            <button type="button" onClick={() => navigate('terms')} className="hover:text-zinc-300 transition">
+              Termos de Uso
+            </button>
+            <button type="button" onClick={() => navigate('privacy')} className="hover:text-zinc-300 transition">
+              Política de Privacidade
+            </button>
+            <a href="mailto:contato.josephmatthos@gmail.com" className="hover:text-zinc-300 transition">
+              contato.josephmatthos@gmail.com
+            </a>
+            <a href="mailto:suporte.josephmatthos@gmail.com" className="hover:text-zinc-300 transition">
+              suporte.josephmatthos@gmail.com
+            </a>
+          </p>
         </footer>
       </Layout>
 
