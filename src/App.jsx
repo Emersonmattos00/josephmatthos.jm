@@ -2059,12 +2059,6 @@ export default function App() {
             <button type="button" onClick={() => navigate('privacy')} className="hover:text-zinc-300 transition">
               Política de Privacidade
             </button>
-            <a href="mailto:contato.josephmatthos@gmail.com" className="hover:text-zinc-300 transition">
-              contato.josephmatthos@gmail.com
-            </a>
-            <a href="mailto:suporte.josephmatthos@gmail.com" className="hover:text-zinc-300 transition">
-              suporte.josephmatthos@gmail.com
-            </a>
           </p>
         </footer>
       </Layout>
