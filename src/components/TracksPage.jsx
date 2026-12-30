@@ -75,7 +75,7 @@ export default function TracksPage({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Ex.: Verdade, Ouro, Tempo…"
-              className="w-full bg-[#121215] border border-[#27272e] focus:border-purple-500 rounded-xl pl-10 pr-9 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none transition"
+              className="w-full bg-[#121215] border border-[#27272e] focus:border-green-500 rounded-xl pl-10 pr-9 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none transition"
             />
             {query && (
               <button
@@ -97,7 +97,7 @@ export default function TracksPage({
             id="track-availability"
             value={availability}
             onChange={(e) => setAvailability(e.target.value)}
-            className="w-full bg-[#121215] border border-[#27272e] focus:border-purple-500 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none transition"
+            className="w-full bg-[#121215] border border-[#27272e] focus:border-green-500 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none transition"
           >
             <option value="all">Todas</option>
             <option value="audio">Com áudio (MP3)</option>

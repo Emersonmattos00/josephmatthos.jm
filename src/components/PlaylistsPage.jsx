@@ -92,7 +92,7 @@ export default function PlaylistsPage({
         </button>
 
         <div className="flex flex-wrap items-center gap-3 mb-1">
-          <span className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#6d28d9] to-[#4f46e5] flex items-center justify-center shrink-0">
+          <span className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#1db954] to-[#169c46] flex items-center justify-center shrink-0">
             <Music2 className="w-4 h-4 text-white" aria-hidden="true" />
           </span>
           {renamingId === selected.id ? (
@@ -104,9 +104,9 @@ export default function PlaylistsPage({
                 maxLength={100}
                 autoFocus
                 aria-label="Novo nome da playlist"
-                className="bg-[#18181c] border border-[#3f3f46] rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-purple-500"
+                className="bg-[#18181c] border border-[#3f3f46] rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-green-500"
               />
-              <button type="submit" className="text-xs bg-[#a855f7] hover:bg-[#9333ea] text-white px-3 py-1.5 rounded-lg font-semibold transition">
+              <button type="submit" className="text-xs bg-[#1ed760] hover:bg-[#1db954] text-white px-3 py-1.5 rounded-lg font-semibold transition">
                 Salvar
               </button>
               <button type="button" onClick={() => setRenamingId(null)} className="text-xs text-zinc-400 hover:text-white px-2 py-1.5">
@@ -143,7 +143,7 @@ export default function PlaylistsPage({
             <button
               type="button"
               onClick={() => onNavigate('tracks')}
-              className="mt-4 bg-[#6d28d9] hover:bg-[#7c3aed] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition"
+              className="mt-4 bg-[#1db954] hover:bg-[#1ed760] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition"
             >
               Explorar faixas
             </button>
@@ -154,7 +154,7 @@ export default function PlaylistsPage({
               <button
                 type="button"
                 onClick={() => onPlayPlaylist(selected)}
-                className="inline-flex items-center gap-2 bg-[#a855f7] hover:bg-[#9333ea] text-white text-xs font-semibold px-4 py-2 rounded-full transition"
+                className="inline-flex items-center gap-2 bg-[#1ed760] hover:bg-[#1db954] text-white text-xs font-semibold px-4 py-2 rounded-full transition"
               >
                 {isPlayingContext && isPlaying ? (
                   <>
@@ -169,7 +169,7 @@ export default function PlaylistsPage({
                 )}
               </button>
               {isPlayingContext && (
-                <span className="inline-flex items-center text-[10px] uppercase tracking-widest text-purple-300 border border-[#3b2a5a] bg-[#1c1426] rounded-full px-3 py-1">
+                <span className="inline-flex items-center text-[10px] uppercase tracking-widest text-green-300 border border-[#3b2a5a] bg-[#1c1426] rounded-full px-3 py-1">
                   na fila
                 </span>
               )}
@@ -195,8 +195,8 @@ export default function PlaylistsPage({
                     }
                     className={`w-7 h-7 rounded-full flex items-center justify-center transition shrink-0 ${
                       playingTrackId === track.id
-                        ? 'bg-purple-600'
-                        : 'bg-[#1f1f26] group-hover:bg-purple-600'
+                        ? 'bg-green-600'
+                        : 'bg-[#1f1f26] group-hover:bg-green-600'
                     }`}
                   >
                     {playingTrackId === track.id && isPlaying ? (
@@ -220,7 +220,7 @@ export default function PlaylistsPage({
                     />
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className={`block text-xs font-medium truncate ${playingTrackId === track.id ? 'text-purple-300' : 'text-white'}`}>
+                    <span className={`block text-xs font-medium truncate ${playingTrackId === track.id ? 'text-green-300' : 'text-white'}`}>
                       {track.title}
                     </span>
                     <span className="block text-[10px] text-zinc-500 truncate">{track.album}</span>
@@ -274,7 +274,7 @@ export default function PlaylistsPage({
   return (
     <div className="px-4 sm:px-6 lg:px-8 py-6 max-w-6xl mx-auto">
       <div className="flex items-center gap-2.5 mb-1">
-        <span className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#6d28d9] to-[#4f46e5] flex items-center justify-center">
+        <span className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#1db954] to-[#169c46] flex items-center justify-center">
           <ListPlus className="w-4 h-4 text-white" aria-hidden="true" />
         </span>
         <h1 className="text-lg font-extrabold text-white">Playlists</h1>
@@ -295,12 +295,12 @@ export default function PlaylistsPage({
               maxLength={100}
               autoFocus
               aria-label="Nome da nova playlist"
-              className="bg-[#18181c] border border-[#3f3f46] rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-purple-500 w-64"
+              className="bg-[#18181c] border border-[#3f3f46] rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-green-500 w-64"
             />
             <button
               type="submit"
               disabled={!newName.trim()}
-              className="text-xs bg-[#a855f7] hover:bg-[#9333ea] disabled:opacity-50 text-white px-4 py-2 rounded-lg font-semibold transition"
+              className="text-xs bg-[#1ed760] hover:bg-[#1db954] disabled:opacity-50 text-white px-4 py-2 rounded-lg font-semibold transition"
             >
               Criar
             </button>
@@ -316,7 +316,7 @@ export default function PlaylistsPage({
           <button
             type="button"
             onClick={() => setCreating(true)}
-            className="inline-flex items-center gap-2 bg-[#6d28d9] hover:bg-[#7c3aed] text-white text-xs font-semibold px-4 py-2.5 rounded-full transition"
+            className="inline-flex items-center gap-2 bg-[#1db954] hover:bg-[#1ed760] text-white text-xs font-semibold px-4 py-2.5 rounded-full transition"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             Nova playlist
@@ -335,7 +335,7 @@ export default function PlaylistsPage({
           <button
             type="button"
             onClick={() => setCreating(true)}
-            className="mt-4 bg-[#6d28d9] hover:bg-[#7c3aed] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition"
+            className="mt-4 bg-[#1db954] hover:bg-[#1ed760] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition"
           >
             Criar a primeira
           </button>
@@ -358,10 +358,10 @@ export default function PlaylistsPage({
                       maxLength={100}
                       autoFocus
                       aria-label="Novo nome da playlist"
-                      className="w-full bg-[#18181c] border border-[#3f3f46] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500"
+                      className="w-full bg-[#18181c] border border-[#3f3f46] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-green-500"
                     />
                     <div className="flex gap-2">
-                      <button type="submit" className="text-xs bg-[#a855f7] hover:bg-[#9333ea] text-white px-3 py-1.5 rounded-lg font-semibold transition">
+                      <button type="submit" className="text-xs bg-[#1ed760] hover:bg-[#1db954] text-white px-3 py-1.5 rounded-lg font-semibold transition">
                         Salvar
                       </button>
                       <button type="button" onClick={() => setRenamingId(null)} className="text-xs text-zinc-400 hover:text-white px-2 py-1.5">
@@ -411,7 +411,7 @@ export default function PlaylistsPage({
                         onClick={() => onPlayPlaylist(pl)}
                         disabled={total === 0}
                         aria-label={`Tocar playlist ${pl.name}`}
-                        className="w-8 h-8 rounded-full bg-[#a855f7] hover:bg-[#9333ea] disabled:opacity-40 disabled:hover:bg-[#a855f7] flex items-center justify-center text-white transition"
+                        className="w-8 h-8 rounded-full bg-[#1ed760] hover:bg-[#1db954] disabled:opacity-40 disabled:hover:bg-[#1ed760] flex items-center justify-center text-white transition"
                       >
                         <Play className="w-3.5 h-3.5 fill-white ml-0.5" aria-hidden="true" />
                       </button>
@@ -419,7 +419,7 @@ export default function PlaylistsPage({
                         type="button"
                         onClick={() => setSelectedId(pl.id)}
                         aria-label={`Editar playlist ${pl.name}`}
-                        className="w-8 h-8 rounded-full border border-[#3f3f46] hover:border-[#a855f7] flex items-center justify-center text-zinc-300 hover:text-white transition"
+                        className="w-8 h-8 rounded-full border border-[#3f3f46] hover:border-[#1ed760] flex items-center justify-center text-zinc-300 hover:text-white transition"
                       >
                         <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>

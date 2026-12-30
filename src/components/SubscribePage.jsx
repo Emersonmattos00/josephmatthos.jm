@@ -52,7 +52,7 @@ export default function SubscribePage({ isPremium, hasSubscription = false, isLo
   return (
     <div className="px-4 sm:px-6 lg:px-8 py-8 max-w-5xl mx-auto">
       <div className="text-center mb-8">
-        <Crown className="w-8 h-8 text-purple-400 mx-auto" aria-hidden="true" />
+        <Crown className="w-8 h-8 text-green-400 mx-auto" aria-hidden="true" />
         <h1 className="text-2xl font-extrabold text-white mt-3">Assine o Joseph Matthos</h1>
         <p className="text-sm text-zinc-400 mt-1.5">
           No gratuito você ouve 30 segundos de cada música. No Premium, o catálogo inteiro,
@@ -75,7 +75,7 @@ export default function SubscribePage({ isPremium, hasSubscription = false, isLo
             key={plan.id}
             className={`relative rounded-2xl border p-5 flex flex-col ${
               plan.id === 'annual'
-                ? 'border-purple-500 bg-[#1a1033]'
+                ? 'border-green-500 bg-[#1a1033]'
                 : 'border-[#26262e] bg-[#121215]'
             }`}
           >
@@ -85,7 +85,7 @@ export default function SubscribePage({ isPremium, hasSubscription = false, isLo
               </span>
             )}
             {plan.badge && (
-              <span className="absolute -top-2.5 right-4 bg-purple-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+              <span className="absolute -top-2.5 right-4 bg-green-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
                 {plan.badge}
               </span>
             )}
@@ -99,7 +99,7 @@ export default function SubscribePage({ isPremium, hasSubscription = false, isLo
             <ul className="mt-4 space-y-2 flex-1">
               {plan.features.map((f) => (
                 <li key={f} className="flex items-start gap-2 text-xs text-zinc-300">
-                  <Check className="w-3.5 h-3.5 text-purple-400 shrink-0 mt-px" aria-hidden="true" />
+                  <Check className="w-3.5 h-3.5 text-green-400 shrink-0 mt-px" aria-hidden="true" />
                   {f}
                 </li>
               ))}
@@ -109,7 +109,7 @@ export default function SubscribePage({ isPremium, hasSubscription = false, isLo
                 type="button"
                 disabled={busyPlan !== null || hasSubscription}
                 onClick={() => handle(plan.id)}
-                className="mt-5 w-full inline-flex items-center justify-center gap-2 bg-[#6d28d9] hover:bg-[#7c3aed] disabled:opacity-50 text-white text-xs font-semibold py-3 rounded-xl transition"
+                className="mt-5 w-full inline-flex items-center justify-center gap-2 bg-[#1db954] hover:bg-[#1ed760] disabled:opacity-50 text-white text-xs font-semibold py-3 rounded-xl transition"
               >
                 {busyPlan === plan.id && (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -130,7 +130,7 @@ export default function SubscribePage({ isPremium, hasSubscription = false, isLo
           <button
             type="button"
             onClick={() => onNavigate?.('login')}
-            className="text-xs text-purple-400 hover:text-purple-300 font-semibold"
+            className="text-xs text-green-400 hover:text-green-300 font-semibold"
           >
             Já tenho conta — entrar
           </button>

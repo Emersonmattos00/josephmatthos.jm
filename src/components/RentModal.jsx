@@ -69,11 +69,11 @@ export default function RentModal({ track, album, onClose, onConfirm, busy }) {
             onClick={() => setScope('track')}
             className={`text-left rounded-xl border p-3 transition ${
               scope === 'track'
-                ? 'border-purple-500 bg-[#2e1065]/40'
+                ? 'border-green-500 bg-[#0d2b18]/40'
                 : 'border-[#26262e] hover:border-zinc-500'
             }`}
           >
-            <Music2 className="w-4 h-4 text-purple-400" aria-hidden="true" />
+            <Music2 className="w-4 h-4 text-green-400" aria-hidden="true" />
             <span className="block text-xs font-semibold text-white mt-1.5">Só esta música</span>
             <span className="block text-[11px] text-zinc-400 truncate">{track.title}</span>
           </button>
@@ -84,11 +84,11 @@ export default function RentModal({ track, album, onClose, onConfirm, busy }) {
             onClick={() => setScope('album')}
             className={`text-left rounded-xl border p-3 transition disabled:opacity-40 ${
               scope === 'album'
-                ? 'border-purple-500 bg-[#2e1065]/40'
+                ? 'border-green-500 bg-[#0d2b18]/40'
                 : 'border-[#26262e] hover:border-zinc-500'
             }`}
           >
-            <Disc className="w-4 h-4 text-purple-400" aria-hidden="true" />
+            <Disc className="w-4 h-4 text-green-400" aria-hidden="true" />
             <span className="block text-xs font-semibold text-white mt-1.5">Álbum inteiro</span>
             <span className="block text-[11px] text-zinc-400 truncate">{album?.title || '—'}</span>
           </button>
@@ -103,7 +103,7 @@ export default function RentModal({ track, album, onClose, onConfirm, busy }) {
               onClick={() => setTierId(t.id)}
               className={`w-full flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs transition ${
                 tierId === t.id
-                  ? 'border-purple-500 bg-[#2e1065]/40 text-white'
+                  ? 'border-green-500 bg-[#0d2b18]/40 text-white'
                   : 'border-[#26262e] text-zinc-300 hover:border-zinc-500'
               }`}
             >
@@ -122,7 +122,7 @@ export default function RentModal({ track, album, onClose, onConfirm, busy }) {
           type="button"
           disabled={busy}
           onClick={() => onConfirm({ scope, tier: tierId })}
-          className="mt-4 w-full inline-flex items-center justify-center gap-2 bg-[#6d28d9] hover:bg-[#7c3aed] disabled:opacity-60 text-white text-xs font-semibold py-3 rounded-xl transition"
+          className="mt-4 w-full inline-flex items-center justify-center gap-2 bg-[#1db954] hover:bg-[#1ed760] disabled:opacity-60 text-white text-xs font-semibold py-3 rounded-xl transition"
         >
           {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
           {busy

@@ -55,11 +55,11 @@ export default function Home({
             className="absolute inset-0 w-full h-full object-cover"
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-[#6d28d9] via-[#4f46e5] to-[#0ea5e9]" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#1db954] via-[#169c46] to-[#0ea5e9]" />
         )}
         <div className="absolute inset-0 bg-gradient-to-r from-[#09090b]/95 via-[#09090b]/75 to-[#09090b]/25" />
         <div className="relative p-6 sm:p-10 lg:p-14 max-w-2xl">
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-purple-300 bg-[#2e1065]/80 border border-purple-500/40 rounded-full px-3 py-1">
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-green-300 bg-[#0d2b18]/80 border border-green-500/40 rounded-full px-3 py-1">
             <Sparkles className="w-3 h-3" aria-hidden="true" /> Música autoral
           </span>
           <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight mt-4 text-white">
@@ -74,7 +74,7 @@ export default function Home({
                 type="button"
                 onClick={() => onPlayTrack(highlight)}
                 aria-label={`Ouvir agora: ${highlight.title}`}
-                className="inline-flex items-center gap-2 bg-[#6d28d9] hover:bg-[#7c3aed] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition"
+                className="inline-flex items-center gap-2 bg-[#1db954] hover:bg-[#1ed760] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition"
               >
                 <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" /> Ouvir agora
               </button>
@@ -116,7 +116,7 @@ export default function Home({
           <button
             type="button"
             onClick={() => onNavigate('tracks')}
-            className="text-[11px] text-purple-400 hover:text-purple-300 transition"
+            className="text-[11px] text-green-400 hover:text-green-300 transition"
           >
             Ver todas →
           </button>
@@ -145,7 +145,7 @@ export default function Home({
           <button
             type="button"
             onClick={() => onNavigate('albums')}
-            className="text-[11px] text-purple-400 hover:text-purple-300 transition"
+            className="text-[11px] text-green-400 hover:text-green-300 transition"
           >
             Ver todos →
           </button>

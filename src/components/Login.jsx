@@ -149,7 +149,7 @@ export default function Login({
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
       {/* Lado Esquerdo - Arte tema.webp sobre gradiente Azul/Roxo */}
-      <div className="lg:w-1/2 bg-gradient-to-br from-[#6d28d9] via-[#4f46e5] to-[#0ea5e9] p-8 lg:p-12 flex flex-col justify-between min-h-[320px] lg:min-h-screen relative overflow-hidden">
+      <div className="lg:w-1/2 bg-gradient-to-br from-[#1db954] via-[#169c46] to-[#0ea5e9] p-8 lg:p-12 flex flex-col justify-between min-h-[320px] lg:min-h-screen relative overflow-hidden">
         {/* Imagem temática de fundo (o gradiente acima permanece como reserva se falhar) */}
         {themeSrc && (
           <img
@@ -205,7 +205,7 @@ export default function Login({
           {apiChecking ? (
             /* Sonda /api/health ainda em andamento */
             <div className="text-center py-4">
-              <Loader2 className="w-6 h-6 text-purple-400 animate-spin mx-auto" aria-hidden="true" />
+              <Loader2 className="w-6 h-6 text-green-400 animate-spin mx-auto" aria-hidden="true" />
               <h2 className="text-base font-bold text-white mt-4">Conectando ao servidor…</h2>
               <p className="text-xs text-zinc-400 mt-1">Verificando a API do JM Music.</p>
               {onSkip && (
@@ -266,7 +266,7 @@ export default function Login({
                   onClick={() => switchMode('signin')}
                   className={`py-2 rounded-lg text-xs font-semibold transition ${
                     mode === 'signin'
-                      ? 'bg-[#2e1065] text-white'
+                      ? 'bg-[#0d2b18] text-white'
                       : 'text-zinc-400 hover:text-white'
                   }`}
                 >
@@ -279,7 +279,7 @@ export default function Login({
                   onClick={() => switchMode('signup')}
                   className={`py-2 rounded-lg text-xs font-semibold transition ${
                     mode === 'signup'
-                      ? 'bg-[#2e1065] text-white'
+                      ? 'bg-[#0d2b18] text-white'
                       : 'text-zinc-400 hover:text-white'
                   }`}
                 >
@@ -305,7 +305,7 @@ export default function Login({
                       placeholder="Seu nome"
                       maxLength={80}
                       className={`w-full bg-[#0d0d10] border rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none transition ${
-                        error ? 'border-red-500/60' : 'border-[#27272e] focus:border-purple-500'
+                        error ? 'border-red-500/60' : 'border-[#27272e] focus:border-green-500'
                       }`}
                     />
                   </div>
@@ -328,7 +328,7 @@ export default function Login({
                     aria-describedby={error ? 'auth-error' : undefined}
                     placeholder="voce@exemplo.com"
                     className={`w-full bg-[#0d0d10] border rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none transition ${
-                      error ? 'border-red-500/60' : 'border-[#27272e] focus:border-purple-500'
+                      error ? 'border-red-500/60' : 'border-[#27272e] focus:border-green-500'
                     }`}
                   />
                 </div>
@@ -352,7 +352,7 @@ export default function Login({
                     }
                     placeholder="••••••••"
                     className={`w-full bg-[#0d0d10] border rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none transition ${
-                      error ? 'border-red-500/60' : 'border-[#27272e] focus:border-purple-500'
+                      error ? 'border-red-500/60' : 'border-[#27272e] focus:border-green-500'
                     }`}
                   />
                   {mode === 'signup' && (
@@ -374,7 +374,7 @@ export default function Login({
                       value={recoveryToken}
                       onChange={(e) => { setRecoveryToken(e.target.value); clearError(); }}
                       placeholder="Token definido por você na Vercel"
-                      className="w-full bg-[#0d0d10] border border-[#27272e] focus:border-purple-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none transition"
+                      className="w-full bg-[#0d0d10] border border-[#27272e] focus:border-green-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none transition"
                     />
                     <p className="text-[10px] text-zinc-500 mt-1">
                       A senha acima passa a ser a nova senha da conta do dono.
@@ -396,7 +396,7 @@ export default function Login({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="w-full inline-flex items-center justify-center gap-2 bg-[#6d28d9] hover:bg-[#7c3aed] disabled:opacity-60 disabled:cursor-not-allowed text-white/90 text-xs font-medium py-3 rounded-xl transition"
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#1db954] hover:bg-[#1ed760] disabled:opacity-60 disabled:cursor-not-allowed text-white/90 text-xs font-medium py-3 rounded-xl transition"
                 >
                   {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
                   {busy
@@ -469,7 +469,7 @@ export default function Login({
                     aria-describedby={error ? 'login-email-error' : undefined}
                     placeholder="voce@exemplo.com"
                     className={`w-full bg-[#0d0d10] border rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none transition ${
-                      error ? 'border-red-500/60' : 'border-[#27272e] focus:border-purple-500'
+                      error ? 'border-red-500/60' : 'border-[#27272e] focus:border-green-500'
                     }`}
                   />
                   {error && (
@@ -481,7 +481,7 @@ export default function Login({
 
                 <button
                   type="submit"
-                  className="w-full bg-[#6d28d9] hover:bg-[#7c3aed] text-white/90 text-xs font-medium py-3 rounded-xl transition"
+                  className="w-full bg-[#1db954] hover:bg-[#1ed760] text-white/90 text-xs font-medium py-3 rounded-xl transition"
                 >
                   Entrar como administrador
                 </button>

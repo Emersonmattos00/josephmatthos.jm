@@ -138,8 +138,8 @@ export default function TrackTable({
                         }
                         className={`w-7 h-7 rounded-full flex items-center justify-center transition shrink-0 ${
                           isCurrent
-                            ? 'bg-purple-600'
-                            : 'bg-[#1f1f26] group-hover:bg-purple-600'
+                            ? 'bg-green-600'
+                            : 'bg-[#1f1f26] group-hover:bg-green-600'
                         }`}
                       >
                         {isCurrent && isPlaying ? (
@@ -154,7 +154,7 @@ export default function TrackTable({
                           <Play className="w-3 h-3 fill-white text-white ml-0.5 opacity-80 group-hover:opacity-100" aria-hidden="true" />
                         )}
                       </button>
-                      <span className={`font-medium ${isCurrent ? 'text-purple-300' : 'text-white'}`}>
+                      <span className={`font-medium ${isCurrent ? 'text-green-300' : 'text-white'}`}>
                         {track.title}
                       </span>
                     </div>
@@ -195,11 +195,11 @@ export default function TrackTable({
                         aria-pressed={isFav}
                         className={`transition ${
                           isFav
-                            ? 'text-purple-500 hover:text-purple-400'
+                            ? 'text-green-500 hover:text-green-400'
                             : 'text-zinc-400 hover:text-white'
                         }`}
                       >
-                        <Heart className={`w-4 h-4 ${isFav ? 'fill-purple-500' : ''}`} aria-hidden="true" />
+                        <Heart className={`w-4 h-4 ${isFav ? 'fill-green-500' : ''}`} aria-hidden="true" />
                       </button>
                     </span>
                   </td>

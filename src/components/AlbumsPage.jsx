@@ -68,7 +68,7 @@ export default function AlbumsPage({
             className="w-40 h-40 sm:w-48 sm:h-48 rounded-xl object-cover shadow-2xl shrink-0"
           />
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] uppercase tracking-widest text-purple-400 font-semibold">
+            <p className="text-[10px] uppercase tracking-widest text-green-400 font-semibold">
               Álbum
             </p>
             <h1 className="text-xl sm:text-2xl font-extrabold text-white mt-1">{album.title}</h1>
@@ -84,7 +84,7 @@ export default function AlbumsPage({
                 type="button"
                 onClick={() => onPlayTrack(firstTrack)}
                 aria-label={`Tocar álbum ${album.title}`}
-                className="mt-4 inline-flex items-center gap-2 bg-[#6d28d9] hover:bg-[#7c3aed] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition"
+                className="mt-4 inline-flex items-center gap-2 bg-[#1db954] hover:bg-[#1ed760] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition"
               >
                 <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" /> Tocar álbum
               </button>

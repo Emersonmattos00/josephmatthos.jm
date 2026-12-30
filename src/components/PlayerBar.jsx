@@ -169,7 +169,7 @@ export default function PlayerBar({
               onError={() => setCoverOk(false)}
             />
           ) : (
-            <div className="w-full h-full bg-gradient-to-tr from-[#6d28d9] to-[#4f46e5]" />
+            <div className="w-full h-full bg-gradient-to-tr from-[#1db954] to-[#169c46]" />
           )}
           <div className="absolute inset-0 bg-black/[0.72]" />
         </div>
@@ -230,7 +230,7 @@ export default function PlayerBar({
               aria-pressed={shuffle}
               aria-label="Ordem aleatória"
               className={`w-10 h-10 rounded-full flex items-center justify-center transition ${
-                shuffle ? 'text-purple-400' : 'text-white/90'
+                shuffle ? 'text-green-400' : 'text-white/90'
               }`}
             >
               <Shuffle className="w-5 h-5" aria-hidden="true" />
@@ -324,7 +324,7 @@ export default function PlayerBar({
               aria-label="Ordem aleatória"
               className={`hidden sm:flex w-8 h-8 rounded-full items-center justify-center transition ${
                 shuffle
-                  ? 'text-purple-400 bg-[#2e1065]/50 hover:text-purple-300'
+                  ? 'text-green-400 bg-[#0d2b18]/50 hover:text-green-300'
                   : 'text-zinc-400 hover:text-white hover:bg-[#1e1e24]'
               }`}
             >
@@ -380,7 +380,7 @@ export default function PlayerBar({
               }
               className={`hidden sm:flex w-8 h-8 rounded-full items-center justify-center transition ${
                 repeatMode !== 'off'
-                  ? 'text-purple-400 bg-[#2e1065]/50 hover:text-purple-300'
+                  ? 'text-green-400 bg-[#0d2b18]/50 hover:text-green-300'
                   : 'text-zinc-400 hover:text-white hover:bg-[#1e1e24]'
               }`}
             >
@@ -406,7 +406,7 @@ export default function PlayerBar({
               className="w-10 h-10 rounded-md object-cover shrink-0"
             />
           ) : (
-            <div className="w-10 h-10 rounded-md bg-gradient-to-tr from-[#6d28d9] to-[#4f46e5] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-md bg-gradient-to-tr from-[#1db954] to-[#169c46] flex items-center justify-center shrink-0">
               <Music2 className="w-4 h-4 text-white" aria-hidden="true" />
             </div>
           )}
@@ -425,7 +425,7 @@ export default function PlayerBar({
               {formatSeconds(safePosition)} / {formatSeconds(duration)}
             </span>
             {isRealAudio && (
-              <span className="hidden md:inline-flex items-center text-[10px] text-purple-300 border border-purple-500/40 rounded-full px-2 py-0.5 shrink-0">
+              <span className="hidden md:inline-flex items-center text-[10px] text-green-300 border border-green-500/40 rounded-full px-2 py-0.5 shrink-0">
                 áudio real
               </span>
             )}
@@ -464,16 +464,16 @@ export default function PlayerBar({
                           setQueueOpen(false);
                         }}
                         className={`w-full flex items-center gap-2.5 px-3 py-2 text-left transition ${
-                          current ? 'bg-[#2e1065]/60' : 'hover:bg-[#222228]'
+                          current ? 'bg-[#0d2b18]/60' : 'hover:bg-[#222228]'
                         }`}
                       >
-                        <span className="w-7 h-7 rounded bg-gradient-to-tr from-[#6d28d9] to-[#4f46e5] flex items-center justify-center shrink-0">
+                        <span className="w-7 h-7 rounded bg-gradient-to-tr from-[#1db954] to-[#169c46] flex items-center justify-center shrink-0">
                           <Music2 className="w-3 h-3 text-white" aria-hidden="true" />
                         </span>
                         <span className="min-w-0 flex-1">
                           <span
                             className={`block text-xs truncate ${
-                              current ? 'text-purple-300 font-semibold' : 'text-white'
+                              current ? 'text-green-300 font-semibold' : 'text-white'
                             }`}
                           >
                             {queueTrack.title}

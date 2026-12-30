@@ -47,7 +47,7 @@ const isSafeUrl = (value) => {
 };
 
 const inputClass =
-  'w-full bg-[#0d0d10] border border-[#27272e] focus:border-purple-500 rounded-lg px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none transition';
+  'w-full bg-[#0d0d10] border border-[#27272e] focus:border-green-500 rounded-lg px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none transition';
 
 /** Campo de formulário com rótulo associado e mensagem de erro (role=alert). */
 function Field({ id, label, error, hint, children }) {
@@ -82,7 +82,7 @@ function Checkbox({ id, label, checked, onChange }) {
         type="checkbox"
         checked={checked}
         onChange={onChange}
-        className="w-3.5 h-3.5 accent-[#6d28d9]"
+        className="w-3.5 h-3.5 accent-[#1db954]"
       />
       {label}
     </label>
@@ -118,7 +118,7 @@ function FormShell({ title, onCancel, onSubmit, children }) {
         </button>
         <button
           type="submit"
-          className="inline-flex items-center gap-1.5 bg-[#6d28d9] hover:bg-[#7c3aed] text-white text-xs font-semibold px-4 py-2 rounded-lg transition"
+          className="inline-flex items-center gap-1.5 bg-[#1db954] hover:bg-[#1ed760] text-white text-xs font-semibold px-4 py-2 rounded-lg transition"
         >
           <Save className="w-3.5 h-3.5" aria-hidden="true" /> Salvar
         </button>
@@ -445,7 +445,7 @@ export default function AdminPanel({
               key={stat.label}
               className="bg-[#121215] border border-[#1f1f24] rounded-xl px-4 py-3.5"
             >
-              <Icon className="w-4 h-4 text-purple-400 mb-2" aria-hidden="true" />
+              <Icon className="w-4 h-4 text-green-400 mb-2" aria-hidden="true" />
               <p className="text-sm font-extrabold text-white leading-none">{stat.value}</p>
               <p className="text-[10px] text-zinc-400 mt-1.5">{stat.label}</p>
             </div>
@@ -483,7 +483,7 @@ export default function AdminPanel({
               }}
               className={`inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-xl transition ${
                 active
-                  ? 'bg-[#2e1065] text-white'
+                  ? 'bg-[#0d2b18] text-white'
                   : 'text-zinc-400 hover:text-white hover:bg-[#18181c]'
               }`}
             >
@@ -501,7 +501,7 @@ export default function AdminPanel({
               <button
                 type="button"
                 onClick={() => openTrackForm()}
-                className="mb-5 inline-flex items-center gap-1.5 bg-[#6d28d9] hover:bg-[#7c3aed] text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition"
+                className="mb-5 inline-flex items-center gap-1.5 bg-[#1db954] hover:bg-[#1ed760] text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Nova faixa
               </button>
@@ -616,7 +616,7 @@ export default function AdminPanel({
                     <td className="py-3 px-4 font-medium text-white">
                       {track.title}
                       {track.featured && (
-                        <span className="ml-2 text-[9px] text-purple-300 border border-purple-500/40 rounded-full px-1.5 py-0.5">
+                        <span className="ml-2 text-[9px] text-green-300 border border-green-500/40 rounded-full px-1.5 py-0.5">
                           destaque
                         </span>
                       )}
@@ -656,7 +656,7 @@ export default function AdminPanel({
               <button
                 type="button"
                 onClick={() => openAlbumForm()}
-                className="mb-5 inline-flex items-center gap-1.5 bg-[#6d28d9] hover:bg-[#7c3aed] text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition"
+                className="mb-5 inline-flex items-center gap-1.5 bg-[#1db954] hover:bg-[#1ed760] text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Novo álbum
               </button>
@@ -781,7 +781,7 @@ export default function AdminPanel({
               <button
                 type="button"
                 onClick={() => openProductForm()}
-                className="mb-5 inline-flex items-center gap-1.5 bg-[#6d28d9] hover:bg-[#7c3aed] text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition"
+                className="mb-5 inline-flex items-center gap-1.5 bg-[#1db954] hover:bg-[#1ed760] text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Novo produto
               </button>
@@ -941,7 +941,7 @@ export default function AdminPanel({
                         value={order.status}
                         onChange={(e) => onUpdateOrderStatus(order.id, e.target.value)}
                         aria-label={`Status do pedido ${order.id}`}
-                        className="bg-[#0d0d10] border border-[#27272e] rounded-lg px-2 py-1.5 text-[11px] text-white focus:outline-none focus:border-purple-500"
+                        className="bg-[#0d0d10] border border-[#27272e] rounded-lg px-2 py-1.5 text-[11px] text-white focus:outline-none focus:border-green-500"
                       >
                         {ORDER_STATUSES.map((status) => (
                           <option key={status} value={status}>
@@ -980,7 +980,7 @@ export default function AdminPanel({
               <button
                 type="button"
                 onClick={openSiteForm}
-                className="mb-5 inline-flex items-center gap-1.5 bg-[#6d28d9] hover:bg-[#7c3aed] text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition"
+                className="mb-5 inline-flex items-center gap-1.5 bg-[#1db954] hover:bg-[#1ed760] text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition"
               >
                 <Pencil className="w-3.5 h-3.5" aria-hidden="true" /> Editar conteúdo do site
               </button>

@@ -4,7 +4,7 @@ import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 const STYLES = {
   success: { icon: CheckCircle2, border: 'border-emerald-500/40', iconClass: 'text-emerald-400' },
   error: { icon: AlertCircle, border: 'border-red-500/40', iconClass: 'text-red-400' },
-  info: { icon: Info, border: 'border-purple-500/40', iconClass: 'text-purple-300' },
+  info: { icon: Info, border: 'border-green-500/40', iconClass: 'text-green-300' },
 };
 
 /** Limite de caracteres do texto da notificação (o texto integral fica no title). */

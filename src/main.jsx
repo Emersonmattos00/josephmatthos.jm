@@ -82,8 +82,8 @@ class RootErrorBoundary extends React.Component {
               style={{
                 padding: '10px 20px',
                 borderRadius: 8,
-                border: '1px solid #a855f7',
-                background: '#a855f7',
+                border: '1px solid #1ed760',
+                background: '#1ed760',
                 color: '#fff',
                 fontSize: 14,
                 cursor: 'pointer',

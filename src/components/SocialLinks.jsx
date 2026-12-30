@@ -121,7 +121,7 @@ export default function SocialLinks({ className = '' }) {
           aria-label={`Joseph Matthos — ${link.label} (abre em nova aba)`}
           title={`Joseph Matthos — ${link.label}`}
           style={link.bg ? { backgroundColor: link.bg } : undefined}
-          className="inline-flex h-7 w-7 items-center justify-center rounded-full text-white shadow-md border border-white/10 transition duration-200 hover:scale-110 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-full text-white shadow-md border border-white/10 transition duration-200 hover:scale-110 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
         >
           <BrandIcon
             network={link.key}

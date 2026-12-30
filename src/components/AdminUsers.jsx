@@ -112,7 +112,7 @@ export default function AdminUsers() {
                       className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
                         plan === 'free'
                           ? 'bg-zinc-700/40 text-zinc-300'
-                          : 'bg-purple-600/30 text-purple-300'
+                          : 'bg-green-600/30 text-green-300'
                       }`}
                     >
                       {PLAN_LABEL[plan] || plan}
@@ -129,7 +129,7 @@ export default function AdminUsers() {
                       value={plan}
                       disabled={busyId === u.id}
                       onChange={(e) => changePlan(u, e.target.value)}
-                      className="bg-[#0d0d10] border border-[#27272e] rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-purple-500"
+                      className="bg-[#0d0d10] border border-[#27272e] rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-green-500"
                     >
                       <option value="free">Gratuito</option>
                       <option value="monthly">Premium mensal</option>

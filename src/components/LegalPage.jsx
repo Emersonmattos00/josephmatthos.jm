@@ -29,7 +29,7 @@ function Terms() {
           Para assinar, alugar ou salvar favoritos e playlists, você cria uma conta com e-mail e
           senha ou com sua conta Google. Você é responsável por manter sua senha em sigilo e por
           tudo o que acontecer na sua conta. Avise-nos em{' '}
-          <a className="text-purple-400" href={`mailto:${SUPPORT}`}>{SUPPORT}</a> se suspeitar de
+          <a className="text-green-400" href={`mailto:${SUPPORT}`}>{SUPPORT}</a> se suspeitar de
           uso indevido.
         </p>
       </Section>
@@ -57,7 +57,7 @@ function Terms() {
           pela internet podem ser canceladas em até 7 dias corridos, com reembolso integral,
           desde que o conteúdo não tenha sido consumido de forma incompatível com o
           arrependimento. Para solicitar, escreva para{' '}
-          <a className="text-purple-400" href={`mailto:${SUPPORT}`}>{SUPPORT}</a>.
+          <a className="text-green-400" href={`mailto:${SUPPORT}`}>{SUPPORT}</a>.
         </p>
       </Section>
       <Section title="6. Uso permitido">
@@ -83,8 +83,8 @@ function Terms() {
       </Section>
       <Section title="9. Contato">
         <p>
-          Dúvidas gerais: <a className="text-purple-400" href={`mailto:${CONTACT}`}>{CONTACT}</a>.
-          Suporte: <a className="text-purple-400" href={`mailto:${SUPPORT}`}>{SUPPORT}</a>.
+          Dúvidas gerais: <a className="text-green-400" href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+          Suporte: <a className="text-green-400" href={`mailto:${SUPPORT}`}>{SUPPORT}</a>.
         </p>
       </Section>
     </>
@@ -99,7 +99,7 @@ function Privacy() {
           O Joseph Matthos Música, de Emerson José de Mello Mattos, é o controlador dos dados
           pessoais tratados nesta plataforma, conforme a Lei Geral de Proteção de Dados (LGPD —
           Lei nº 13.709/2018). Contato do encarregado de privacidade:{' '}
-          <a className="text-purple-400" href={`mailto:${PRIVACY}`}>{PRIVACY}</a>.
+          <a className="text-green-400" href={`mailto:${PRIVACY}`}>{PRIVACY}</a>.
         </p>
       </Section>
       <Section title="2. Dados que coletamos">
@@ -141,7 +141,7 @@ function Privacy() {
           Você pode pedir, a qualquer momento: confirmação e acesso aos seus dados, correção de
           dados incompletos ou desatualizados, exclusão da conta e dos dados, portabilidade e
           informações sobre compartilhamentos. Escreva para{' '}
-          <a className="text-purple-400" href={`mailto:${PRIVACY}`}>{PRIVACY}</a> — respondemos
+          <a className="text-green-400" href={`mailto:${PRIVACY}`}>{PRIVACY}</a> — respondemos
           nos prazos da LGPD. A exclusão da conta remove favoritos, playlists, aluguéis e
           assinatura; registros que a lei obriga a guardar (como os de pagamento) são mantidos pelo
           prazo legal.
@@ -162,9 +162,9 @@ function Privacy() {
       </Section>
       <Section title="9. Contato">
         <p>
-          Privacidade e LGPD: <a className="text-purple-400" href={`mailto:${PRIVACY}`}>{PRIVACY}</a>.
-          Suporte: <a className="text-purple-400" href={`mailto:${SUPPORT}`}>{SUPPORT}</a>. Outros
-          assuntos: <a className="text-purple-400" href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+          Privacidade e LGPD: <a className="text-green-400" href={`mailto:${PRIVACY}`}>{PRIVACY}</a>.
+          Suporte: <a className="text-green-400" href={`mailto:${SUPPORT}`}>{SUPPORT}</a>. Outros
+          assuntos: <a className="text-green-400" href={`mailto:${CONTACT}`}>{CONTACT}</a>.
         </p>
       </Section>
     </>

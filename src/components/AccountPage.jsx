@@ -157,7 +157,7 @@ export default function AccountPage({ user, apiReady, tracks, onNavigate, showTo
         <button
           type="button"
           onClick={() => onNavigate?.('home')}
-          className="mt-6 inline-flex items-center gap-2 bg-[#6d28d9] hover:bg-[#7c3aed] text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition"
+          className="mt-6 inline-flex items-center gap-2 bg-[#1db954] hover:bg-[#1ed760] text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition"
         >
           Voltar ao início
         </button>
@@ -169,7 +169,7 @@ export default function AccountPage({ user, apiReady, tracks, onNavigate, showTo
     <div className="px-4 sm:px-6 lg:px-8 py-6 max-w-5xl mx-auto space-y-8">
       {/* ---- Cabeçalho da conta ---- */}
       <header className="bg-[#121215] border border-[#1f1f24] rounded-2xl p-5 flex flex-wrap items-center gap-4">
-        <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-[#6d28d9] to-[#4f46e5] flex items-center justify-center shrink-0">
+        <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-[#1db954] to-[#169c46] flex items-center justify-center shrink-0">
           <UserRound className="w-5 h-5 text-white" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
@@ -183,7 +183,7 @@ export default function AccountPage({ user, apiReady, tracks, onNavigate, showTo
         <span
           className={`inline-flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-1 rounded-full border ${
             user?.role === 'admin'
-              ? 'text-purple-300 bg-purple-950/60 border-purple-500/40'
+              ? 'text-green-300 bg-green-950/60 border-green-500/40'
               : 'text-zinc-300 bg-black/40 border-[#2a2a31]'
           }`}
         >
@@ -199,7 +199,7 @@ export default function AccountPage({ user, apiReady, tracks, onNavigate, showTo
 
       {loading ? (
         <div className="py-14 text-center" role="status" aria-busy="true">
-          <Loader2 className="w-6 h-6 text-purple-400 animate-spin mx-auto" aria-hidden="true" />
+          <Loader2 className="w-6 h-6 text-green-400 animate-spin mx-auto" aria-hidden="true" />
           <p className="text-xs text-zinc-400 mt-3">Carregando seus dados do servidor…</p>
         </div>
       ) : loadError ? (
@@ -212,7 +212,7 @@ export default function AccountPage({ user, apiReady, tracks, onNavigate, showTo
           <button
             type="button"
             onClick={loadAll}
-            className="mt-5 inline-flex items-center gap-2 bg-[#6d28d9] hover:bg-[#7c3aed] text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition"
+            className="mt-5 inline-flex items-center gap-2 bg-[#1db954] hover:bg-[#1ed760] text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" /> Tentar de novo
           </button>
@@ -225,7 +225,7 @@ export default function AccountPage({ user, apiReady, tracks, onNavigate, showTo
               id="sub-title"
               className="text-base font-bold text-white flex items-center gap-2"
             >
-              <Crown className="w-4 h-4 text-purple-400" aria-hidden="true" /> Assinatura
+              <Crown className="w-4 h-4 text-green-400" aria-hidden="true" /> Assinatura
             </h2>
 
             {activeSub ? (
@@ -259,7 +259,7 @@ export default function AccountPage({ user, apiReady, tracks, onNavigate, showTo
                       isCurrent ? 'border-emerald-500/40' : 'border-[#1f1f24]'
                     }`}
                   >
-                    <p className="text-[10px] text-purple-400 font-semibold uppercase tracking-wide">
+                    <p className="text-[10px] text-green-400 font-semibold uppercase tracking-wide">
                       Plano {plan.label}
                     </p>
                     <p className="text-xs font-bold text-white mt-1.5 leading-snug">
@@ -276,7 +276,7 @@ export default function AccountPage({ user, apiReady, tracks, onNavigate, showTo
                       className={`mt-3 inline-flex items-center justify-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-xl transition ${
                         isCurrent
                           ? 'bg-emerald-600/80 text-white'
-                          : 'bg-[#6d28d9] hover:bg-[#7c3aed] text-white'
+                          : 'bg-[#1db954] hover:bg-[#1ed760] text-white'
                       } disabled:opacity-60 disabled:cursor-not-allowed`}
                     >
                       {checkoutBusy === 'subscription' ? (
@@ -310,7 +310,7 @@ export default function AccountPage({ user, apiReady, tracks, onNavigate, showTo
               id="rental-title"
               className="text-base font-bold text-white flex items-center gap-2"
             >
-              <Hourglass className="w-4 h-4 text-purple-400" aria-hidden="true" /> Aluguel de faixas
+              <Hourglass className="w-4 h-4 text-green-400" aria-hidden="true" /> Aluguel de faixas
             </h2>
 
             <div className="bg-[#121215] border border-[#1f1f24] rounded-2xl p-4">
@@ -323,7 +323,7 @@ export default function AccountPage({ user, apiReady, tracks, onNavigate, showTo
                     id="rental-track"
                     value={rentalTrackId}
                     onChange={(e) => setRentalTrackId(e.target.value)}
-                    className="w-full bg-[#0d0d10] border border-[#27272e] focus:border-purple-500 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none transition"
+                    className="w-full bg-[#0d0d10] border border-[#27272e] focus:border-green-500 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none transition"
                   >
                     <option value="">Escolha a faixa…</option>
                     {groupedTracks.map(([albumTitle, list]) => (
@@ -346,7 +346,7 @@ export default function AccountPage({ user, apiReady, tracks, onNavigate, showTo
                     id="rental-tier"
                     value={rentalTier}
                     onChange={(e) => setRentalTier(e.target.value)}
-                    className="w-full bg-[#0d0d10] border border-[#27272e] focus:border-purple-500 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none transition"
+                    className="w-full bg-[#0d0d10] border border-[#27272e] focus:border-green-500 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none transition"
                   >
                     <option value="">Por quanto tempo…</option>
                     {tiers.map((tier) => (
@@ -359,7 +359,7 @@ export default function AccountPage({ user, apiReady, tracks, onNavigate, showTo
                 <button
                   type="submit"
                   disabled={Boolean(checkoutBusy)}
-                  className="inline-flex items-center justify-center gap-2 bg-[#6d28d9] hover:bg-[#7c3aed] disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition"
+                  className="inline-flex items-center justify-center gap-2 bg-[#1db954] hover:bg-[#1ed760] disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition"
                 >
                   {checkoutBusy === 'rental' && (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -379,7 +379,7 @@ export default function AccountPage({ user, apiReady, tracks, onNavigate, showTo
             <div className="bg-[#121215] border border-[#1f1f24] rounded-2xl overflow-hidden">
               <div className="px-4 py-3 border-b border-[#1f1f24] flex items-center justify-between">
                 <h3 className="text-xs font-bold text-white flex items-center gap-2">
-                  <Receipt className="w-3.5 h-3.5 text-purple-400" aria-hidden="true" /> Seus aluguéis
+                  <Receipt className="w-3.5 h-3.5 text-green-400" aria-hidden="true" /> Seus aluguéis
                 </h3>
                 {activeRentalsCount > 0 && (
                   <span className="text-[10px] text-emerald-400 font-semibold">

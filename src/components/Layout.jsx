@@ -110,7 +110,7 @@ export default function Layout({
     }
     return (
       <div
-        className={`${sizeClass} rounded-lg bg-gradient-to-tr from-[#6d28d9] to-[#4f46e5] flex items-center justify-center shrink-0`}
+        className={`${sizeClass} rounded-lg bg-gradient-to-tr from-[#1db954] to-[#169c46] flex items-center justify-center shrink-0`}
       >
         <Music2 className={`${iconClass} text-white`} aria-hidden="true" />
       </div>
@@ -130,7 +130,7 @@ export default function Layout({
             aria-current={active ? 'page' : undefined}
             className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition ${
               active
-                ? 'bg-[#2e1065] text-white'
+                ? 'bg-[#0d2b18] text-white'
                 : 'text-zinc-400 hover:text-white hover:bg-[#18181c]'
             }`}
           >
@@ -156,10 +156,10 @@ export default function Layout({
         </span>
         {currentTrackTitle ? (
           <span
-            className="mt-0.5 flex items-center gap-1.5 text-[11px] text-purple-300 truncate"
+            className="mt-0.5 flex items-center gap-1.5 text-[11px] text-green-300 truncate"
             title={`Tocando agora: ${currentTrackTitle}`}
           >
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse shrink-0" />
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse shrink-0" />
             <span className="truncate">{currentTrackTitle}</span>
           </span>
         ) : (
@@ -225,10 +225,10 @@ export default function Layout({
             <span className="block font-bold text-sm truncate">{artistName}</span>
             {currentTrackTitle && (
               <span
-                className="flex items-center gap-1 text-[10px] text-purple-300 truncate"
+                className="flex items-center gap-1 text-[10px] text-green-300 truncate"
                 title={`Tocando agora: ${currentTrackTitle}`}
               >
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse shrink-0" />
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse shrink-0" />
                 <span className="truncate">{currentTrackTitle}</span>
               </span>
             )}

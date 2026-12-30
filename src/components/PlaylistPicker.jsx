@@ -70,7 +70,7 @@ export default function PlaylistPicker({ track, playlists, onPick, onCreate, onC
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start gap-3 px-5 py-4 border-b border-[#27272a]">
-          <ListPlus className="w-5 h-5 text-purple-400 mt-0.5 shrink-0" aria-hidden="true" />
+          <ListPlus className="w-5 h-5 text-green-400 mt-0.5 shrink-0" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <h2 className="text-sm font-semibold text-white">Adicionar à playlist</h2>
             <p className="text-xs text-zinc-400 truncate mt-0.5">{track.title}</p>
@@ -111,7 +111,7 @@ export default function PlaylistPicker({ track, playlists, onPick, onCreate, onC
                         </span>
                       </span>
                       {already && (
-                        <Check className="w-4 h-4 text-purple-400 shrink-0" aria-hidden="true" />
+                        <Check className="w-4 h-4 text-green-400 shrink-0" aria-hidden="true" />
                       )}
                     </button>
                   </li>
@@ -132,12 +132,12 @@ export default function PlaylistPicker({ track, playlists, onPick, onCreate, onC
                 maxLength={100}
                 autoFocus
                 aria-label="Nome da nova playlist"
-                className="flex-1 bg-[#18181c] border border-[#3f3f46] rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-purple-500"
+                className="flex-1 bg-[#18181c] border border-[#3f3f46] rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-green-500"
               />
               <button
                 type="submit"
                 disabled={!newName.trim()}
-                className="text-xs bg-[#a855f7] hover:bg-[#9333ea] disabled:opacity-50 text-white px-3 py-2 rounded-lg font-semibold transition shrink-0"
+                className="text-xs bg-[#1ed760] hover:bg-[#1db954] disabled:opacity-50 text-white px-3 py-2 rounded-lg font-semibold transition shrink-0"
               >
                 Criar e adicionar
               </button>
@@ -153,7 +153,7 @@ export default function PlaylistPicker({ track, playlists, onPick, onCreate, onC
             <button
               type="button"
               onClick={() => setCreating(true)}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-purple-300 hover:text-purple-200 transition"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-green-300 hover:text-green-200 transition"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               Criar nova playlist

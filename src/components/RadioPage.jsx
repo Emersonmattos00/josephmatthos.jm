@@ -54,7 +54,7 @@ export default function RadioPage({
       <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <RadioHero total={queue.length || catalogTotal} />
         <div className="mt-8 rounded-2xl border border-[#27272a] bg-[#131317] p-8 text-center">
-          <LogIn className="w-8 h-8 mx-auto text-purple-400" aria-hidden="true" />
+          <LogIn className="w-8 h-8 mx-auto text-green-400" aria-hidden="true" />
           <h2 className="mt-4 text-lg font-semibold text-white">
             Entre para ouvir a rádio
           </h2>
@@ -66,7 +66,7 @@ export default function RadioPage({
           <button
             type="button"
             onClick={() => onNavigate('login')}
-            className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#a855f7] hover:bg-[#9333ea] text-white text-sm font-semibold transition"
+            className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1ed760] hover:bg-[#1db954] text-white text-sm font-semibold transition"
           >
             <LogIn className="w-4 h-4" aria-hidden="true" />
             Entrar / Criar conta
@@ -93,7 +93,7 @@ export default function RadioPage({
           <button
             type="button"
             onClick={() => onNavigate('account')}
-            className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#a855f7] hover:bg-[#9333ea] text-white text-sm font-semibold transition"
+            className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1ed760] hover:bg-[#1db954] text-white text-sm font-semibold transition"
           >
             <Crown className="w-4 h-4" aria-hidden="true" />
             Ver planos na Conta
@@ -124,7 +124,7 @@ export default function RadioPage({
 
       {!active ? (
         <div className="mt-8 rounded-2xl border border-[#27272a] bg-[#131317] p-8 text-center">
-          <Radio className="w-10 h-10 mx-auto text-purple-400" aria-hidden="true" />
+          <Radio className="w-10 h-10 mx-auto text-green-400" aria-hidden="true" />
           <h2 className="mt-4 text-lg font-semibold text-white">
             {apiReady ? 'Sua rotação premium está pronta' : 'Rádio em modo demonstração'}
           </h2>
@@ -137,7 +137,7 @@ export default function RadioPage({
             type="button"
             onClick={onStartRadio}
             disabled={loading}
-            className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#a855f7] hover:bg-[#9333ea] disabled:opacity-60 text-white text-sm font-semibold transition"
+            className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#1ed760] hover:bg-[#1db954] disabled:opacity-60 text-white text-sm font-semibold transition"
           >
             <Radio className="w-4 h-4" aria-hidden="true" />
             {loading ? 'Preparando a sequência…' : 'Iniciar a rádio'}
@@ -161,7 +161,7 @@ export default function RadioPage({
                   className="w-16 h-16 rounded-xl object-cover border border-[#2c2c34]"
                 />
               ) : (
-                <div className="w-16 h-16 rounded-xl bg-gradient-to-tr from-[#6d28d9] to-[#4f46e5] flex items-center justify-center">
+                <div className="w-16 h-16 rounded-xl bg-gradient-to-tr from-[#1db954] to-[#169c46] flex items-center justify-center">
                   <Radio className="w-6 h-6 text-white" aria-hidden="true" />
                 </div>
               )}
@@ -171,7 +171,7 @@ export default function RadioPage({
               </span>
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] uppercase tracking-widest text-purple-300">
+              <p className="text-[10px] uppercase tracking-widest text-green-300">
                 Tocando agora {demo && '· demonstração'}
               </p>
               <h2 className="mt-0.5 text-base sm:text-lg font-semibold text-white truncate">
@@ -187,7 +187,7 @@ export default function RadioPage({
                 type="button"
                 onClick={onTogglePlayRadio}
                 aria-label={isPlaying ? 'Pausar rádio' : 'Retomar rádio'}
-                className="w-11 h-11 rounded-full bg-[#a855f7] hover:bg-[#9333ea] flex items-center justify-center text-white transition"
+                className="w-11 h-11 rounded-full bg-[#1ed760] hover:bg-[#1db954] flex items-center justify-center text-white transition"
               >
                 {isPlaying ? (
                   <Pause className="w-5 h-5" aria-hidden="true" />
@@ -199,7 +199,7 @@ export default function RadioPage({
                 type="button"
                 onClick={onNext}
                 aria-label="Próxima faixa da rádio"
-                className="w-11 h-11 rounded-full border border-[#3f3f46] hover:border-[#a855f7] flex items-center justify-center text-zinc-300 hover:text-white transition"
+                className="w-11 h-11 rounded-full border border-[#3f3f46] hover:border-[#1ed760] flex items-center justify-center text-zinc-300 hover:text-white transition"
               >
                 <SkipForward className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -256,7 +256,7 @@ export default function RadioPage({
             <button
               type="button"
               onClick={onReshuffle}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#3f3f46] hover:border-[#a855f7] text-xs font-medium text-zinc-300 hover:text-white transition"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#3f3f46] hover:border-[#1ed760] text-xs font-medium text-zinc-300 hover:text-white transition"
             >
               <Shuffle className="w-3.5 h-3.5" aria-hidden="true" />
               Nova sequência
@@ -282,7 +282,7 @@ export default function RadioPage({
 function RadioHero({ total, onAir = false, demo = false }) {
   return (
     <div>
-      <p className="inline-flex items-center gap-2 rounded-full border border-[#3b2a5a] bg-[#1c1426] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-purple-300">
+      <p className="inline-flex items-center gap-2 rounded-full border border-[#3b2a5a] bg-[#1c1426] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-green-300">
         <Radio className="w-3.5 h-3.5" aria-hidden="true" />
         {onAir ? (demo ? 'Rádio · demonstração' : 'Rádio · premium') : 'Rádio Joseph Matthos'}
       </p>

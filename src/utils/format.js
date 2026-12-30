@@ -105,6 +105,6 @@ export function albumPlaceholder(title = '') {
       .map((word) => word.charAt(0).toUpperCase())
       .join('') || 'JM';
   const safeInitials = escapeXml(initials);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d28d9"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><rect width="150" height="150" fill="url(#g)"/><text x="50%" y="55%" font-family="Arial, sans-serif" font-size="44" font-weight="bold" fill="#ffffff" text-anchor="middle" dominant-baseline="middle">${safeInitials}</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1db954"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><rect width="150" height="150" fill="url(#g)"/><text x="50%" y="55%" font-family="Arial, sans-serif" font-size="44" font-weight="bold" fill="#ffffff" text-anchor="middle" dominant-baseline="middle">${safeInitials}</text></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }

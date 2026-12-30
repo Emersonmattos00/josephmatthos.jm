@@ -32,7 +32,7 @@ export default function FavoritesPage({
   return (
     <div className="px-4 sm:px-6 lg:px-8 py-6 max-w-6xl mx-auto">
       <div className="flex items-center gap-2.5 mb-1">
-        <span className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#6d28d9] to-[#4f46e5] flex items-center justify-center">
+        <span className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#1db954] to-[#169c46] flex items-center justify-center">
           <Heart className="w-4 h-4 text-white fill-white" aria-hidden="true" />
         </span>
         <h1 className="text-lg font-extrabold text-white">Favoritos</h1>
@@ -51,7 +51,7 @@ export default function FavoritesPage({
           <button
             type="button"
             onClick={() => onNavigate('tracks')}
-            className="mt-4 bg-[#6d28d9] hover:bg-[#7c3aed] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition"
+            className="mt-4 bg-[#1db954] hover:bg-[#1ed760] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition"
           >
             Explorar faixas
           </button>
