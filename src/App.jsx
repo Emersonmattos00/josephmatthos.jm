@@ -763,6 +763,31 @@ export default function App() {
     return undefined;
   }, [isPlaying, currentTrackId, audioFailed, currentTrack, audioSrcMode, streamBlocked, showToast]);
 
+  // Media Session: continua tocando com a tela apagada/em descanso e
+  // mostra controles (play/pause/próxima/anterior) na tela bloqueada e
+  // na central de mídia do Android/Windows/macOS.
+  useEffect(() => {
+    if (!('mediaSession' in navigator) || !currentTrack) return undefined;
+    const album = albums.find((a) => a.title === currentTrack.album);
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: currentTrack.title,
+        artist: siteConfig.artistName || 'Joseph Matthos',
+        album: currentTrack.album || '',
+        artwork: album?.cover ? [{ src: album.cover, sizes: '512x512' }] : [],
+      });
+      navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+      navigator.mediaSession.setActionHandler('play', () => setIsPlaying(true));
+      navigator.mediaSession.setActionHandler('pause', () => setIsPlaying(false));
+      navigator.mediaSession.setActionHandler('nexttrack', () => goToNext(false));
+      navigator.mediaSession.setActionHandler('previoustrack', () => goToPrev());
+      navigator.mediaSession.setActionHandler('seekto', (d) => {
+        if (Number.isFinite(d.seekTime)) handleSeek(d.seekTime);
+      });
+    } catch { /* navegador sem suporte completo */ }
+    return undefined;
+  }, [currentTrack, isPlaying, albums, siteConfig.artistName, goToNext, goToPrev, handleSeek]);
+
   // Volume sincronizado com o elemento de áudio.
   useEffect(() => {
     if (audioRef.current) {
