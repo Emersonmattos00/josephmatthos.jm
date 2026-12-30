@@ -212,7 +212,7 @@ export default function RadioPage({
               <p className="text-[10px] uppercase tracking-widest text-zinc-500 mb-3">
                 A seguir na rotação
               </p>
-              <ol className="space-y-1 max-h-80 overflow-y-auto overscroll-contain pr-1 touch-pan-y" style={{ scrollbarWidth: 'thin', WebkitOverflowScrolling: 'touch' }} tabIndex={0} aria-label="Próximas faixas da rotação">
+              <ol className="radio-scroll space-y-1 max-h-80 overflow-y-auto overscroll-contain pr-1 touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }} tabIndex={0} aria-label="Próximas faixas da rotação">
                 {upcoming.map((t) => (
                   <li
                     key={t.id}
