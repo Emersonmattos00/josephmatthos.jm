@@ -795,18 +795,11 @@ export default function App() {
         // título + artista; assim o álbum aparece sempre.
         artist: currentTrack.album ? `${artist} • ${currentTrack.album}` : artist,
         album: currentTrack.album || '',
-        artwork: [
-          ...(coverFor(currentTrack) || album?.cover
-            ? [
-                {
-                  src: coverFor(currentTrack) || album.cover,
-                  sizes: '1024x1024',
-                  type: 'image/webp',
-                },
-              ]
-            : []),
-          { src: `${window.location.origin}/avatar.webp`, sizes: '512x512', type: 'image/webp' },
-        ],
+        // Só a capa do álbum (sem avatar de reserva: o Chrome estava
+        // preferindo o avatar e a capa nunca aparecia).
+        artwork: (coverFor(currentTrack) || album?.cover)
+          ? [{ src: coverFor(currentTrack) || album.cover, sizes: '1024x1024', type: 'image/webp' }]
+          : [],
       });
       navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
       navigator.mediaSession.setActionHandler('play', () => setIsPlaying(true));
