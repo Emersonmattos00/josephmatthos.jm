@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Play, Heart, ListPlus } from 'lucide-react';
+import { Play, Heart, ListPlus, Clock } from 'lucide-react';
 import { formatSeconds, parseDuration } from '../utils/format';
 
 const COLUMNS = [
@@ -21,6 +21,7 @@ export default function TrackTable({
   onToggleFavorite,
   onPlayTrack,
   onAddToPlaylist = null,
+  onRent = null,
   playingTrackId = null,
   isPlaying = false,
   onTogglePlay = null,
@@ -165,6 +166,18 @@ export default function TrackTable({
                   </td>
                   <td className="py-3 px-4 text-right">
                     <span className="inline-flex items-center gap-1">
+                      {onRent && (
+                        <button
+                          type="button"
+                          onClick={() => onRent(track)}
+                          aria-label={`Alugar ${track.title} ou o álbum`}
+                          title="Alugar música ou álbum"
+                          className="inline-flex items-center gap-1 text-[10px] font-semibold text-purple-300 border border-purple-500/40 hover:bg-purple-500/10 rounded-full px-2 py-1 transition"
+                        >
+                          <Clock className="w-3 h-3" aria-hidden="true" />
+                          Alugar
+                        </button>
+                      )}
                       {onAddToPlaylist && (
                         <button
                           type="button"

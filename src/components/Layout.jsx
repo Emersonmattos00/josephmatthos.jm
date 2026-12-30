@@ -8,6 +8,7 @@ import {
   Heart,
   ListPlus,
   ShoppingBag,
+  Crown,
   UserRound,
   Settings,
   LogOut,
@@ -34,6 +35,7 @@ const NAV_ITEMS = [
   { id: 'favorites', label: 'Favoritos', icon: Heart },
   { id: 'playlists', label: 'Playlists', icon: ListPlus },
   { id: 'store', label: 'Loja', icon: ShoppingBag },
+  { id: 'subscribe', label: 'Assinar', icon: Crown },
   { id: 'account', label: 'Conta', icon: UserRound, loggedOnly: true },
   { id: 'admin', label: 'Painel', icon: Settings },
 ];

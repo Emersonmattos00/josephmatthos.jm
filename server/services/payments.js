@@ -14,11 +14,11 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { RENTAL_TIERS } from './rentalPlans.js';
 
+// Planos aprovados pelo dono em 2026-12-30: gratuito (prévia 30s),
+// Premium mensal e Premium anual com desconto.
 export const PLANS = {
-  monthly:    { label: 'Mensal',     months: 1 },
-  quarterly:  { label: 'Trimestral', months: 3 },
-  semiannual: { label: 'Semestral',  months: 6 },
-  annual:     { label: 'Anual',      months: 12 },
+  monthly: { label: 'Premium mensal', months: 1,  price: 19.9 },
+  annual:  { label: 'Premium anual',  months: 12, price: 179.9 },
 };
 
 export function subscriptionExpiry(plan, from = new Date()) {
@@ -85,7 +85,7 @@ export async function applyConfirmedPayment(query, tx, payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
     throw invalid('Payload inválido.');
   }
-  const { kind, userId, plan, tier, trackId, paymentRef } = payload;
+  const { kind, userId, plan, tier, trackId, albumId, paymentRef } = payload;
   if (typeof userId !== 'string' || !userId || userId.length > 128) {
     throw invalid('userId inválido.');
   }
@@ -132,25 +132,36 @@ export async function applyConfirmedPayment(query, tx, payload) {
   if (kind === 'rental') {
     const hours = Object.hasOwn(RENTAL_HOURS, tier) ? RENTAL_HOURS[tier] : null;
     if (!hours) throw invalid(`Nível de aluguel inválido: ${tier}`);
-    if (!Number.isSafeInteger(trackId) || trackId <= 0) throw invalid('trackId inválido.');
+    const isAlbum = Number.isSafeInteger(albumId) && albumId > 0;
+    if (!isAlbum && (!Number.isSafeInteger(trackId) || trackId <= 0)) throw invalid('trackId inválido.');
     const expiresAt = new Date(now.getTime() + hours * 3_600_000);
     return tx(async (client) => {
       await lockPayment(client, ref, userId);
       const existing = await findByPaymentRef(client, 'rentals', ref);
       if (existing) return { ...existing, duplicate: true };
       await assertUser(client, userId);
-      const { rows: track } = await client.query(
-        'SELECT 1 FROM tracks WHERE id = $1 AND published = TRUE',
-        [trackId]
-      );
-      if (!track[0]) throw invalid('Faixa inexistente ou não publicada.');
-      const { rows } = await client.query(
-        `INSERT INTO rentals (user_id, track_id, tier, starts_at, expires_at, status, payment_ref)
-         VALUES ($1, $2, $3, $4, $5, 'active', $6)
-         RETURNING id, tier, starts_at, expires_at`,
-        [userId, trackId, tier, now, expiresAt, ref]
-      );
-      return rows[0];
+      // Álbum: aluga todas as faixas publicadas dele, mesmo período/ref.
+      const { rows: trackRows } = isAlbum
+        ? await client.query(
+            'SELECT id FROM tracks WHERE album_id = $1 AND published = TRUE ORDER BY track_order, id',
+            [albumId]
+          )
+        : await client.query(
+            'SELECT id FROM tracks WHERE id = $1 AND published = TRUE',
+            [trackId]
+          );
+      if (!trackRows.length) throw invalid('Faixa/álbum inexistente ou não publicado.');
+      let first = null;
+      for (const t of trackRows) {
+        const { rows } = await client.query(
+          `INSERT INTO rentals (user_id, track_id, tier, starts_at, expires_at, status, payment_ref)
+           VALUES ($1, $2, $3, $4, $5, 'active', $6)
+           RETURNING id, tier, starts_at, expires_at`,
+          [userId, t.id, tier, now, expiresAt, ref]
+        );
+        first ??= rows[0];
+      }
+      return { ...first, tracks: trackRows.length };
     });
   }
 

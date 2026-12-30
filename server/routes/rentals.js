@@ -37,25 +37,31 @@ router.get('/me', authenticate, async (req, res, next) => {
   }
 });
 
-// POST /api/rentals/checkout  { trackId, tier }
+// POST /api/rentals/checkout  { trackId | albumId, tier }
 router.post('/checkout', rateLimit('sensitive'), authenticate, async (req, res, next) => {
   try {
     const trackId = positiveInt(req.body?.trackId);
+    const albumId = positiveInt(req.body?.albumId);
     const tierId = String(req.body?.tier ?? '');
-    if (!trackId) return res.status(400).json({ error: 'Faixa inválida.' });
+    if (!trackId && !albumId) return res.status(400).json({ error: 'Informe a música ou o álbum.' });
     const tier = resolveTier(tierId);
     if (!tier) return res.status(400).json({ error: 'Nível de aluguel inválido.', tiers: RENTAL_TIERS.map((t) => t.id) });
 
-    const exists = await query('SELECT 1 FROM tracks WHERE id = $1 AND published = TRUE', [trackId]);
-    if (!exists.rows[0]) return res.status(404).json({ error: 'Faixa não encontrada.' });
+    const exists = albumId
+      ? await query('SELECT 1 FROM albums WHERE id = $1 AND published = TRUE', [albumId])
+      : await query('SELECT 1 FROM tracks WHERE id = $1 AND published = TRUE', [trackId]);
+    if (!exists.rows[0]) return res.status(404).json({ error: albumId ? 'Álbum não encontrado.' : 'Faixa não encontrada.' });
 
+    const price = albumId ? tier.albumPrice : tier.trackPrice;
     const checkout = await createCheckout({
       kind: 'rental',
       userId: req.user.id,
       tier: tier.id,
-      trackId,
+      trackId: trackId ?? undefined,
+      albumId: albumId ?? undefined,
+      price,
     });
-    res.status(202).json({ ...checkout, tier: tier.id, hours: tier.hours });
+    res.status(202).json({ ...checkout, tier: tier.id, hours: tier.hours, price });
   } catch (err) {
     next(err);
   }

@@ -6,13 +6,14 @@
 // o servidor em toda requisição de streaming).
 // ----------------------------------------------------------------------------
 
+// Preços aprovados pelo dono em 2026-12-30 (música / álbum, em R$).
 export const RENTAL_TIERS = [
-  { id: '24h', label: '24 horas', hours: 24 },
-  { id: '48h', label: '48 horas', hours: 48 },
-  { id: '3d',  label: '3 dias',   hours: 72 },
-  { id: '5d',  label: '5 dias',   hours: 120 },
-  { id: '10d', label: '10 dias',  hours: 240 },
-  { id: '15d', label: '15 dias',  hours: 360 },
+  { id: '24h', label: '24 horas', hours: 24,  trackPrice: 2.9,  albumPrice: 9.9 },
+  { id: '48h', label: '48 horas', hours: 48,  trackPrice: 4.9,  albumPrice: 16.9 },
+  { id: '3d',  label: '3 dias',   hours: 72,  trackPrice: 6.9,  albumPrice: 22.9 },
+  { id: '5d',  label: '5 dias',   hours: 120, trackPrice: 9.9,  albumPrice: 34.9 },
+  { id: '10d', label: '10 dias',  hours: 240, trackPrice: 14.9, albumPrice: 49.9 },
+  { id: '15d', label: '15 dias',  hours: 360, trackPrice: 19.9, albumPrice: 65.9 },
 ];
 
 export function resolveTier(tierId) {

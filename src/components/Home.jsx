@@ -15,6 +15,7 @@ export default function Home({
   onToggleFavorite,
   onPlayTrack,
   onAddToPlaylist,
+  onRent,
   playingTrackId,
   isPlaying,
   onTogglePlay,
@@ -126,6 +127,7 @@ export default function Home({
           onToggleFavorite={onToggleFavorite}
           onPlayTrack={onPlayTrack}
           onAddToPlaylist={onAddToPlaylist}
+          onRent={onRent}
           playingTrackId={playingTrackId}
           isPlaying={isPlaying}
           onTogglePlay={onTogglePlay}

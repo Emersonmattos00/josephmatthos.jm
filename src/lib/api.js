@@ -198,6 +198,34 @@ export const api = {
    * SERVIDOR) de todas as faixas publicadas com áudio. Exclusiva para
    * assinantes ativos — 403 PREMIUM_REQUIRED sem direito; 401 sem sessão.
    */
+  async rentalTiers() {
+    return request('/api/rentals/tiers');
+  },
+
+  async myRentals() {
+    return request('/api/rentals/me');
+  },
+
+  async rentalCheckout({ trackId, albumId, tier }) {
+    return request('/api/rentals/checkout', {
+      method: 'POST',
+      body: { trackId, albumId, tier },
+      timeout: 30000,
+    });
+  },
+
+  async subscriptionPlans() {
+    return request('/api/subscriptions/plans');
+  },
+
+  async subscriptionCheckout(plan) {
+    return request('/api/subscriptions/checkout', {
+      method: 'POST',
+      body: { plan },
+      timeout: 30000,
+    });
+  },
+
   async radio() {
     return request('/api/radio', { timeout: 10000 });
   },

@@ -13,6 +13,7 @@ export default function AlbumsPage({
   onToggleFavorite,
   onPlayTrack,
   onAddToPlaylist,
+  onRent,
   playingTrackId,
   isPlaying,
   onTogglePlay,
@@ -97,6 +98,7 @@ export default function AlbumsPage({
           onToggleFavorite={onToggleFavorite}
           onPlayTrack={onPlayTrack}
           onAddToPlaylist={onAddToPlaylist}
+          onRent={onRent}
           playingTrackId={playingTrackId}
           isPlaying={isPlaying}
           onTogglePlay={onTogglePlay}

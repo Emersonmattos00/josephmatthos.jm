@@ -11,6 +11,8 @@ import AdminPanel from './components/AdminPanel';
 import RadioPage from './components/RadioPage';
 import PlaylistsPage from './components/PlaylistsPage';
 import PlaylistPicker from './components/PlaylistPicker';
+import RentModal from './components/RentModal';
+import SubscribePage from './components/SubscribePage';
 import PlayerBar from './components/PlayerBar';
 import Toast from './components/Toast';
 import { useLocalStorage } from './hooks/useLocalStorage';
@@ -24,7 +26,7 @@ import {
   CATALOG_VERSION,
 } from './data/mockData';
 
-const PAGES = ['home', 'tracks', 'albums', 'radio', 'favorites', 'playlists', 'store', 'account', 'login', 'admin'];
+const PAGES = ['home', 'tracks', 'albums', 'radio', 'favorites', 'playlists', 'store', 'subscribe', 'account', 'login', 'admin'];
 
 // ---- Sanitização do estado persistido ----
 // localStorage pode conter formato de build antiga ou valor corrompido;
@@ -328,8 +330,17 @@ export default function App() {
   // Regra do dono (2026-12-29): quem não é assinante ouve só 30s de cada
   // música gratuitamente. Admin e assinante ativo ouvem a faixa completa.
   const PREVIEW_SECONDS = 30;
-  const previewOnly = !isPremiumUser && !(!apiOn && isAdminUser);
+  const previewOnly = !isPremiumUser && !(!apiOn && isAdminUser) && !rentedTrackIds.has(currentTrackId);
   const previewToastRef = useRef(null);
+  const [rentTrack, setRentTrack] = useState(null);
+  const [rentBusy, setRentBusy] = useState(false);
+  const [rentedTrackIds, setRentedTrackIds] = useState(() => new Set());
+  useEffect(() => {
+    if (!apiOn || !authUser) { setRentedTrackIds(new Set()); return; }
+    api.myRentals()
+      .then((r) => setRentedTrackIds(new Set((r?.rentals || []).filter((x) => x.ativo).map((x) => Number(x.track_id)))))
+      .catch(() => {});
+  }, [apiOn, authUser]);
 
   // Trava do modo de demonstração: sessão salva que não seja do administrador
   // é descartada (só no modo local — com API quem decide é o servidor).
@@ -1809,6 +1820,44 @@ export default function App() {
       : queueIdx !== -1 && (queueIdx < effectiveLen - 1 || repeatMode === 'all');
   const hasPrev = radio.active ? radio.queue.length > 0 : effectiveLen > 0;
 
+  const handleRentConfirm = async ({ scope, tier }) => {
+    if (!authUser) {
+      setRentTrack(null);
+      showToast('Entre com sua conta para alugar.', 'info');
+      navigate('login');
+      return;
+    }
+    const album = albums.find((a) => a.title === rentTrack?.album);
+    setRentBusy(true);
+    try {
+      const r = await api.rentalCheckout(
+        scope === 'album' ? { albumId: album?.id, tier } : { trackId: rentTrack.id, tier }
+      );
+      if (r?.checkoutUrl) window.location.href = r.checkoutUrl;
+      else showToast(r?.message || 'Pagamento ainda não configurado — aluguel registrado como pendente.', 'info');
+      setRentTrack(null);
+    } catch (err) {
+      showToast(err?.payload?.error || 'Não foi possível iniciar o aluguel agora.', 'error');
+    } finally {
+      setRentBusy(false);
+    }
+  };
+
+  const handleSubscribe = async (plan) => {
+    if (!authUser) {
+      showToast('Entre com sua conta para assinar.', 'info');
+      navigate('login');
+      return;
+    }
+    try {
+      const r = await api.subscriptionCheckout(plan);
+      if (r?.checkoutUrl) window.location.href = r.checkoutUrl;
+      else showToast(r?.message || 'Pagamento ainda não configurado — assinatura registrada como pendente.', 'info');
+    } catch (err) {
+      showToast(err?.payload?.error || 'Não foi possível iniciar a assinatura agora.', 'error');
+    }
+  };
+
   const renderPage = () => {
     switch (effectivePage) {
       case 'tracks':
@@ -1820,6 +1869,7 @@ export default function App() {
             onToggleFavorite={toggleFavorite}
             onPlayTrack={playTrackCatalog}
             onAddToPlaylist={(id) => setPlaylistPicker(id)}
+            onRent={isPremiumUser ? undefined : setRentTrack}
             playingTrackId={currentTrackId}
             isPlaying={isPlaying}
             onTogglePlay={() => setIsPlaying((p) => !p)}
@@ -1834,6 +1884,7 @@ export default function App() {
             onToggleFavorite={toggleFavorite}
             onPlayTrack={playTrackCatalog}
             onAddToPlaylist={(id) => setPlaylistPicker(id)}
+            onRent={isPremiumUser ? undefined : setRentTrack}
             playingTrackId={currentTrackId}
             isPlaying={isPlaying}
             onTogglePlay={() => setIsPlaying((p) => !p)}
@@ -1872,6 +1923,7 @@ export default function App() {
             onToggleFavorite={toggleFavorite}
             onPlayTrack={playTrackCatalog}
             onAddToPlaylist={(id) => setPlaylistPicker(id)}
+            onRent={isPremiumUser ? undefined : setRentTrack}
             playingTrackId={currentTrackId}
             isPlaying={isPlaying}
             onTogglePlay={() => setIsPlaying((p) => !p)}
@@ -1907,6 +1959,15 @@ export default function App() {
             userEmail={currentUser?.email || ''}
             onBuy={buyProduct}
             onNavigatePlans={apiOn ? () => navigate('account') : undefined}
+          />
+        );
+      case 'subscribe':
+        return (
+          <SubscribePage
+            isPremium={isPremiumUser}
+            isLogged={isLogged}
+            onSubscribe={handleSubscribe}
+            onNavigate={navigate}
           />
         );
       case 'account':
@@ -1950,6 +2011,7 @@ export default function App() {
             onToggleFavorite={toggleFavorite}
             onPlayTrack={playTrackCatalog}
             onAddToPlaylist={(id) => setPlaylistPicker(id)}
+            onRent={isPremiumUser ? undefined : setRentTrack}
             playingTrackId={currentTrackId}
             isPlaying={isPlaying}
             onTogglePlay={() => setIsPlaying((p) => !p)}
@@ -1983,6 +2045,16 @@ export default function App() {
 
       {/* Elemento de áudio: usado apenas quando a faixa tem MP3 cadastrado */}
       {audioElement}
+
+      {rentTrack && (
+        <RentModal
+          track={rentTrack}
+          album={albums.find((a) => a.title === rentTrack.album) || null}
+          busy={rentBusy}
+          onClose={() => setRentTrack(null)}
+          onConfirm={handleRentConfirm}
+        />
+      )}
 
       {playerTrack && (
         <PlayerBar
