@@ -178,7 +178,7 @@ export default function LegalPage({ kind, onNavigate }) {
       <button
         type="button"
         onClick={() => onNavigate?.('home')}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-300 border border-purple-500/40 hover:bg-purple-500/10 rounded-full px-3 py-1.5 transition mb-5"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-300 bg-[#1f1f1f] hover:bg-[#2a2a2a] hover:text-white rounded-full px-3.5 py-1.5 transition mb-5"
       >
         <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" /> Voltar para o site
       </button>
@@ -192,14 +192,14 @@ export default function LegalPage({ kind, onNavigate }) {
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-200 border border-[#2a2a33] hover:bg-[#18181d] rounded-full px-3 py-1.5 transition"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-300 bg-[#1f1f1f] hover:bg-[#2a2a2a] hover:text-white rounded-full px-3.5 py-1.5 transition"
         >
           <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" /> Voltar ao topo
         </button>
         <button
           type="button"
           onClick={() => onNavigate?.('home')}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-300 border border-purple-500/40 hover:bg-purple-500/10 rounded-full px-3 py-1.5 transition"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-300 bg-[#1f1f1f] hover:bg-[#2a2a2a] hover:text-white rounded-full px-3.5 py-1.5 transition"
         >
           <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" /> Voltar para o site
         </button>
