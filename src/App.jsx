@@ -788,11 +788,19 @@ export default function App() {
     if (!('mediaSession' in navigator) || !currentTrack) return undefined;
     const album = albums.find((a) => a.title === currentTrack.album);
     try {
+      const artist = siteConfig.artistName || 'Joseph Matthos';
       navigator.mediaSession.metadata = new MediaMetadata({
         title: currentTrack.title,
-        artist: siteConfig.artistName || 'Joseph Matthos',
+        // Álbum junto do artista: a tela bloqueada do Android mostra
+        // título + artista; assim o álbum aparece sempre.
+        artist: currentTrack.album ? `${artist} • ${currentTrack.album}` : artist,
         album: currentTrack.album || '',
-        artwork: album?.cover ? [{ src: album.cover, sizes: '512x512' }] : [],
+        artwork: [
+          {
+            src: album?.cover || `${window.location.origin}/avatar.webp`,
+            sizes: '512x512',
+          },
+        ],
       });
       navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
       navigator.mediaSession.setActionHandler('play', () => setIsPlaying(true));
@@ -801,6 +809,26 @@ export default function App() {
       navigator.mediaSession.setActionHandler('previoustrack', () => goToPrev());
       navigator.mediaSession.setActionHandler('seekto', (d) => {
         if (Number.isFinite(d.seekTime)) handleSeek(d.seekTime);
+      });
+      // Botões extras da tela bloqueada (ícones são do sistema):
+      // voltar 10s = ordem aleatória liga/desliga; avançar 10s = repetir;
+      // parar = fechar o player.
+      navigator.mediaSession.setActionHandler('seekbackward', () => {
+        setShuffle((v) => !v);
+      });
+      navigator.mediaSession.setActionHandler('seekforward', () => {
+        setRepeatMode((m) => (m === 'off' ? 'all' : m === 'all' ? 'one' : 'off'));
+      });
+      navigator.mediaSession.setActionHandler('stop', () => {
+        const audio = audioRef.current;
+        if (audio) { try { audio.pause(); } catch { /* já descartado */ } }
+        setCurrentTrackId(null);
+        setIsPlaying(false);
+        setPositionSec(0);
+        if ('mediaSession' in navigator) {
+          navigator.mediaSession.metadata = null;
+          navigator.mediaSession.playbackState = 'none';
+        }
       });
     } catch { /* navegador sem suporte completo */ }
     return undefined;
