@@ -1524,6 +1524,10 @@ export default function App() {
     audioKeysSyncedRef.current = true;
     const payload = INITIAL_TRACKS.filter((t) => t.audioUrl).map((t) => ({
       id: t.id,
+      title: t.title,
+      album: t.album,
+      order: t.order,
+      durationSeconds: parseDuration(t.duration),
       audioKey: String(t.audioUrl).split('/premium/')[1] || '',
     })).filter((t) => t.audioKey);
     api.adminSyncAudioKeys(payload)

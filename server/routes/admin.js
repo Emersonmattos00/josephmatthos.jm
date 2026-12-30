@@ -43,6 +43,24 @@ router.post('/sync-audio-keys', async (req, res, next) => {
         [id, key]
       );
       updated += rowCount;
+      // Faixa nova do catálogo que ainda não existe no banco (ex.: álbum
+      // adicionado depois do seed): insere com o mesmo id, publicada.
+      if (rowCount === 0 && t?.title && t?.album) {
+        const { rows: alb } = await query(
+          'SELECT id FROM albums WHERE lower(title) = lower($1) LIMIT 1',
+          [String(t.album).slice(0, 200)]
+        );
+        if (alb[0]) {
+          const ins = await query(
+            `INSERT INTO tracks (id, album_id, title, track_order, duration_seconds, audio_key, published)
+             VALUES ($1, $2, $3, $4, $5, $6, TRUE)
+             ON CONFLICT (id) DO NOTHING`,
+            [id, alb[0].id, String(t.title).slice(0, 200), Number(t.order) || 0,
+             Number(t.durationSeconds) || 0, key]
+          );
+          updated += ins.rowCount;
+        }
+      }
     }
     res.json({ ok: true, updated });
   } catch (err) {
