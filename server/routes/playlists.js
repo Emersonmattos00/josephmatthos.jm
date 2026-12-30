@@ -28,6 +28,7 @@ import {
   deletePlaylistCover,
   publicCoverUrl,
 } from '../services/r2.js';
+import { resolveCollectionCover } from '../services/covers.js';
 
 const MAX_PLAYLISTS_PER_USER = 200;
 const MAX_TRACKS_PER_PLAYLIST = 1000;
@@ -102,17 +103,11 @@ router.get('/', async (req, res, next) => {
     const byId = new Map();
     for (const row of rows) {
       if (!byId.has(row.id)) {
-        const cover =
-          row.cover_source === 'url'
-            ? row.cover_url
-            : row.cover_source === 'r2'
-              ? publicCoverUrl(row.cover_key)
-              : null;
         byId.set(row.id, {
           id: Number(row.id),
           name: row.name,
           created_at: row.created_at,
-          cover,
+          cover: resolveCollectionCover(row),
           cover_source: row.cover_source ?? null,
           tracks: [],
           total: 0,
