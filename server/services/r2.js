@@ -11,7 +11,12 @@
 // HTTP Range, então o arrastar/avançar/retroceder do player funciona.
 // ----------------------------------------------------------------------------
 
-import { S3Client, GetObjectCommand } from '@aws-sdk/client-s3';
+import {
+  S3Client,
+  GetObjectCommand,
+  PutObjectCommand,
+  DeleteObjectCommand,
+} from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { isSafeObjectKey } from './validate.js';
 
@@ -68,3 +73,36 @@ export function publicCoverUrl(coverKey) {
 
 /** Prefixo privado onde vivem os áudios completos. */
 export const AUDIO_PREFIX = 'premium/';
+
+/** Prefixo público onde vivem as capas de playlist. */
+export const COVER_PREFIX = 'capas/playlists/';
+
+/** Sobe uma capa de playlist para o bucket público. Devolve a key salva. */
+export async function uploadPlaylistCover({ playlistId, buffer, contentType }) {
+  const ext =
+    contentType === 'image/png' ? 'png'
+    : contentType === 'image/webp' ? 'webp'
+    : 'jpg';
+  const key = `${COVER_PREFIX}${playlistId}-${Date.now()}.${ext}`;
+  await getClient().send(new PutObjectCommand({
+    Bucket: process.env.R2_BUCKET,
+    Key: key,
+    Body: buffer,
+    ContentType: contentType,
+    CacheControl: 'public, max-age=31536000, immutable',
+  }));
+  return key;
+}
+
+/** Remove uma capa de playlist do bucket (ignora se não existir). */
+export async function deletePlaylistCover(key) {
+  if (!key || !key.startsWith(COVER_PREFIX)) return;
+  try {
+    await getClient().send(new DeleteObjectCommand({
+      Bucket: process.env.R2_BUCKET,
+      Key: key,
+    }));
+  } catch (err) {
+    console.warn('[r2] falha ao remover capa:', key, err.message);
+  }
+}
