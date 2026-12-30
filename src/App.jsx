@@ -339,7 +339,7 @@ export default function App() {
   useEffect(() => {
     if (!apiOn || !authUser) { setRentedTrackIds(new Set()); return; }
     api.myRentals()
-      .then((r) => setRentedTrackIds(new Set((r?.rentals || []).filter((x) => x.ativo).map((x) => Number(x.track_id)))))
+      .then((r) => setRentedTrackIds(new Set((Array.isArray(r) ? r : r?.rentals || []).filter((x) => x.ativo).map((x) => Number(x.track_id)))))
       .catch(() => {});
   }, [apiOn, authUser]);
 
