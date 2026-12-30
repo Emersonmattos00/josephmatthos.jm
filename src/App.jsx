@@ -651,7 +651,23 @@ export default function App() {
     // Interseção com a fila visível (publicadas, álbum visível, com áudio),
     // sem duplicatas — proteção contra drift servidor × catálogo local.
     const visibleIds = new Set(playableQueue.filter((t) => t.audioUrl).map((t) => t.id));
-    const valid = Array.from(new Set((ids || []).filter((id) => visibleIds.has(id))));
+    let mapped = ids || [];
+    // IDs do banco podem diferir dos do catálogo (álbum novo): traduz
+    // banco -> catálogo por álbum + ordem antes de conferir a fila.
+    if (apiOn && mapped.some((id) => !visibleIds.has(id))) {
+      try {
+        const apiTracks = await api.catalogTracks();
+        const norm = (v) => String(v || '').trim().toLowerCase();
+        const localByAlbumOrder = new Map(
+          playableQueue.map((t) => [`${norm(t.album)}|${Number(t.order)}`, t.id])
+        );
+        const dbToLocal = new Map(
+          apiTracks.map((t) => [Number(t.id), localByAlbumOrder.get(`${norm(t.album)}|${Number(t.track_order)}`)])
+        );
+        mapped = mapped.map((id) => (visibleIds.has(id) ? id : dbToLocal.get(id))).filter(Boolean);
+      } catch { /* segue com os ids que já casam */ }
+    }
+    const valid = Array.from(new Set(mapped.filter((id) => visibleIds.has(id))));
     if (!valid.length) {
       setRadio((prev) => ({
         ...prev,
