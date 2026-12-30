@@ -1971,6 +1971,7 @@ export default function App() {
         return (
           <SubscribePage
             isPremium={isPremiumUser}
+            hasSubscription={subscriptionActive}
             isLogged={isLogged}
             onSubscribe={handleSubscribe}
             onNavigate={navigate}

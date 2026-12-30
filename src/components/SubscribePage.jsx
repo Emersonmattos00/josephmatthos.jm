@@ -36,7 +36,7 @@ const PLANS = [
   },
 ];
 
-export default function SubscribePage({ isPremium, isLogged, onSubscribe, onNavigate }) {
+export default function SubscribePage({ isPremium, hasSubscription = false, isLogged, onSubscribe, onNavigate }) {
   const [busyPlan, setBusyPlan] = useState(null);
 
   const handle = async (planId) => {
@@ -58,11 +58,15 @@ export default function SubscribePage({ isPremium, isLogged, onSubscribe, onNavi
           No gratuito você ouve 30 segundos de cada música. No Premium, o catálogo inteiro,
           completo e sem limite.
         </p>
-        {isPremium && (
+        {hasSubscription ? (
           <p className="text-xs text-emerald-400 mt-3 font-semibold">
             Você já é Premium — obrigado por apoiar a música autoral.
           </p>
-        )}
+        ) : isLogged && !isPremium ? (
+          <p className="text-xs text-zinc-400 mt-3">
+            Seu plano ativo é o <strong className="text-white">Gratuito</strong>.
+          </p>
+        ) : null}
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -75,6 +79,11 @@ export default function SubscribePage({ isPremium, isLogged, onSubscribe, onNavi
                 : 'border-[#26262e] bg-[#121215]'
             }`}
           >
+            {plan.id === 'free' && isLogged && !hasSubscription && (
+              <span className="absolute -top-2.5 right-4 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                Plano ativo
+              </span>
+            )}
             {plan.badge && (
               <span className="absolute -top-2.5 right-4 bg-purple-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
                 {plan.badge}
@@ -98,14 +107,14 @@ export default function SubscribePage({ isPremium, isLogged, onSubscribe, onNavi
             {plan.id !== 'free' && (
               <button
                 type="button"
-                disabled={busyPlan !== null || isPremium}
+                disabled={busyPlan !== null || hasSubscription}
                 onClick={() => handle(plan.id)}
                 className="mt-5 w-full inline-flex items-center justify-center gap-2 bg-[#6d28d9] hover:bg-[#7c3aed] disabled:opacity-50 text-white text-xs font-semibold py-3 rounded-xl transition"
               >
                 {busyPlan === plan.id && (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
                 )}
-                {isPremium ? 'Plano ativo' : isLogged ? 'Assinar agora' : 'Entrar e assinar'}
+                {hasSubscription ? 'Plano ativo' : isLogged ? 'Assinar agora' : 'Entrar e assinar'}
               </button>
             )}
           </div>
