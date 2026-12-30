@@ -1,3 +1,5 @@
+import { ArrowLeft, ArrowUp } from 'lucide-react';
+
 const CONTACT = 'contato.josephmatthos@gmail.com';
 const PRIVACY = 'privacidade.josephmatthos@gmail.com';
 const SUPPORT = 'suporte.josephmatthos@gmail.com';
@@ -169,15 +171,39 @@ function Privacy() {
   );
 }
 
-export default function LegalPage({ kind }) {
+export default function LegalPage({ kind, onNavigate }) {
   const isTerms = kind === 'terms';
   return (
     <div className="px-4 sm:px-6 lg:px-8 py-8 max-w-3xl mx-auto">
+      <button
+        type="button"
+        onClick={() => onNavigate?.('home')}
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-300 border border-purple-500/40 hover:bg-purple-500/10 rounded-full px-3 py-1.5 transition mb-5"
+      >
+        <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" /> Voltar para o site
+      </button>
       <h1 className="text-2xl font-extrabold text-white">
         {isTerms ? 'Termos de Uso' : 'Política de Privacidade'}
       </h1>
       <p className="text-xs text-zinc-500 mt-1.5">Última atualização: {UPDATED}</p>
       {isTerms ? <Terms /> : <Privacy />}
+
+      <div className="mt-10 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-200 border border-[#2a2a33] hover:bg-[#18181d] rounded-full px-3 py-1.5 transition"
+        >
+          <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" /> Voltar ao topo
+        </button>
+        <button
+          type="button"
+          onClick={() => onNavigate?.('home')}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-300 border border-purple-500/40 hover:bg-purple-500/10 rounded-full px-3 py-1.5 transition"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" /> Voltar para o site
+        </button>
+      </div>
     </div>
   );
 }

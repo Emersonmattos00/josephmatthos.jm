@@ -1979,9 +1979,9 @@ export default function App() {
           />
         );
       case 'terms':
-        return <LegalPage kind="terms" />;
+        return <LegalPage kind="terms" onNavigate={navigate} />;
       case 'privacy':
-        return <LegalPage kind="privacy" />;
+        return <LegalPage kind="privacy" onNavigate={navigate} />;
       case 'account':
         return (
           <AccountPage
