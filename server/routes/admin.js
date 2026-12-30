@@ -54,7 +54,10 @@ router.post('/sync-audio-keys', async (req, res, next) => {
           const ins = await query(
             `INSERT INTO tracks (id, album_id, title, track_order, duration_seconds, audio_key, published)
              VALUES ($1, $2, $3, $4, $5, $6, TRUE)
-             ON CONFLICT (id) DO NOTHING`,
+             ON CONFLICT (album_id, track_order) DO UPDATE
+               SET published = TRUE,
+                   audio_key = COALESCE(tracks.audio_key, EXCLUDED.audio_key),
+                   title = EXCLUDED.title`,
             [id, alb[0].id, String(t.title).slice(0, 200), Number(t.order) || 0,
              Number(t.durationSeconds) || 0, key]
           );
