@@ -3,13 +3,15 @@
 // Favoritos — exigem sessão (usuário cadastrado). Persistência real no Neon,
 // substituindo o localStorage quando o front migrar para a API.
 //
-//   GET    /api/favorites                  → lista de faixas favoritadas
-//   POST   /api/favorites/:trackId         → favorita
-//   DELETE /api/favorites/:trackId         → desfavorita
+//   GET    /api/favorites                  → lista + capa da coleção
 //   GET    /api/favorites/cover            → capa da coleção "Favoritos"
 //   PUT    /api/favorites/cover/url { url }→ capa por URL externa
 //   POST   /api/favorites/cover/upload     → capa por upload no R2
 //   DELETE /api/favorites/cover            → remove a capa
+//   POST   /api/favorites/:trackId         → favorita
+//   DELETE /api/favorites/:trackId         → desfavorita
+//
+// As rotas /cover vêm ANTES de /:trackId para não colidir com o parâmetro.
 // ----------------------------------------------------------------------------
 
 import { Router } from 'express';
@@ -22,6 +24,7 @@ import {
   deleteFavoritesCover,
   publicCoverUrl,
 } from '../services/r2.js';
+import { resolveCollectionCover } from '../services/covers.js';
 
 const router = Router();
 
@@ -47,80 +50,18 @@ async function loadFavCover(userId) {
   return rows[0] ?? null;
 }
 
-// GET /api/favorites
-router.get('/', async (req, res, next) => {
-  try {
-    const { rows } = await query(
-      `SELECT t.id, t.title, t.duration_seconds, a.title AS album, f.created_at
-         FROM favorites f
-         JOIN tracks t ON t.id = f.track_id
-         JOIN albums a ON a.id = t.album_id
-        WHERE f.user_id = $1
-        ORDER BY f.created_at DESC
-        LIMIT 1000`,
-      [req.user.id]
-    );
-    res.json({ favorites: rows.map((r) => r.id), tracks: rows });
-  } catch (err) {
-    next(err);
-  }
-});
-
-// POST /api/favorites/:trackId
-router.post('/:trackId', async (req, res, next) => {
-  try {
-    const trackId = positiveInt(req.params.trackId);
-    if (!trackId) return res.status(400).json({ error: 'Id inválido.' });
-    // Só faixa publicada pode ser favoritada (antes: FK estourava 500 para
-    // id inexistente e faixa oculta entrava na lista).
-    const { rowCount } = await query(
-      `INSERT INTO favorites (user_id, track_id)
-       SELECT $1, id FROM tracks WHERE id = $2 AND published = TRUE
-       ON CONFLICT (user_id, track_id) DO NOTHING`,
-      [req.user.id, trackId]
-    );
-    if (!rowCount) {
-      const exists = await query('SELECT 1 FROM favorites WHERE user_id = $1 AND track_id = $2', [
-        req.user.id, trackId,
-      ]);
-      if (!exists.rows[0]) return res.status(404).json({ error: 'Faixa não encontrada.' });
-    }
-    res.status(201).json({ ok: true });
-  } catch (err) {
-    next(err);
-  }
-});
-
-// DELETE /api/favorites/:trackId
-router.delete('/:trackId', async (req, res, next) => {
-  try {
-    const trackId = positiveInt(req.params.trackId);
-    if (!trackId) return res.status(400).json({ error: 'Id inválido.' });
-    await query('DELETE FROM favorites WHERE user_id = $1 AND track_id = $2', [
-      req.user.id,
-      trackId,
-    ]);
-    res.json({ ok: true });
-  } catch (err) {
-    next(err);
-  }
-});
-
 // ---------------------------------------------------------------------------
-// Capa da coleção "Favoritos" — uma por usuário.
+// Capa da coleção "Favoritos" (antes de /:trackId)
 // ---------------------------------------------------------------------------
 
 // GET /api/favorites/cover
 router.get('/cover', async (req, res, next) => {
   try {
     const row = await loadFavCover(req.user.id);
-    const cover =
-      row?.cover_source === 'url'
-        ? row.cover_url
-        : row?.cover_source === 'r2'
-          ? publicCoverUrl(row.cover_key)
-          : null;
-    res.json({ cover, cover_source: row?.cover_source ?? null });
+    res.json({
+      cover: resolveCollectionCover(row),
+      cover_source: row?.cover_source ?? null,
+    });
   } catch (err) { next(err); }
 });
 
@@ -197,6 +138,75 @@ router.delete('/cover', async (req, res, next) => {
     );
     res.json({ ok: true });
   } catch (err) { next(err); }
+});
+
+// ---------------------------------------------------------------------------
+// Favoritos (CRUD)
+// ---------------------------------------------------------------------------
+
+// GET /api/favorites — lista + capa da coleção
+router.get('/', async (req, res, next) => {
+  try {
+    const { rows } = await query(
+      `SELECT t.id, t.title, t.duration_seconds, a.title AS album, f.created_at
+         FROM favorites f
+         JOIN tracks t ON t.id = f.track_id
+         JOIN albums a ON a.id = t.album_id
+        WHERE f.user_id = $1
+        ORDER BY f.created_at DESC
+        LIMIT 1000`,
+      [req.user.id]
+    );
+    const coverRow = await loadFavCover(req.user.id);
+    res.json({
+      favorites: rows.map((r) => r.id),
+      tracks: rows,
+      cover: resolveCollectionCover(coverRow),
+      cover_source: coverRow?.cover_source ?? null,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/favorites/:trackId
+router.post('/:trackId', async (req, res, next) => {
+  try {
+    const trackId = positiveInt(req.params.trackId);
+    if (!trackId) return res.status(400).json({ error: 'Id inválido.' });
+    // Só faixa publicada pode ser favoritada (antes: FK estourava 500 para
+    // id inexistente e faixa oculta entrava na lista).
+    const { rowCount } = await query(
+      `INSERT INTO favorites (user_id, track_id)
+       SELECT $1, id FROM tracks WHERE id = $2 AND published = TRUE
+       ON CONFLICT (user_id, track_id) DO NOTHING`,
+      [req.user.id, trackId]
+    );
+    if (!rowCount) {
+      const exists = await query('SELECT 1 FROM favorites WHERE user_id = $1 AND track_id = $2', [
+        req.user.id, trackId,
+      ]);
+      if (!exists.rows[0]) return res.status(404).json({ error: 'Faixa não encontrada.' });
+    }
+    res.status(201).json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// DELETE /api/favorites/:trackId
+router.delete('/:trackId', async (req, res, next) => {
+  try {
+    const trackId = positiveInt(req.params.trackId);
+    if (!trackId) return res.status(400).json({ error: 'Id inválido.' });
+    await query('DELETE FROM favorites WHERE user_id = $1 AND track_id = $2', [
+      req.user.id,
+      trackId,
+    ]);
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
 });
 
 export default router;
