@@ -74,8 +74,11 @@ export function publicCoverUrl(coverKey) {
 /** Prefixo privado onde vivem os áudios completos. */
 export const AUDIO_PREFIX = 'premium/';
 
-/** Prefixo público onde vivem as capas de playlist. */
+/** Prefixo público das capas de playlist. */
 export const COVER_PREFIX = 'capas/playlists/';
+
+/** Prefixo público das capas de favoritos. */
+export const FAVORITES_COVER_PREFIX = 'capas/favoritos/';
 
 /** Sobe uma capa de playlist para o bucket público. Devolve a key salva. */
 export async function uploadPlaylistCover({ playlistId, buffer, contentType }) {
@@ -103,6 +106,36 @@ export async function deletePlaylistCover(key) {
       Key: key,
     }));
   } catch (err) {
-    console.warn('[r2] falha ao remover capa:', key, err.message);
+    console.warn('[r2] falha ao remover capa de playlist:', key, err.message);
+  }
+}
+
+/** Sobe uma capa de favoritos (coleção) para o bucket público. */
+export async function uploadFavoritesCover({ userId, buffer, contentType }) {
+  const ext =
+    contentType === 'image/png' ? 'png'
+    : contentType === 'image/webp' ? 'webp'
+    : 'jpg';
+  const key = `${FAVORITES_COVER_PREFIX}${userId}-${Date.now()}.${ext}`;
+  await getClient().send(new PutObjectCommand({
+    Bucket: process.env.R2_BUCKET,
+    Key: key,
+    Body: buffer,
+    ContentType: contentType,
+    CacheControl: 'public, max-age=31536000, immutable',
+  }));
+  return key;
+}
+
+/** Remove uma capa de favoritos do bucket (ignora se não existir). */
+export async function deleteFavoritesCover(key) {
+  if (!key || !key.startsWith(FAVORITES_COVER_PREFIX)) return;
+  try {
+    await getClient().send(new DeleteObjectCommand({
+      Bucket: process.env.R2_BUCKET,
+      Key: key,
+    }));
+  } catch (err) {
+    console.warn('[r2] falha ao remover capa de favoritos:', key, err.message);
   }
 }
