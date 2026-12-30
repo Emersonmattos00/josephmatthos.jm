@@ -232,6 +232,39 @@ export default function Login({
                 </p>
               </div>
 
+              {/* Login social */}
+              <div className="grid grid-cols-2 gap-2 mb-4">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    try { await api.signInSocial('google'); }
+                    catch { setError('Login com Google ainda não configurado no servidor.'); setBusy(false); }
+                  }}
+                  className="inline-flex items-center justify-center gap-2 bg-white hover:bg-zinc-100 disabled:opacity-60 text-zinc-900 text-xs font-semibold py-2.5 rounded-xl transition"
+                >
+                  <span aria-hidden="true" className="font-extrabold">G</span> Google
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    try { await api.signInSocial('facebook'); }
+                    catch { setError('Login com Facebook ainda não configurado no servidor.'); setBusy(false); }
+                  }}
+                  className="inline-flex items-center justify-center gap-2 bg-[#1877f2] hover:bg-[#166fe5] disabled:opacity-60 text-white text-xs font-semibold py-2.5 rounded-xl transition"
+                >
+                  <span aria-hidden="true" className="font-extrabold">f</span> Facebook
+                </button>
+              </div>
+              <div className="flex items-center gap-3 mb-4" aria-hidden="true">
+                <span className="flex-1 h-px bg-[#26262e]" />
+                <span className="text-[10px] text-zinc-500">ou com e-mail e senha</span>
+                <span className="flex-1 h-px bg-[#26262e]" />
+              </div>
+
               {/* Alternador Entrar / Criar conta */}
               <div
                 role="group"

@@ -120,6 +120,16 @@ export const api = {
     });
   },
 
+  async signInSocial(provider) {
+    const r = await request('/api/auth/sign-in/social', {
+      method: 'POST',
+      body: { provider, callbackURL: window.location.origin + '/' },
+      timeout: 30000,
+    });
+    if (r?.url) window.location.href = r.url;
+    return r;
+  },
+
   async signOut() {
     return request('/api/auth/sign-out', { method: 'POST', body: {} });
   },
