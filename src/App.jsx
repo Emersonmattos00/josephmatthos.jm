@@ -330,11 +330,11 @@ export default function App() {
   // Regra do dono (2026-12-29): quem não é assinante ouve só 30s de cada
   // música gratuitamente. Admin e assinante ativo ouvem a faixa completa.
   const PREVIEW_SECONDS = 30;
-  const previewOnly = !isPremiumUser && !(!apiOn && isAdminUser) && !rentedTrackIds.has(currentTrackId);
-  const previewToastRef = useRef(null);
   const [rentTrack, setRentTrack] = useState(null);
   const [rentBusy, setRentBusy] = useState(false);
   const [rentedTrackIds, setRentedTrackIds] = useState(() => new Set());
+  const previewOnly = !isPremiumUser && !(!apiOn && isAdminUser) && !rentedTrackIds.has(currentTrackId);
+  const previewToastRef = useRef(null);
   useEffect(() => {
     if (!apiOn || !authUser) { setRentedTrackIds(new Set()); return; }
     api.myRentals()
