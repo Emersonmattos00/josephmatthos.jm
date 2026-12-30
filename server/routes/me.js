@@ -23,7 +23,18 @@ router.get('/', authenticate, async (req, res, next) => {
       'SELECT role FROM profiles WHERE id = $1',
       [req.user.id]
     );
-    const role = profile[0]?.role ?? 'listener';
+    // E-mail do administrador entra como administrador sempre — login
+    // normal ou Google — mesmo se o perfil tiver sido criado como ouvinte.
+    const adminEmail = (process.env.ADMIN_EMAIL || 'emerson.mattos00@gmail.com').trim().toLowerCase();
+    const isOwner = String(req.user.email || '').trim().toLowerCase() === adminEmail;
+    if (isOwner && profile[0]?.role !== 'admin') {
+      await query(
+        `INSERT INTO profiles (id, email, display_name, role) VALUES ($1, $2, $3, 'admin')
+         ON CONFLICT (id) DO UPDATE SET role = 'admin'`,
+        [req.user.id, req.user.email, req.user.name ?? null]
+      ).catch(() => {});
+    }
+    const role = isOwner ? 'admin' : (profile[0]?.role ?? 'listener');
 
     const { rows: subs } = await query(
       `SELECT plan, status, starts_at, expires_at
