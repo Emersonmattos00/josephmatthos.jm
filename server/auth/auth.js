@@ -82,14 +82,6 @@ export const auth = betterAuth({
           },
         }
       : {}),
-    ...(process.env.FACEBOOK_CLIENT_ID && process.env.FACEBOOK_CLIENT_SECRET
-      ? {
-          facebook: {
-            clientId: process.env.FACEBOOK_CLIENT_ID,
-            clientSecret: process.env.FACEBOOK_CLIENT_SECRET,
-          },
-        }
-      : {}),
   },
   // Limite próprio do Better Auth nos endpoints de autenticação (além do
   // rateLimit 'sensitive' aplicado em server/index.js no sign-in/sign-up).
