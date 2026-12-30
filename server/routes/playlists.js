@@ -1,13 +1,16 @@
 // server/routes/playlists.js
 // ----------------------------------------------------------------------------
-// Playlists do usuário — CRUD completo (v2.7.0):
+// Playlists do usuário — CRUD completo (v2.7.0) + capa (URL, upload, remoção):
 //
-//   GET    /api/playlists                  → lista com faixas ordenadas
+//   GET    /api/playlists                  → lista com faixas ordenadas e capa
 //   POST   /api/playlists { name }         → cria
 //   PATCH  /api/playlists/:id { name }     → renomeia
 //   PUT    /api/playlists/:id/tracks { trackIds: [] } → define ordem completa
 //   POST   /api/playlists/:id/tracks { trackId }      → adiciona ao fim
 //   DELETE /api/playlists/:id/tracks/:trackId        → remove + resequencia
+//   PUT    /api/playlists/:id/cover/url { url }      → capa por URL externa
+//   POST   /api/playlists/:id/cover/upload (file)    → capa por upload no R2
+//   DELETE /api/playlists/:id/cover                  → remove a capa
 //   DELETE /api/playlists/:id              → exclui (faixas caem por CASCADE)
 //
 // Tudo com escopo de dono (user_id da sessão) — um usuário jamais lê ou
@@ -16,9 +19,15 @@
 // ----------------------------------------------------------------------------
 
 import { Router } from 'express';
+import multer from 'multer';
 import { query, tx } from '../db/neon.js';
 import { authenticate } from '../middleware/authenticate.js';
 import { positiveInt } from '../services/validate.js';
+import {
+  uploadPlaylistCover,
+  deletePlaylistCover,
+  publicCoverUrl,
+} from '../services/r2.js';
 
 const MAX_PLAYLISTS_PER_USER = 200;
 const MAX_TRACKS_PER_PLAYLIST = 1000;
@@ -52,11 +61,36 @@ function normalizeName(raw) {
   return typeof raw === 'string' ? raw.trim().slice(0, 100) : '';
 }
 
-// GET /api/playlists — lista do usuário com as faixas em ordem
+// ---------------------------------------------------------------------------
+// Capa da playlist — URL externa, upload no R2 ou remoção.
+// Só o dono edita (escopo user_id, igual ao resto do arquivo).
+// ---------------------------------------------------------------------------
+const uploadCover = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.mimetype)) {
+      return cb(new Error('Formato inválido. Use JPEG, PNG ou WebP.'));
+    }
+    cb(null, true);
+  },
+});
+
+async function loadOwnedPlaylist(playlistId, userId) {
+  const { rows } = await query(
+    'SELECT id, cover_key, cover_url, cover_source FROM playlists WHERE id = $1 AND user_id = $2',
+    [playlistId, userId]
+  );
+  return rows[0] ?? null;
+}
+
+// GET /api/playlists — lista do usuário com as faixas em ordem e capa resolvida
 router.get('/', async (req, res, next) => {
   try {
     const { rows } = await query(
-      `SELECT p.id, p.name, p.created_at, pt.track_id
+      `SELECT p.id, p.name, p.created_at,
+              p.cover_key, p.cover_url, p.cover_source,
+              pt.track_id
          FROM playlists p
          LEFT JOIN playlist_tracks pt ON pt.playlist_id = p.id
         WHERE p.user_id = $1
@@ -68,10 +102,18 @@ router.get('/', async (req, res, next) => {
     const byId = new Map();
     for (const row of rows) {
       if (!byId.has(row.id)) {
+        const cover =
+          row.cover_source === 'url'
+            ? row.cover_url
+            : row.cover_source === 'r2'
+              ? publicCoverUrl(row.cover_key)
+              : null;
         byId.set(row.id, {
           id: Number(row.id),
           name: row.name,
           created_at: row.created_at,
+          cover,
+          cover_source: row.cover_source ?? null,
           tracks: [],
           total: 0,
         });
@@ -112,7 +154,15 @@ router.post('/', async (req, res, next) => {
       return res.status(400).json({ error: `Limite de ${MAX_PLAYLISTS_PER_USER} playlists atingido.` });
     }
     res.status(201).json({
-      playlist: { id: Number(pl.id), name: pl.name, created_at: pl.created_at, tracks: [], total: 0 },
+      playlist: {
+        id: Number(pl.id),
+        name: pl.name,
+        created_at: pl.created_at,
+        cover: null,
+        cover_source: null,
+        tracks: [],
+        total: 0,
+      },
     });
   } catch (err) {
     next(err);
@@ -264,6 +314,89 @@ router.delete('/:id/tracks/:trackId', async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+});
+
+// ---------------------------------------------------------------------------
+// Capa — PUT (URL), POST (upload) e DELETE (remoção)
+// ---------------------------------------------------------------------------
+
+// PUT /api/playlists/:id/cover/url  { url }
+router.put('/:id/cover/url', async (req, res, next) => {
+  try {
+    const playlistId = positiveInt(req.params.id);
+    const url = String(req.body?.url ?? '').trim();
+    if (!playlistId) return res.status(400).json({ error: 'Id de playlist inválido.' });
+    let parsed;
+    try { parsed = new URL(url); } catch { return res.status(400).json({ error: 'URL inválida.' }); }
+    if (!/^https?:$/.test(parsed.protocol)) return res.status(400).json({ error: 'Use http ou https.' });
+
+    const pl = await loadOwnedPlaylist(playlistId, req.user.id);
+    if (!pl) return res.status(404).json({ error: 'Playlist não encontrada.' });
+    if (pl.cover_source === 'r2' && pl.cover_key) await deletePlaylistCover(pl.cover_key);
+
+    await query(
+      `UPDATE playlists SET cover_url = $1, cover_key = NULL, cover_source = 'url'
+        WHERE id = $2 AND user_id = $3`,
+      [url, playlistId, req.user.id]
+    );
+    res.json({ ok: true, cover_url: url, cover_source: 'url' });
+  } catch (err) { next(err); }
+});
+
+// POST /api/playlists/:id/cover/upload  (multipart, campo "file")
+router.post('/:id/cover/upload', uploadCover.single('file'), async (req, res, next) => {
+  try {
+    const playlistId = positiveInt(req.params.id);
+    if (!playlistId) return res.status(400).json({ error: 'Id de playlist inválido.' });
+    if (!req.file) return res.status(400).json({ error: 'Arquivo ausente (campo "file").' });
+
+    const pl = await loadOwnedPlaylist(playlistId, req.user.id);
+    if (!pl) return res.status(404).json({ error: 'Playlist não encontrada.' });
+
+    const key = await uploadPlaylistCover({
+      playlistId,
+      buffer: req.file.buffer,
+      contentType: req.file.mimetype,
+    });
+    if (pl.cover_source === 'r2' && pl.cover_key && pl.cover_key !== key) {
+      await deletePlaylistCover(pl.cover_key);
+    }
+    await query(
+      `UPDATE playlists SET cover_key = $1, cover_url = NULL, cover_source = 'r2'
+        WHERE id = $2 AND user_id = $3`,
+      [key, playlistId, req.user.id]
+    );
+    res.status(201).json({
+      ok: true,
+      cover_key: key,
+      cover_source: 'r2',
+      cover_url: publicCoverUrl(key),
+    });
+  } catch (err) {
+    if (err?.code === 'LIMIT_FILE_SIZE') {
+      return res.status(413).json({ error: 'Imagem muito grande (máx. 5 MB).' });
+    }
+    next(err);
+  }
+});
+
+// DELETE /api/playlists/:id/cover
+router.delete('/:id/cover', async (req, res, next) => {
+  try {
+    const playlistId = positiveInt(req.params.id);
+    if (!playlistId) return res.status(400).json({ error: 'Id de playlist inválido.' });
+
+    const pl = await loadOwnedPlaylist(playlistId, req.user.id);
+    if (!pl) return res.status(404).json({ error: 'Playlist não encontrada.' });
+    if (pl.cover_source === 'r2' && pl.cover_key) await deletePlaylistCover(pl.cover_key);
+
+    await query(
+      `UPDATE playlists SET cover_key = NULL, cover_url = NULL, cover_source = NULL
+        WHERE id = $1 AND user_id = $2`,
+      [playlistId, req.user.id]
+    );
+    res.json({ ok: true });
+  } catch (err) { next(err); }
 });
 
 // DELETE /api/playlists/:id
