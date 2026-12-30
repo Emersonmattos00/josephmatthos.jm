@@ -2019,7 +2019,7 @@ export default function App() {
             orders={orders}
             userEmail={currentUser?.email || ''}
             onBuy={buyProduct}
-            onNavigatePlans={apiOn ? () => navigate('account') : undefined}
+            onNavigate={navigate}
           />
         );
       case 'subscribe':
