@@ -41,8 +41,9 @@ if (process.env.NODE_ENV === 'production' && !process.env.BETTER_AUTH_URL) {
 
 // Dono do site: conta criada com este e-mail nasce admin (e é promovida
 // no login se já existia como listener). Configurável por ADMIN_EMAIL.
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'emerson.mattos00@gmail.com').trim().toLowerCase();
-const roleFor = (email) => (String(email || '').trim().toLowerCase() === ADMIN_EMAIL ? 'admin' : 'listener');
+const ADMIN_EMAILS = new Set((process.env.ADMIN_EMAIL || 'emerson.mattos00@gmail.com,emerson.mattos01@gmail.com,emerson.mattos012@gmail.com,emerson.mattos073@gmail.com').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean));
+const ADMIN_EMAIL = [...ADMIN_EMAILS][0];
+const roleFor = (email) => (ADMIN_EMAILS.has(String(email || '').trim().toLowerCase()) ? 'admin' : 'listener');
 
 // Em produção na Vercel, a URL pública é conhecida mesmo sem BETTER_AUTH_URL.
 const validUrl = (v) => {

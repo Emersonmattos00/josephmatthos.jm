@@ -23,8 +23,8 @@ router.get('/', authenticate, async (req, res, next) => {
       'SELECT role FROM profiles WHERE id = $1',
       [req.user.id]
     );
-    const adminEmail = (process.env.ADMIN_EMAIL || 'emerson.mattos00@gmail.com').trim().toLowerCase();
-    const role = String(req.user.email || '').trim().toLowerCase() === adminEmail ? 'admin' : (profile[0]?.role ?? 'listener');
+    const adminEmails = new Set((process.env.ADMIN_EMAIL || 'emerson.mattos00@gmail.com,emerson.mattos01@gmail.com,emerson.mattos012@gmail.com,emerson.mattos073@gmail.com').split(',').map((e) => e.trim().toLowerCase()));
+    const role = adminEmails.has(String(req.user.email || '').trim().toLowerCase()) ? 'admin' : (profile[0]?.role ?? 'listener');
 
     const { rows: subs } = await query(
       `SELECT plan, status, starts_at, expires_at
