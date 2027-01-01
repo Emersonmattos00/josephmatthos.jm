@@ -445,7 +445,31 @@ INSERT INTO tracks (id, album_id, title, track_order, duration_seconds, preview_
   (531, 39, 'Protagonista?', 7, 200, NULL, 'geracaodevidro/protagonista.mp3', 0, false, true),
   (532, 39, 'Rei na Barriga', 8, 184, NULL, 'geracaodevidro/rei-na-barriga.mp3', 0, false, true),
   (533, 39, 'Validação Fútil', 9, 279, NULL, 'geracaodevidro/validacao-futil.mp3', 0, false, true),
-  (534, 39, 'Viver de Aparências', 10, 162, NULL, 'geracaodevidro/vier-de-aparencias.mp3', 0, false, true)
-;
+  (534, 39, 'Viver de Aparências', 10, 162, NULL, 'geracaodevidro/vier-de-aparencias.mp3', 0, false, true),
+  (535, 40, 'A Lógica da Consciência', 1, 140, NULL, 'alogicadaconsciencia/a-logica-da-consciencia.mp3', 0, false, true),
+  (536, 40, 'Cadê a Razão?', 2, 212, NULL, 'alogicadaconsciencia/cade-a-razao.mp3', 0, false, true),
+  (537, 40, 'Abismo do Coração', 3, 348, NULL, 'abismodocoracao/abismo-do-coracao.mp3', 0, false, true),
+  (538, 40, 'Família Ingrata', 4, 169, NULL, 'contraditorio/familia-ingrata.mp3', 0, false, true),
+  (539, 40, 'Lua Molhada de Céu', 5, 89, NULL, 'mentalidadedeourov4/lua-molhada-de-ceu.mp3', 0, false, true),
+  (540, 40, 'Jornada Sem Objetivo', 6, 154, NULL, 'jardimdocoracao/jornada-sem-objetivo.mp3', 0, false, true),
+  (541, 40, 'Rainha da Noite', 7, 198, NULL, 'poesiaviva/rainha-da-noite.mp3', 0, false, true),
+  (542, 40, 'Energia Desnecessária', 8, 286, NULL, 'maquinadotempo/energia-desnecessaria.mp3', 0, false, true),
+  (543, 40, 'Mar de Inquirições', 9, 137, NULL, 'mardeinquiricoes/mar-de-inquiricoes-feat.-elly-matthos.mp3', 0, false, true),
+  (544, 40, 'Jornada', 10, 207, NULL, 'mentalidadedeourov1/jornada.mp3', 0, false, true),
+  (545, 40, 'Identidade?', 11, 130, NULL, 'mentalidadedeourov2/identidade.mp3', 0, false, true),
+  (546, 40, 'Inversão de Valores', 12, 151, NULL, 'mentalidadedeourov2/inversao-de-valores.mp3', 0, false, true),
+  (547, 40, 'Mentalidade de Ouro', 13, 163, NULL, 'mentalidadedeourov3/mentalidade-de-ouro.mp3', 0, false, true),
+  (548, 40, 'Pressões da Vida', 14, 176, NULL, 'mentalidadedeourov5/pressoes-da-vida.mp3', 0, false, true),
+  (549, 40, 'A Questão É! Full', 15, 211, NULL, 'mentalidadedeourov5/a-questao-e-full.mp3', 0, false, true),
+  (550, 40, 'Um Lindo Momento', 16, 184, NULL, 'mentalidadedeourov5/um-lindo-momento.mp3', 0, false, true),
+  (551, 40, 'Quem Matou?', 17, 189, NULL, 'mundoatual/quem-matou.mp3', 0, false, true),
+  (552, 40, 'Sonhar Insano', 18, 206, NULL, 'mundoatual/sonhar.mp3', 0, false, true),
+  (553, 40, 'Queria Ser Alguém', 19, 180, NULL, 'odespertar/queria-ser-alguem-elly-matthos.mp3', 0, false, true),
+  (554, 40, 'Eclipse', 20, 136, NULL, 'ocultosdaalma/eclipse.mp3', 0, false, true),
+  (555, 40, 'Amor no Céu', 21, 297, NULL, 'ocultosdaalma/amor-no-ceu.mp3', 0, false, true),
+  (556, 40, 'Sua Consciência', 22, 253, NULL, 'ocultosdaalma/sua-consciencia.mp3', 0, false, true),
+  (557, 40, 'O Tempo Não Pára', 23, 315, NULL, 'pesodacaneta/o-tempo-nao-para.mp3', 0, false, true),
+  (558, 40, 'Solidão em Paz', 24, 351, NULL, 'tempoindomavel/solidao-em-paz.mp3', 0, false, true),
+  (559, 40, 'Arte Não Dorme', 25, 239, NULL, 'tornadodaarte/arte-nao-dorme.mp3', 0, false, true);
 SELECT setval(pg_get_serial_sequence('tracks','id'), (SELECT MAX(id) FROM tracks));
 COMMIT;
