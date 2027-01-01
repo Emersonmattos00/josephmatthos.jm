@@ -127,3 +127,5 @@ ReactDOM.createRoot(container).render(
 
 // O watchdog do index.html é liberado no componentDidMount do
 // RootErrorBoundary (montagem real, não apenas o início do render).
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
