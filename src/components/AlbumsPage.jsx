@@ -89,6 +89,9 @@ export default function AlbumsPage({
                 <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" /> Tocar álbum
               </button>
             )}
+            {firstTrack && onRent && (
+              <button type="button" onClick={() => onRent(firstTrack, 'album')} className="mt-4 ml-2 inline-flex items-center gap-2 bg-[#2a2a31] hover:bg-[#3a3a44] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition">Alugar álbum</button>
+            )}
           </div>
         </section>
 
@@ -156,6 +159,9 @@ export default function AlbumsPage({
                   <p className="text-[11px] text-zinc-400 mt-0.5">
                     {album.year} · {count} {count === 1 ? 'faixa' : 'faixas'}
                   </p>
+                  {onRent && (
+                    <span role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); const ft = tracks.find((t) => (t.albumId === album.id || (t.albumId == null && t.album === album.title)) && t.published !== false); if (ft) onRent(ft, 'album'); }} className="mt-2 inline-flex bg-[#2a2a31] hover:bg-[#3a3a44] text-white text-[11px] font-semibold px-3 py-1.5 rounded-full transition">Alugar álbum</span>
+                  )}
                 </div>
               </button>
             );

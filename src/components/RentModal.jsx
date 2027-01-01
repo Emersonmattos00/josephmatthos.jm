@@ -17,8 +17,8 @@ export const RENTAL_TIERS = [
  * Modal de aluguel: a partir de uma música, oferece alugar só a música
  * ou o álbum inteiro dela, escolhendo o período.
  */
-export default function RentModal({ track, album, onClose, onConfirm, busy }) {
-  const [scope, setScope] = useState('track');
+export default function RentModal({ track, album, onClose, onConfirm, busy, initialScope = 'track' }) {
+  const [scope, setScope] = useState(initialScope);
   const [tierId, setTierId] = useState('24h');
 
   useEffect(() => {

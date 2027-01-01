@@ -363,6 +363,8 @@ export default function App() {
   // música gratuitamente. Admin e assinante ativo ouvem a faixa completa.
   const PREVIEW_SECONDS = 30;
   const [rentTrack, setRentTrack] = useState(null);
+  const [rentScope, setRentScope] = useState('track');
+  const openRent = (track, scope = 'track') => { setRentScope(scope); setRentTrack(track); };
   const [rentBusy, setRentBusy] = useState(false);
   const [rentedTrackIds, setRentedTrackIds] = useState(() => new Set());
   const previewOnly = !isPremiumUser && !(!apiOn && isAdminUser) && !rentedTrackIds.has(currentTrackId);
@@ -1918,7 +1920,7 @@ export default function App() {
             onToggleFavorite={toggleFavorite}
             onPlayTrack={playTrackCatalog}
             onAddToPlaylist={(id) => setPlaylistPicker(id)}
-            onRent={isPremiumUser ? undefined : setRentTrack}
+            onRent={isPremiumUser ? undefined : openRent}
             playingTrackId={currentTrackId}
             isPlaying={isPlaying}
             onTogglePlay={() => setIsPlaying((p) => !p)}
@@ -1933,7 +1935,7 @@ export default function App() {
             onToggleFavorite={toggleFavorite}
             onPlayTrack={playTrackCatalog}
             onAddToPlaylist={(id) => setPlaylistPicker(id)}
-            onRent={isPremiumUser ? undefined : setRentTrack}
+            onRent={isPremiumUser ? undefined : openRent}
             playingTrackId={currentTrackId}
             isPlaying={isPlaying}
             onTogglePlay={() => setIsPlaying((p) => !p)}
@@ -1972,7 +1974,7 @@ export default function App() {
             onToggleFavorite={toggleFavorite}
             onPlayTrack={playTrackCatalog}
             onAddToPlaylist={(id) => setPlaylistPicker(id)}
-            onRent={isPremiumUser ? undefined : setRentTrack}
+            onRent={isPremiumUser ? undefined : openRent}
             playingTrackId={currentTrackId}
             isPlaying={isPlaying}
             onTogglePlay={() => setIsPlaying((p) => !p)}
@@ -2068,7 +2070,7 @@ export default function App() {
             onToggleFavorite={toggleFavorite}
             onPlayTrack={playTrackCatalog}
             onAddToPlaylist={(id) => setPlaylistPicker(id)}
-            onRent={isPremiumUser ? undefined : setRentTrack}
+            onRent={isPremiumUser ? undefined : openRent}
             playingTrackId={currentTrackId}
             isPlaying={isPlaying}
             onTogglePlay={() => setIsPlaying((p) => !p)}
