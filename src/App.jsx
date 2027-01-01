@@ -1873,7 +1873,17 @@ export default function App() {
   const radioQueueTracks = radio.active
     ? radio.queue.map((id) => tracks.find((t) => t.id === id)).filter(Boolean)
     : null;
-  const effectiveQueue = radioQueueTracks || (playlistQueue ? playlistQueue.tracks : playableQueue);
+  const albumQueueTracks = currentTrack
+    ? playableQueue.filter((t) => t.album === currentTrack.album)
+    : null;
+  const effectiveQueue =
+    radioQueueTracks ||
+    (playlistQueue ? playlistQueue.tracks : albumQueueTracks?.length ? albumQueueTracks : playableQueue);
+  const queueLabel = radio.active
+    ? 'Rádio Joseph Matthos'
+    : playlistQueue
+      ? `Playlist — ${playlistQueue.name || ''}`.trim()
+      : currentTrack?.album || 'Fila';
   const queueIdx = effectiveQueue.findIndex((t) => t.id === currentTrackId);
   const effectiveLen = effectiveQueue.length;
   const hasNext = radio.active
@@ -2139,6 +2149,7 @@ export default function App() {
         <PlayerBar
           track={playerTrack}
           queue={effectiveQueue}
+          queueLabel={queueLabel}
           isPlaying={isPlaying}
           positionSec={positionSec}
           totalSec={totalSec}

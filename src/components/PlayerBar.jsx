@@ -48,6 +48,7 @@ const mmss = (total) => {
 export default function PlayerBar({
   track,
   queue = [],
+  queueLabel = 'Fila',
   isPlaying,
   positionSec,
   totalSec,
@@ -449,10 +450,10 @@ export default function PlayerBar({
             {queueOpen && (
               <div id="player-queue" className="absolute bottom-full right-0 mb-3 w-72 bg-[#1a1a1f] border border-[#2a2a31] rounded-xl shadow-2xl overflow-hidden">
                 <p className="px-3.5 py-2.5 text-[11px] font-semibold text-zinc-300 border-b border-[#26262d]">
-                  Fila — {queue.length} {queue.length === 1 ? 'faixa' : 'faixas'}
+                  {queueLabel} — {queue.length} {queue.length === 1 ? 'faixa' : 'faixas'}
                 </p>
                 <ul className="max-h-64 overflow-y-auto py-1" aria-label="Fila de reprodução">
-                  {queue.map((queueTrack) => {
+                  {[...queue.slice(Math.max(0, queue.findIndex((t) => t.id === track.id))), ...queue.slice(0, Math.max(0, queue.findIndex((t) => t.id === track.id)))].map((queueTrack) => {
                     const current = queueTrack.id === track.id;
                     return (
                       <li key={queueTrack.id}>
