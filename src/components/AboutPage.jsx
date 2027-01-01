@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, ImagePlus } from 'lucide-react';
 
 const BANNER_PADRAO =
-  'https://pub-9eaf26fd8c784a62bae2457a45edc7d2.r2.dev/assets/img/tema.webp';
+  'https://pub-9eaf26fd8c784a62bae2457a45edc7d2.r2.dev/assets/img/odespertar.webp';
 
 export default function AboutPage({ onNavigate, isAdmin }) {
   const [banner, setBanner] = useState(() => {
