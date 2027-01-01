@@ -1649,7 +1649,15 @@ export default function App() {
 
   // Elemento de áudio definido uma única vez e usado nos dois retornos abaixo —
   // assim a tela de login não desmonta o player e o som não é interrompido.
+  const nextPreloadTrack = (() => {
+    if (radio.active) { const id = radio.queue[radio.pos + 1]; return tracks.find((t) => t.id === id) || null; }
+    const pq = playlistQueue; const q = pq ? pq.tracks : playableQueue.filter((t) => t.album === currentTrack?.album);
+    const i = q.findIndex((t) => t.id === currentTrackId);
+    return i >= 0 && i < q.length - 1 ? q[i + 1] : null;
+  })();
   const audioElement = (
+    <>
+    {nextPreloadTrack?.audioUrl && <audio hidden preload="auto" src={nextPreloadTrack.audioUrl} />}
     <audio
       ref={audioRef}
       hidden
@@ -1696,6 +1704,7 @@ export default function App() {
         showToast('Não foi possível carregar o áudio — player em modo simulado.', 'info');
       }}
     />
+    </>
   );
 
   // ---- Render ----
