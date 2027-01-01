@@ -15,6 +15,7 @@ import {
   TrendingUp,
   AlertTriangle,
   Users,
+  Download,
 } from 'lucide-react';
 import AdminUsers from './AdminUsers';
 import { formatPrice, formatDate, formatSeconds, parseDuration, albumPlaceholder } from '../utils/format';
@@ -630,6 +631,20 @@ export default function AdminPanel({
                       <PublishedBadge published={track.published !== false} />
                     </td>
                     <td className="py-3 px-4">
+                      <div className="flex items-center gap-1">
+                      {track.audioUrl && (
+                        <a
+                          href={track.audioUrl}
+                          download={`${track.title}.mp3`}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`Baixar ${track.title}`}
+                          title="Baixar música"
+                          className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-[#27272a] transition"
+                        >
+                          <Download className="w-4 h-4" aria-hidden="true" />
+                        </a>
+                      )}
                       <ActionButtons
                         onEdit={() => openTrackForm(track)}
                         onDelete={() =>
@@ -641,6 +656,7 @@ export default function AdminPanel({
                         editLabel={`Editar faixa ${track.title}`}
                         deleteLabel={`Excluir faixa ${track.title}`}
                       />
+                      </div>
                     </td>
                   </tr>
                 ))
