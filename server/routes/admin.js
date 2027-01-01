@@ -43,6 +43,15 @@ router.post('/sync-audio-keys', async (req, res, next) => {
       }))
       .filter((t) => t.id && t.key && t.key.length <= 500 && !t.key.includes('..') && !t.key.startsWith('/') && t.title && t.album);
     if (!rows.length) return res.json({ ok: true, updated: 0 });
+    // Álbum novo no catálogo (ex.: coletânea) ainda não existe no banco:
+    // cria antes, senão o JOIN descarta as faixas dele.
+    const albumTitles = [...new Set(rows.map((t) => t.album))];
+    await query(
+      `INSERT INTO albums (title, slug, published)
+       SELECT t, lower(regexp_replace(t, '[^a-zA-Z0-9]+', '-', 'g')), TRUE FROM unnest($1::text[]) AS t
+       ON CONFLICT DO NOTHING`,
+      [albumTitles]
+    );
     // Uma consulta só (antes eram 443 em sequência e a rádio demorava):
     // insere o que falta e publica/preenche o áudio do que já existe.
     const values = rows.map((_, i) => {
