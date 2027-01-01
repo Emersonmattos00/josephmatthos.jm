@@ -1444,7 +1444,15 @@ export default function App() {
         const createdMeanwhile = (playlistsRef.current || []).filter(
           (pl) => !knownIds.has(pl.id) && !consumed.has(pl.id)
         );
-        setPlaylists([...merged, ...createdMeanwhile]);
+        const deduped = [];
+        const seenNames = new Set();
+        for (const pl of [...merged, ...createdMeanwhile]) {
+          const key = String(pl.name || '').trim().toLowerCase();
+          if (seenNames.has(key)) continue;
+          seenNames.add(key);
+          deduped.push(pl);
+        }
+        setPlaylists(deduped);
         if (merged.length > 0) {
           showToast('Playlists sincronizadas com sua conta.', 'info');
         }
