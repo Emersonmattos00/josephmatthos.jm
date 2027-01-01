@@ -130,7 +130,7 @@ function FormShell({ title, onCancel, onSubmit, children }) {
 
 function TableShell({ head, children }) {
   return (
-    <div className="bg-[#121215] border border-[#1f1f24] rounded-2xl overflow-x-auto">
+    <div className="bg-[#121215] border border-[#1f1f24] rounded-2xl overflow-auto max-h-[70vh]">
       <table className="w-full text-left border-collapse text-xs min-w-[640px]">
         <thead>
           <tr className="border-b border-[#1f1f24] text-[11px] text-zinc-400">
