@@ -863,7 +863,8 @@ export default function App() {
             }]
           : [],
       });
-      navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+      navigator.mediaSession.playbackState = 'playing';
+      try { navigator.mediaSession.setPositionState({ duration: Math.max(1, totalSec || 1), playbackRate: 1, position: Math.min(positionSec || 0, Math.max(1, totalSec || 1)) }); } catch {}
       navigator.mediaSession.setActionHandler('play', () => setIsPlaying(true));
       navigator.mediaSession.setActionHandler('pause', () => setIsPlaying(false));
       navigator.mediaSession.setActionHandler('nexttrack', () => goToNext(false));
