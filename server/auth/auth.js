@@ -57,6 +57,8 @@ const publicBaseUrl =
 for (const origin of [
   publicBaseUrl,
   'https://josephmatthos.vercel.app',
+  'https://www.josephmatthos.com.br',
+  'https://josephmatthos.com.br',
   process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
   process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : null,
 ]) {
