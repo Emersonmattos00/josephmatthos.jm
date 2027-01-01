@@ -280,6 +280,16 @@ export default function App() {
   const [muted, setMuted] = useLocalStorage('muted', false, { sanitize: (v) => v === true });
   const [audioFailed, setAudioFailed] = useState(false);
   const audioRef = useRef(null);
+  // Gapless: dois elementos alternados. O reserva pré-carrega a próxima
+  // faixa e começa a tocar ANTES de o atual parar — sem lapso de silêncio,
+  // a notificação de mídia do Android não some na troca.
+  const audioElsRef = useRef([null, null]);
+  const activeAudioIdxRef = useRef(0);
+  const standbyTrackIdRef = useRef(null);
+  const standbyUrlRef = useRef('');
+  const lastEndedRef = useRef({ id: null, at: 0 });
+  const setAudioEl0 = useCallback((el) => { audioElsRef.current[0] = el; if (activeAudioIdxRef.current === 0) audioRef.current = el; }, []);
+  const setAudioEl1 = useCallback((el) => { audioElsRef.current[1] = el; if (activeAudioIdxRef.current === 1) audioRef.current = el; }, []);
   /** URL realmente atribuída ao elemento — usada para descartar erros antigos. */
   const srcRef = useRef('');
   /** Faixa cuja reprodução já foi contabilizada nesta sessão de execução. */
@@ -443,13 +453,36 @@ export default function App() {
   const playTrack = useCallback(
     (track) => {
       if (!track) return;
+      lastEndedRef.current = { id: null, at: 0 };
+      // Troca gapless: se o elemento reserva já tem esta faixa carregada,
+      // ele começa a tocar agora (síncrono, ainda no evento de fim/clique)
+      // e só então o antigo pausa — nunca há silêncio entre as faixas.
+      const standbyIdx = 1 - activeAudioIdxRef.current;
+      const standby = audioElsRef.current[standbyIdx];
+      let swapped = false;
+      if (standby && standbyTrackIdRef.current === track.id && standby.readyState >= 2 && track.audioUrl) {
+        const old = audioRef.current;
+        try {
+          standby.volume = old ? old.volume : 0.8;
+          standby.currentTime = 0;
+          const req = standby.play();
+          if (req) req.catch(() => {});
+          activeAudioIdxRef.current = standbyIdx;
+          audioRef.current = standby;
+          srcRef.current = standbyUrlRef.current;
+          standbyTrackIdRef.current = null;
+          standbyUrlRef.current = '';
+          swapped = true;
+          if (old && old !== standby) old.pause();
+        } catch { /* cai no caminho normal abaixo */ }
+      }
       setCurrentTrackId(track.id);
       setPositionSec(0);
       setIsPlaying(true);
       // Reinicia o elemento ao reexecutar a mesma faixa (senão, quando o MP3
       // anterior terminou, o play() recomeçaria do fim e pularia de faixa).
       const audio = audioRef.current;
-      if (audio) {
+      if (audio && !swapped) {
         try {
           audio.currentTime = 0;
         } catch {
@@ -739,11 +772,19 @@ export default function App() {
   /** Fim da faixa: na rádio segue a rotação; com repetição 'one' recomeça a
    *  própria faixa; senão segue a fila normal. */
   const handleEnded = useCallback(() => {
+    // timeupdate antecipado + evento ended podem disparar juntos: um só avanço.
+    const now = Date.now();
+    if (lastEndedRef.current.id === currentTrackId && now - lastEndedRef.current.at < 1500) return;
+    lastEndedRef.current = { id: currentTrackId, at: now };
     if (radioRef.current.active) {
       goToNext(true);
       return;
     }
     if (repeatMode === 'one' && currentTrackId) {
+      if (standbyTrackIdRef.current === currentTrackId && currentTrack) {
+        playTrack(currentTrack);
+        return;
+      }
       // Áudio real: reinicia o elemento diretamente — o efeito de controle não
       // roda de novo porque nem isPlaying nem currentTrackId mudaram.
       const audio = audioRef.current;
@@ -762,7 +803,7 @@ export default function App() {
       return;
     }
     goToNext(true);
-  }, [repeatMode, currentTrackId, currentTrack, goToNext]);
+  }, [repeatMode, currentTrackId, currentTrack, goToNext, playTrack]);
 
   useEffect(() => {
     if (!isPlaying) return undefined;
@@ -839,6 +880,34 @@ export default function App() {
     return undefined;
   }, [isPlaying, currentTrackId, audioFailed, currentTrack, audioSrcMode, streamBlocked, showToast]);
 
+  // Pré-carrega a próxima faixa no elemento reserva (gapless). Mesma fila
+  // do goToNext: rádio > playlist > álbum; shuffle não tem próxima fixa.
+  useEffect(() => {
+    const standby = audioElsRef.current[1 - activeAudioIdxRef.current];
+    if (!standby || !currentTrack || previewOnly) return undefined;
+    let next = null;
+    if (radio.active) {
+      const id = radio.queue[radio.pos + 1];
+      next = tracks.find((t) => t.id === id) || null;
+    } else if (repeatMode === 'one') {
+      next = currentTrack;
+    } else if (!shuffle) {
+      const pq = playlistQueue;
+      const albumQueue = playableQueue.filter((t) => t.album === currentTrack.album);
+      const queue = pq ? pq.tracks : albumQueue.length ? albumQueue : playableQueue;
+      const idx = queue.findIndex((t) => t.id === currentTrackId);
+      next = idx >= 0 && idx < queue.length - 1 ? queue[idx + 1] : repeatMode === 'all' && queue.length ? queue[0] : null;
+    }
+    if (!next?.audioUrl) { standbyTrackIdRef.current = null; return undefined; }
+    const url = audioSrcMode === 'stream' && !streamBlocked ? api.streamUrl(next.id) : next.audioUrl;
+    if (standbyTrackIdRef.current !== next.id || standbyUrlRef.current !== url) {
+      standbyTrackIdRef.current = next.id;
+      standbyUrlRef.current = url;
+      try { standby.pause(); standby.src = url; standby.load(); } catch { /* reserva indisponível */ }
+    }
+    return undefined;
+  }, [currentTrack, currentTrackId, radio, playlistQueue, playableQueue, tracks, shuffle, repeatMode, previewOnly, audioSrcMode, streamBlocked]);
+
   // Media Session: continua tocando com a tela apagada/em descanso e
   // mostra controles (play/pause/próxima/anterior) na tela bloqueada e
   // na central de mídia do Android/Windows/macOS.
@@ -882,8 +951,7 @@ export default function App() {
         setRepeatMode((m) => (m === 'off' ? 'all' : m === 'all' ? 'one' : 'off'));
       });
       navigator.mediaSession.setActionHandler('stop', () => {
-        const audio = audioRef.current;
-        if (audio) { try { audio.pause(); } catch { /* já descartado */ } }
+        audioElsRef.current.forEach((el) => { if (el) { try { el.pause(); } catch { /* já descartado */ } } });
         setCurrentTrackId(null);
         setIsPlaying(false);
         setPositionSec(0);
@@ -898,10 +966,8 @@ export default function App() {
 
   // Volume sincronizado com o elemento de áudio.
   useEffect(() => {
-    if (audioRef.current) {
-      const safe = Number.isFinite(Number(volume)) ? Math.min(1, Math.max(0, Number(volume))) : 0.8;
-      audioRef.current.volume = muted ? 0 : safe;
-    }
+    const safe = Number.isFinite(Number(volume)) ? Math.min(1, Math.max(0, Number(volume))) : 0.8;
+    audioElsRef.current.forEach((el) => { if (el) el.volume = muted ? 0 : safe; });
   }, [volume, muted]);
 
   // Modo simulado: o tempo avança 1s por segundo (sem arquivo de áudio).
@@ -933,14 +999,9 @@ export default function App() {
   const closePlayer = () => {
     // Pausa direto no elemento: ao limpar a faixa atual o efeito de áudio
     // sai antes de chamar pause() e o som continuaria tocando escondido.
-    const audio = audioRef.current;
-    if (audio) {
-      try {
-        audio.pause();
-      } catch {
-        /* elemento já descartado */
-      }
-    }
+    audioElsRef.current.forEach((el) => {
+      if (el) { try { el.pause(); } catch { /* elemento já descartado */ } }
+    });
     setCurrentTrackId(null);
     setIsPlaying(false);
     setPositionSec(0);
@@ -1650,62 +1711,49 @@ export default function App() {
 
   // Elemento de áudio definido uma única vez e usado nos dois retornos abaixo —
   // assim a tela de login não desmonta o player e o som não é interrompido.
-  const nextPreloadTrack = (() => {
-    if (radio.active) { const id = radio.queue[radio.pos + 1]; return tracks.find((t) => t.id === id) || null; }
-    const pq = playlistQueue; const q = pq ? pq.tracks : playableQueue.filter((t) => t.album === currentTrack?.album);
-    const i = q.findIndex((t) => t.id === currentTrackId);
-    return i >= 0 && i < q.length - 1 ? q[i + 1] : null;
-  })();
+  const audioHandlers = {
+    onTimeUpdate: (e) => {
+      if (e.target !== audioRef.current) return;
+      const t = e.target.currentTime;
+      if (isPlaying && e.target.duration && e.target.duration - t < 0.35 && !previewOnly) { handleEnded(); return; }
+      if (previewOnly && t >= PREVIEW_SECONDS) {
+        e.target.pause();
+        e.target.currentTime = PREVIEW_SECONDS;
+        setIsPlaying(false);
+        setPositionSec(PREVIEW_SECONDS);
+        if (previewToastRef.current !== currentTrackId) {
+          previewToastRef.current = currentTrackId;
+          showToast('Prévia de 30s encerrada — assine para ouvir a música completa.', 'info');
+        }
+        return;
+      }
+      setPositionSec((prev) => (Math.abs(t - prev) >= 0.25 ? t : prev));
+    },
+    onLoadedMetadata: (e) => {
+      if (e.target !== audioRef.current) return;
+      const d = e.target.duration;
+      setAudioDurationSec(Number.isFinite(d) && d > 0 ? d : null);
+    },
+    onEnded: (e) => { if (e.target === audioRef.current) handleEnded(); },
+    onError: (e) => {
+      if (e.target !== audioRef.current || !currentTrack?.audioUrl) return;
+      const expectedSrc =
+        audioSrcMode === 'stream' && !streamBlocked
+          ? api.streamUrl(currentTrack.id)
+          : currentTrack.audioUrl;
+      if (srcRef.current !== expectedSrc) return;
+      if (expectedSrc !== currentTrack.audioUrl) {
+        setStreamBlocked(true);
+        return;
+      }
+      setAudioFailed(true);
+      showToast('Não foi possível carregar o áudio — player em modo simulado.', 'info');
+    },
+  };
   const audioElement = (
     <>
-    {nextPreloadTrack?.audioUrl && <audio hidden preload="auto" src={nextPreloadTrack.audioUrl} />}
-    <audio
-      ref={audioRef}
-      hidden
-      preload="none"
-      onTimeUpdate={(e) => {
-        const t = e.target.currentTime;
-        if (isPlaying && e.target.duration && e.target.duration - t < 0.35 && !previewOnly) { handleEnded(); return; }
-        if (previewOnly && t >= PREVIEW_SECONDS) {
-          e.target.pause();
-          e.target.currentTime = PREVIEW_SECONDS;
-          setIsPlaying(false);
-          setPositionSec(PREVIEW_SECONDS);
-          if (previewToastRef.current !== currentTrackId) {
-            previewToastRef.current = currentTrackId;
-            showToast('Prévia de 30s encerrada — assine para ouvir a música completa.', 'info');
-          }
-          return;
-        }
-        // timeupdate dispara ~4×/s e re-renderizava o App inteiro;
-        // 0,25s de granularidade mantém a barra fluida sem esse custo.
-        setPositionSec((prev) => (Math.abs(t - prev) >= 0.25 ? t : prev));
-      }}
-      onLoadedMetadata={(e) => {
-        const d = e.target.duration;
-        setAudioDurationSec(Number.isFinite(d) && d > 0 ? d : null);
-      }}
-      onEnded={handleEnded}
-      onError={(e) => {
-        if (!currentTrack?.audioUrl) return;
-        // Ignora erros de fontes antigas: o usuário pode ter trocado de
-        // faixa antes deste erro assíncrono chegar ao elemento. A fonte
-        // esperada é a do stream (quando ativo) ou a URL pública.
-        const expectedSrc =
-          audioSrcMode === 'stream' && !streamBlocked
-            ? api.streamUrl(currentTrack.id)
-            : currentTrack.audioUrl;
-        if (srcRef.current !== expectedSrc) return;
-        // Origem autorizada (/api/stream) falhou (401/403/404/rede) → tenta
-        // a URL pública antes de cair no modo simulado.
-        if (expectedSrc !== currentTrack.audioUrl) {
-          setStreamBlocked(true);
-          return;
-        }
-        setAudioFailed(true);
-        showToast('Não foi possível carregar o áudio — player em modo simulado.', 'info');
-      }}
-    />
+      <audio ref={setAudioEl0} hidden preload="auto" {...audioHandlers} />
+      <audio ref={setAudioEl1} hidden preload="auto" {...audioHandlers} />
     </>
   );
 
