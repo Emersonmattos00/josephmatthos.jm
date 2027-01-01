@@ -51,15 +51,15 @@ export default function TrackTable({
   };
 
   return (
-    <div className="bg-[#121215] border border-[#1f1f24] rounded-2xl overflow-x-auto">
+    <div className="bg-[#121215] border border-[#1f1f24] rounded-2xl overflow-auto max-h-[70vh]">
       <table className="w-full text-left border-collapse min-w-[560px]">
-        <thead className="sticky top-0 z-10 bg-[#0a0a0c]">
+        <thead>
           <tr className="border-b border-[#1f1f24] text-[11px] text-zinc-400">
             {COLUMNS.map((col) => (
               <th
                 key={col.key}
                 scope="col"
-                className={`py-3 px-4 font-medium ${col.align === 'center' ? 'text-center' : ''} ${
+                className={`sticky top-0 z-10 bg-[#121215] py-3 px-4 font-medium ${col.align === 'center' ? 'text-center' : ''} ${
                   col.align === 'right' ? 'text-right' : ''
                 }`}
                 aria-sort={
@@ -93,7 +93,7 @@ export default function TrackTable({
                 )}
               </th>
             ))}
-            <th scope="col" className="py-3 px-4 w-10">
+            <th scope="col" className="sticky top-0 z-10 bg-[#121215] py-3 px-4 w-10">
               <span className="sr-only">Ações</span>
             </th>
           </tr>
