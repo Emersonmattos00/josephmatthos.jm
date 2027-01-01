@@ -453,7 +453,7 @@ export default function PlayerBar({
                   {queueLabel} — {queue.length} {queue.length === 1 ? 'faixa' : 'faixas'}
                 </p>
                 <ul className="max-h-64 overflow-y-auto py-1" aria-label="Fila de reprodução">
-                  {[...queue.slice(Math.max(0, queue.findIndex((t) => t.id === track.id))), ...queue.slice(0, Math.max(0, queue.findIndex((t) => t.id === track.id)))].map((queueTrack) => {
+                  {[...queue.slice(Math.max(0, queue.findIndex((t) => t.id === track.id))), ...queue.slice(0, Math.max(0, queue.findIndex((t) => t.id === track.id)))].map((queueTrack, queueIndex) => {
                     const current = queueTrack.id === track.id;
                     return (
                       <li key={queueTrack.id}>
@@ -468,8 +468,8 @@ export default function PlayerBar({
                           current ? 'bg-[#0d2b18]/60' : 'hover:bg-[#222228]'
                         }`}
                       >
-                        <span className="w-7 h-7 rounded bg-gradient-to-tr from-[#1db954] to-[#169c46] flex items-center justify-center shrink-0">
-                          <Music2 className="w-3 h-3 text-white" aria-hidden="true" />
+                        <span className={`w-7 h-7 rounded flex items-center justify-center shrink-0 text-xs tabular-nums ${current ? 'text-[#1ed760]' : 'text-zinc-400'}`}>
+                          {current ? <Play className="w-4 h-4 fill-[#1ed760]" aria-hidden="true" /> : queueIndex + 1}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span
