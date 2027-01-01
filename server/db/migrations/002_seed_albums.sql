@@ -41,7 +41,8 @@ INSERT INTO albums (id, title, slug, description, cover_key, release_year, featu
   (37, 'Ou Não Será?', 'ou-nao-sera', NULL, 'assets/img/ounaosera.webp', 2026, false, true),
   (34, 'O Tempo é Tempo', 'o-tempo-e-tempo', NULL, 'assets/img/otempoetempo.webp', 2026, true, true),
   (38, 'The Best Of Joseph Matthos', 'the-best-of-joseph-matthos', NULL, 'assets/img/thebestofjosephmatthos.webp', 2026, true, true),
-  (39, 'Geração de Vidro', 'geracao-de-vidro', NULL, 'assets/img/geracaodevidro.webp', 2027, true, true)
+  (39, 'Geração de Vidro', 'geracao-de-vidro', NULL, 'assets/img/geracaodevidro.webp', 2027, true, true),
+  (40, 'The Best Of Joseph Matthos Vol. 2', 'the-best-of-joseph-matthos-vol-2', NULL, 'assets/img/thebestofjosephmatthosv2.webp', 2027, true, true)
 ;
 SELECT setval(pg_get_serial_sequence('albums','id'), (SELECT MAX(id) FROM albums));
 COMMIT;
