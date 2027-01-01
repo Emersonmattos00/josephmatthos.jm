@@ -2116,6 +2116,7 @@ export default function App() {
           track={rentTrack}
           album={albums.find((a) => a.title === rentTrack.album) || null}
           busy={rentBusy}
+          initialScope={rentScope}
           onClose={() => setRentTrack(null)}
           onConfirm={handleRentConfirm}
         />
