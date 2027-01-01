@@ -79,7 +79,7 @@ export const auth = betterAuth({
   },
   // Login social (pedido do dono 2026-12-30): cada rede só liga quando as
   // credenciais dela estão nas variáveis da Vercel.
-  account: { accountLinking: { enabled: true, trustedProviders: ['google'] } },
+  account: { accountLinking: { enabled: true, trustedProviders: ['google'], requireLocalEmailVerified: false } },
   socialProviders: {
     ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
       ? {
