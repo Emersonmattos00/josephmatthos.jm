@@ -14,7 +14,7 @@ const cover = (file) => `${R2}/assets/img/${file}`;
 // 433 faixas com áudio, 0 simuladas, 38 capas OK.
 // BUMP obrigatório: sem a nova versão, visitantes com cache antigo não
 // receberiam estas correções (o merge preserva as cópias armazenadas).
-export const CATALOG_VERSION = '2026-12-29-v12';
+export const CATALOG_VERSION = '2026-12-31-v13';
 
 const makeTrack = (id, title, album, order, audioPath, opts = {}) => ({
   id,
@@ -72,6 +72,7 @@ export const INITIAL_ALBUMS = [
   { id: 34, title: 'O Tempo é Tempo',                year: 2026, cover: cover('otempoetempo.webp'),            featured: true,  published: true },
   { id: 38, title: 'The Best Of Joseph Matthos',     year: 2026, cover: cover('thebestofjosephmatthos.webp'),  featured: true,  published: true },
   { id: 39, title: 'Geração de Vidro',               year: 2026, cover: cover('geracaodevidro.webp'),          featured: true,  published: true },
+  { id: 40, title: 'The Best Of Joseph Matthos Vol. 2', year: 2027, cover: cover('thebestofjosephmatthosv2.webp'), featured: true, published: true },
 ];
 
 // ------------------------------------------------------------
@@ -598,6 +599,32 @@ export const INITIAL_TRACKS = [
   makeTrack(532, 'Rei na Barriga',                       'Geração de Vidro', 8, 'geracaodevidro/rei-na-barriga.mp3', { duration: 266 }),
   makeTrack(533, 'Validação Fútil', 'Geração de Vidro', 9, 'geracaodevidro/validacao-futil.mp3', { duration: 271 }),
   makeTrack(534, 'Viver de Aparências',                  'Geração de Vidro', 10, 'geracaodevidro/viver-de-aparencias.mp3', { duration: 191 }),
+  // The Best Of Joseph Matthos Vol. 2
+  makeTrack(535, 'A Lógica da Consciência', 'The Best Of Joseph Matthos Vol. 2', 1, 'alogicadaconsciencia/a-logica-da-consciencia.mp3', { duration: 140 }),
+  makeTrack(536, 'Cadê a Razão?', 'The Best Of Joseph Matthos Vol. 2', 2, 'alogicadaconsciencia/cade-a-razao.mp3', { duration: 212 }),
+  makeTrack(537, 'Abismo do Coração', 'The Best Of Joseph Matthos Vol. 2', 3, 'abismodocoracao/abismo-do-coracao.mp3', { duration: 348 }),
+  makeTrack(538, 'Família Ingrata', 'The Best Of Joseph Matthos Vol. 2', 4, 'contraditorio/familia-ingrata.mp3', { duration: 169 }),
+  makeTrack(539, 'Lua Molhada de Céu', 'The Best Of Joseph Matthos Vol. 2', 5, 'mentalidadedeourov4/lua-molhada-de-ceu.mp3', { duration: 89 }),
+  makeTrack(540, 'Jornada Sem Objetivo', 'The Best Of Joseph Matthos Vol. 2', 6, 'jardimdocoracao/jornada-sem-objetivo.mp3', { duration: 154 }),
+  makeTrack(541, 'Rainha da Noite', 'The Best Of Joseph Matthos Vol. 2', 7, 'poesiaviva/rainha-da-noite.mp3', { duration: 198 }),
+  makeTrack(542, 'Energia Desnecessária', 'The Best Of Joseph Matthos Vol. 2', 8, 'maquinadotempo/energia-desnecessaria.mp3', { duration: 286 }),
+  makeTrack(543, 'Mar de Inquirições', 'The Best Of Joseph Matthos Vol. 2', 9, 'mardeinquiricoes/mar-de-inquiricoes-feat.-elly-matthos.mp3', { duration: 137 }),
+  makeTrack(544, 'Jornada', 'The Best Of Joseph Matthos Vol. 2', 10, 'mentalidadedeourov1/jornada.mp3', { duration: 207 }),
+  makeTrack(545, 'Identidade?', 'The Best Of Joseph Matthos Vol. 2', 11, 'mentalidadedeourov2/identidade.mp3', { duration: 130 }),
+  makeTrack(546, 'Inversão de Valores', 'The Best Of Joseph Matthos Vol. 2', 12, 'mentalidadedeourov2/inversao-de-valores.mp3', { duration: 151 }),
+  makeTrack(547, 'Mentalidade de Ouro', 'The Best Of Joseph Matthos Vol. 2', 13, 'mentalidadedeourov3/mentalidade-de-ouro.mp3', { duration: 163 }),
+  makeTrack(548, 'Pressões da Vida', 'The Best Of Joseph Matthos Vol. 2', 14, 'mentalidadedeourov5/pressoes-da-vida.mp3', { duration: 176 }),
+  makeTrack(549, 'A Questão É! Full', 'The Best Of Joseph Matthos Vol. 2', 15, 'mentalidadedeourov5/a-questao-e-full.mp3', { duration: 211 }),
+  makeTrack(550, 'Um Lindo Momento', 'The Best Of Joseph Matthos Vol. 2', 16, 'mentalidadedeourov5/um-lindo-momento.mp3', { duration: 184 }),
+  makeTrack(551, 'Quem Matou?', 'The Best Of Joseph Matthos Vol. 2', 17, 'mundoatual/quem-matou.mp3', { duration: 189 }),
+  makeTrack(552, 'Sonhar Insano', 'The Best Of Joseph Matthos Vol. 2', 18, 'mundoatual/sonhar.mp3', { duration: 206 }),
+  makeTrack(553, 'Queria Ser Alguém', 'The Best Of Joseph Matthos Vol. 2', 19, 'odespertar/queria-ser-alguem-elly-matthos.mp3', { duration: 180 }),
+  makeTrack(554, 'Eclipse', 'The Best Of Joseph Matthos Vol. 2', 20, 'ocultosdaalma/eclipse.mp3', { duration: 136 }),
+  makeTrack(555, 'Amor no Céu', 'The Best Of Joseph Matthos Vol. 2', 21, 'ocultosdaalma/amor-no-ceu.mp3', { duration: 297 }),
+  makeTrack(556, 'Sua Consciência', 'The Best Of Joseph Matthos Vol. 2', 22, 'ocultosdaalma/sua-consciencia.mp3', { duration: 253 }),
+  makeTrack(557, 'O Tempo Não Pára', 'The Best Of Joseph Matthos Vol. 2', 23, 'pesodacaneta/o-tempo-nao-para.mp3', { duration: 315 }),
+  makeTrack(558, 'Solidão em Paz', 'The Best Of Joseph Matthos Vol. 2', 24, 'tempoindomavel/solidao-em-paz.mp3', { duration: 351 }),
+  makeTrack(559, 'Arte Não Dorme', 'The Best Of Joseph Matthos Vol. 2', 25, 'tornadodaarte/arte-nao-dorme.mp3', { duration: 239 }),
 ];
 
 // ------------------------------------------------------------
