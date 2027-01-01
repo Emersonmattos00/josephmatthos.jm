@@ -18,21 +18,9 @@ body {
   outline-offset: 2px;
 }
 
-/* Scrollbar estilizada */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #09090b;
-}
-::-webkit-scrollbar-thumb {
-  background: #27272a;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
-}
+/* Barras de rolagem invisíveis em todo o site (rolagem continua) */
+* { scrollbar-width: none; -ms-overflow-style: none; }
+::-webkit-scrollbar { width: 0; height: 0; display: none; }
 
 /* Equalizador da faixa em reprodução */
 @keyframes eq-bounce {
