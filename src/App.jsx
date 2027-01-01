@@ -522,7 +522,9 @@ export default function App() {
         return;
       }
       const pq = playlistQueueRef.current;
-      const queue = pq ? pq.tracks : playableQueue;
+      const current = playableQueue.find((t) => t.id === currentTrackId);
+      const albumQueue = current ? playableQueue.filter((t) => t.album === current.album) : [];
+      const queue = pq ? pq.tracks : albumQueue.length ? albumQueue : playableQueue;
       if (!queue.length) {
         setIsPlaying(false);
         return;
@@ -753,6 +755,21 @@ export default function App() {
     }
     goToNext(true);
   }, [repeatMode, currentTrackId, currentTrack, goToNext]);
+
+  useEffect(() => {
+    if (!isPlaying) return undefined;
+    const timer = setInterval(() => {
+      const audio = audioRef.current;
+      if (audio && audio.ended && !audio.paused === false) handleEnded();
+      else if (audio && audio.ended) handleEnded();
+    }, 2000);
+    const onVisible = () => {
+      const audio = audioRef.current;
+      if (audio && audio.ended) handleEnded();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', onVisible); };
+  }, [isPlaying, handleEnded]);
 
   // Nova sessão de reprodução ao trocar de faixa (permite contar de novo).
   useEffect(() => {
