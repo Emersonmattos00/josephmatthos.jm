@@ -288,6 +288,16 @@ export default function App() {
   const standbyTrackIdRef = useRef(null);
   const standbyUrlRef = useRef('');
   const lastEndedRef = useRef({ id: null, at: 0 });
+  // Continuidade em descanso: a próxima faixa é baixada inteira para a
+  // memória (blob) a partir da metade da atual e o reserva entra ~0,5s
+  // antes do fim, sobreposto. Sem instante sem áudio, o Chrome não solta
+  // o serviço de mídia e a troca não depende de rede/foco em 2º plano.
+  const nextTrackRef = useRef(null);
+  const standbyBlobRef = useRef({ trackId: null, blobUrl: '' });
+  const activeBlobTrackIdRef = useRef(null);
+  const prefetchKeyRef = useRef('');
+  const prefetchAbortRef = useRef(null);
+  const overlapUntilRef = useRef(0);
   const setAudioEl0 = useCallback((el) => { audioElsRef.current[0] = el; if (activeAudioIdxRef.current === 0) audioRef.current = el; }, []);
   const setAudioEl1 = useCallback((el) => { audioElsRef.current[1] = el; if (activeAudioIdxRef.current === 1) audioRef.current = el; }, []);
   /** URL realmente atribuída ao elemento — usada para descartar erros antigos. */
@@ -470,12 +480,19 @@ export default function App() {
           activeAudioIdxRef.current = standbyIdx;
           audioRef.current = standby;
           srcRef.current = standbyUrlRef.current;
+          const swappedUrl = standbyUrlRef.current;
           standbyTrackIdRef.current = null;
           standbyUrlRef.current = '';
+          activeBlobTrackIdRef.current = swappedUrl.startsWith('blob:') ? track.id : null;
           swapped = true;
-          if (old && old !== standby) old.pause();
+          if (old && old !== standby && !old.paused && !old.ended) {
+            overlapUntilRef.current = Date.now() + 550;
+            const fading = old;
+            setTimeout(() => { try { fading.pause(); } catch { /* ok */ } }, 550);
+          } else if (old && old !== standby) old.pause();
         } catch { /* cai no caminho normal abaixo */ }
       }
+      if (!swapped) activeBlobTrackIdRef.current = null;
       setCurrentTrackId(track.id);
       setPositionSec(0);
       setIsPlaying(true);
@@ -853,14 +870,15 @@ export default function App() {
     const publicUrl = currentTrack.audioUrl || '';
     const useStream = audioSrcMode === 'stream' && publicUrl !== '' && !streamBlocked;
     const url = useStream ? api.streamUrl(currentTrack.id) : publicUrl;
-    if (srcRef.current !== url) {
+    const blobActive = srcRef.current.startsWith('blob:') && activeBlobTrackIdRef.current === currentTrack.id;
+    if (!blobActive && srcRef.current !== url) {
       srcRef.current = url;
       setAudioFailed(false);
       setAudioDurationSec(null);
       if (url) audio.src = url;
       else audio.removeAttribute('src');
     }
-    if (!url || audioFailed) return undefined;
+    if ((!url && !blobActive) || audioFailed) return undefined;
     if (isPlaying) {
       const req = audio.play();
       if (req) {
@@ -898,15 +916,62 @@ export default function App() {
       const idx = queue.findIndex((t) => t.id === currentTrackId);
       next = idx >= 0 && idx < queue.length - 1 ? queue[idx + 1] : repeatMode === 'all' && queue.length ? queue[0] : null;
     }
+    nextTrackRef.current = next?.audioUrl ? next : null;
     if (!next?.audioUrl) { standbyTrackIdRef.current = null; return undefined; }
     const url = audioSrcMode === 'stream' && !streamBlocked ? api.streamUrl(next.id) : next.audioUrl;
-    if (standbyTrackIdRef.current !== next.id || standbyUrlRef.current !== url) {
+    const waitOverlap = overlapUntilRef.current - Date.now();
+    if (waitOverlap > 0 && standbyTrackIdRef.current !== next.id) {
+      const timer = setTimeout(() => {
+        const el = audioElsRef.current[1 - activeAudioIdxRef.current];
+        if (!el || standbyTrackIdRef.current === next.id) return;
+        standbyTrackIdRef.current = next.id;
+        standbyUrlRef.current = url;
+        try { el.pause(); el.src = url; el.load(); } catch { /* ok */ }
+      }, waitOverlap + 50);
+      return () => clearTimeout(timer);
+    }
+    if (standbyTrackIdRef.current !== next.id || (standbyUrlRef.current !== url && !standbyUrlRef.current.startsWith('blob:'))) {
       standbyTrackIdRef.current = next.id;
       standbyUrlRef.current = url;
       try { standby.pause(); standby.src = url; standby.load(); } catch { /* reserva indisponível */ }
     }
     return undefined;
   }, [currentTrack, currentTrackId, radio, playlistQueue, playableQueue, tracks, shuffle, repeatMode, previewOnly, audioSrcMode, streamBlocked]);
+
+  // Pré-busca da próxima faixa inteira para a memória (blob), a partir da
+  // metade da atual. Prévia de 30s não pré-busca. Falha (CORS/rede) mantém
+  // o pré-carregamento direto no reserva como reserva.
+  useEffect(() => {
+    if (!isPlaying || previewOnly || !currentTrack) return undefined;
+    const dur = audioDurationSec || parseDuration(currentTrack.duration ?? 0);
+    if (!dur || positionSec < dur / 2) return undefined;
+    const next = nextTrackRef.current;
+    if (!next?.audioUrl) return undefined;
+    const key = `${currentTrackId}->${next.id}`;
+    if (prefetchKeyRef.current === key) return undefined;
+    prefetchKeyRef.current = key;
+    const url = audioSrcMode === 'stream' && !streamBlocked ? api.streamUrl(next.id) : next.audioUrl;
+    const ctrl = new AbortController();
+    prefetchAbortRef.current?.abort();
+    prefetchAbortRef.current = ctrl;
+    fetch(url, { credentials: 'include', signal: ctrl.signal })
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.blob(); })
+      .then((blob) => {
+        if (ctrl.signal.aborted || standbyTrackIdRef.current !== next.id) return;
+        const standby = audioElsRef.current[1 - activeAudioIdxRef.current];
+        if (!standby || !standby.paused) return;
+        const blobUrl = URL.createObjectURL(blob);
+        const oldBlob = standbyBlobRef.current;
+        standbyBlobRef.current = { trackId: next.id, blobUrl };
+        standbyUrlRef.current = blobUrl;
+        try { standby.src = blobUrl; standby.load(); } catch { /* mantém direto */ }
+        if (oldBlob.blobUrl && oldBlob.blobUrl !== blobUrl && activeBlobTrackIdRef.current !== oldBlob.trackId) {
+          setTimeout(() => URL.revokeObjectURL(oldBlob.blobUrl), 1000);
+        }
+      })
+      .catch(() => { /* sem blob: reserva direto continua valendo */ });
+    return undefined;
+  }, [positionSec, isPlaying, previewOnly, currentTrack, currentTrackId, audioDurationSec, audioSrcMode, streamBlocked]);
 
   // Media Session: continua tocando com a tela apagada/em descanso e
   // mostra controles (play/pause/próxima/anterior) na tela bloqueada e
@@ -1715,7 +1780,7 @@ export default function App() {
     onTimeUpdate: (e) => {
       if (e.target !== audioRef.current) return;
       const t = e.target.currentTime;
-      if (isPlaying && e.target.duration && e.target.duration - t < 0.35 && !previewOnly) { handleEnded(); return; }
+      if (isPlaying && e.target.duration && e.target.duration - t < 0.5 && !previewOnly) { handleEnded(); return; }
       if (previewOnly && t >= PREVIEW_SECONDS) {
         e.target.pause();
         e.target.currentTime = PREVIEW_SECONDS;
