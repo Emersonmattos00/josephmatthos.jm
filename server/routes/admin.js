@@ -35,7 +35,7 @@ router.post('/sync-audio-keys', async (req, res, next) => {
     const rows = (Array.isArray(req.body?.tracks) ? req.body.tracks.slice(0, 2000) : [])
       .map((t) => ({
         id: positiveInt(String(t?.id ?? '')),
-        key: typeof t?.audioKey === 'string' ? t.audioKey.trim() : '',
+        key: typeof t?.audioKey === 'string' ? t.audioKey.trim().replace(/^premium\//, '') : '',
         title: String(t?.title || '').slice(0, 200),
         album: String(t?.album || '').slice(0, 200),
         order: Number(t?.order) || 0,
@@ -46,10 +46,17 @@ router.post('/sync-audio-keys', async (req, res, next) => {
     // Álbum novo no catálogo (ex.: coletânea) ainda não existe no banco:
     // cria antes, senão o JOIN descarta as faixas dele.
     const albumTitles = [...new Set(rows.map((t) => t.album))];
+    // Remove duplicados vazios criados por sync anterior e só cria o que falta.
+    await query(
+      `DELETE FROM albums a USING albums b
+        WHERE lower(a.title) = lower(b.title) AND a.id > b.id
+          AND NOT EXISTS (SELECT 1 FROM tracks t WHERE t.album_id = a.id)`
+    );
     await query(
       `INSERT INTO albums (title, slug, published)
-       SELECT t, lower(regexp_replace(t, '[^a-zA-Z0-9]+', '-', 'g')), TRUE FROM unnest($1::text[]) AS t
-       ON CONFLICT DO NOTHING`,
+       SELECT t, trim(both '-' from lower(regexp_replace(t, '[^a-zA-Z0-9]+', '-', 'g'))), TRUE
+         FROM unnest($1::text[]) AS t
+        WHERE NOT EXISTS (SELECT 1 FROM albums a WHERE lower(a.title) = lower(t))`,
       [albumTitles]
     );
     // Uma consulta só (antes eram 443 em sequência e a rádio demorava):
@@ -70,6 +77,7 @@ router.post('/sync-audio-keys', async (req, res, next) => {
        WHERE tracks.published = FALSE OR tracks.audio_key IS NULL`,
       params
     );
+    await query(`SELECT setval(pg_get_serial_sequence('tracks', 'id'), (SELECT MAX(id) FROM tracks))`);
     res.json({ ok: true, updated: rowCount });
   } catch (err) {
     next(err);

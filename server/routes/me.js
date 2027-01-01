@@ -12,6 +12,7 @@
 // ----------------------------------------------------------------------------
 
 import { Router } from 'express';
+import { isAdminEmail } from '../services/adminEmails.js';
 import { query } from '../db/neon.js';
 import { authenticate } from '../middleware/authenticate.js';
 
@@ -23,8 +24,7 @@ router.get('/', authenticate, async (req, res, next) => {
       'SELECT role FROM profiles WHERE id = $1',
       [req.user.id]
     );
-    const adminEmails = new Set((process.env.ADMIN_EMAIL || 'emerson.mattos00@gmail.com,emerson.mattos01@gmail.com,emerson.mattos012@gmail.com,emerson.mattos073@gmail.com').split(',').map((e) => e.trim().toLowerCase()));
-    const role = adminEmails.has(String(req.user.email || '').trim().toLowerCase()) ? 'admin' : (profile[0]?.role ?? 'listener');
+    const role = (isAdminEmail(req.user.email) && req.user.emailVerified) || profile[0]?.role === 'admin' ? 'admin' : (profile[0]?.role ?? 'listener');
 
     const { rows: subs } = await query(
       `SELECT plan, status, starts_at, expires_at

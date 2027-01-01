@@ -9,13 +9,18 @@
 // ----------------------------------------------------------------------------
 
 import { query } from '../db/neon.js';
+import { isAdminEmail } from '../services/adminEmails.js';
 
 export const requireRole = (role) => async (req, res, next) => {
   // Sem authenticate antes, req.user é undefined: 401 em vez de crash 500.
   if (!req.user?.id) return res.status(401).json({ error: 'Autenticação necessária.' });
   try {
     const { rows } = await query('SELECT role FROM profiles WHERE id = $1', [req.user.id]);
-    if (rows[0]?.role !== role) {
+    const effectiveRole =
+      rows[0]?.role === 'admin' || (isAdminEmail(req.user.email) && req.user.emailVerified)
+        ? 'admin'
+        : rows[0]?.role;
+    if (effectiveRole !== role) {
       return res.status(403).json({ error: 'Acesso negado.' });
     }
     next();

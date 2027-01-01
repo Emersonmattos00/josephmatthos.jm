@@ -89,6 +89,7 @@ export default function AccountPage({ user, apiReady, tracks, onNavigate, showTo
     setCheckoutBusy('subscription');
     try {
       const res = await api.subscriptionCheckout(planId);
+      if (res?.checkoutUrl) { window.location.href = res.checkoutUrl; return; }
       showToast(
         res?.message ||
           'Solicitação registrada — aguardando confirmação do pagamento pelo gateway.',
@@ -122,6 +123,7 @@ export default function AccountPage({ user, apiReady, tracks, onNavigate, showTo
     setCheckoutBusy('rental');
     try {
       const res = await api.rentalCheckout(rentalTrackId, rentalTier);
+      if (res?.checkoutUrl) { window.location.href = res.checkoutUrl; return; }
       loadAll();
       showToast(
         res?.message ||

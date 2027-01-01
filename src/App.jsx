@@ -151,7 +151,7 @@ export default function App() {
     setTracks((prev) => {
       const stored = unwrapArr(prev);
       const byId = new Map(stored.map((t) => [t.id, t]));
-      const merged = INITIAL_TRACKS.map((t) => byId.get(t.id) || t);
+      const merged = INITIAL_TRACKS.map((t) => { const old = byId.get(t.id); return old ? { ...t, plays: Math.max(t.plays || 0, old.plays || 0) } : t; });
       const added = (adminAdded.tracks || []).map((id) => byId.get(id)).filter(Boolean);
       const seen = new Set(merged.map((item) => item.id));
       return [...merged, ...added.filter((item) => !seen.has(item.id))].filter(
@@ -161,7 +161,7 @@ export default function App() {
     setAlbums((prev) => {
       const stored = unwrapArr(prev);
       const byId = new Map(stored.map((a) => [a.id, a]));
-      const merged = INITIAL_ALBUMS.map((a) => byId.get(a.id) || a);
+      const merged = INITIAL_ALBUMS.map((a) => a);
       const added = (adminAdded.albums || []).map((id) => byId.get(id)).filter(Boolean);
       const seen = new Set(merged.map((item) => item.id));
       return [...merged, ...added.filter((item) => !seen.has(item.id))].filter(
@@ -187,6 +187,14 @@ export default function App() {
     });
     setSeededVersion(CATALOG_VERSION);
     // Executa uma única vez, na montagem — lê apenas o estado salvo no storage.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (window.location.pathname === '/sobre') setPage('about');
+    const onPop = () => { if (window.location.pathname === '/sobre') setPage('about'); };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -898,7 +906,15 @@ export default function App() {
   // Modo simulado: o tempo avança 1s por segundo (sem arquivo de áudio).
   useEffect(() => {
     if (!isPlaying || !currentTrack || isRealAudio) return undefined;
-    const timer = setInterval(() => setPositionSec((pos) => pos + 1), 1000);
+    const timer = setInterval(() => setPositionSec((pos) => {
+      const next = pos + 1;
+      if (previewOnly && next >= PREVIEW_SECONDS) {
+        setIsPlaying(false);
+        showToast('Prévia de 30s encerrada — assine para ouvir a música completa.', 'info');
+        return PREVIEW_SECONDS;
+      }
+      return next;
+    }), 1000);
     return () => clearInterval(timer);
   }, [isPlaying, currentTrackId, isRealAudio]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -927,234 +943,48 @@ export default function App() {
     setCurrentTrackId(null);
     setIsPlaying(false);
     setPositionSec(0);
+    setRadio((prev) => ({ ...prev, active: false }));
+    setPlayingPlaylist(null);
     setAudioFailed(false);
     setAudioDurationSec(null);
   };
 
-  // ---- Media Session: player nas notificações do celular (como o Spotify) ----
-  // Publica título, artista, álbum, capa e controles para a tela de bloqueio,
-  // barra de notificações e painel rápido do Android/iOS. Os handlers ficam
-  // em um ref atualizado a cada render e são registrados uma única vez —
-  // sempre enxergando o estado atual, sem re-registro a cada segundo.
-  const msRef = useRef({});
-  msRef.current = {
-    play: () => setIsPlaying(true),
-    pause: () => setIsPlaying(false),
-    next: () => goToNext(false),
-    prev: goToPrev,
-    seek: handleSeek,
-    close: closePlayer,
-    position: positionSec,
-  };
-
-  // Controles da notificação: anterior, tocar/pausar, próxima, buscar posição
-  // e — no lugar do botão circular de confirmação dos players nativos — um
-  // botão de fechar que encerra a reprodução e remove o player.
-  useEffect(() => {
-    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return undefined;
-    const ms = navigator.mediaSession;
-    const get = () => msRef.current || {};
-    const set = (action, handler) => {
-      try {
-        ms.setActionHandler(action, handler);
-      } catch {
-        /* ação não suportada neste navegador */
-      }
-    };
-    // play/pause do sistema são comandos absolutos, não toggle: se o
-    // sistema mandar "play" já tocando, alternar pausaria a faixa.
-    set('play', () => get().play());
-    set('pause', () => get().pause());
-    set('previoustrack', () => get().prev());
-    set('nexttrack', () => get().next());
-    set('seekbackward', (details) => {
-      const offset = details?.seekOffset || 10;
-      get().seek(Math.max(0, (get().position || 0) - offset));
-    });
-    set('seekforward', (details) => {
-      const offset = details?.seekOffset || 10;
-      get().seek((get().position || 0) + offset);
-    });
-    set('seekto', (details) => {
-      if (typeof details?.seekTime === 'number') get().seek(details.seekTime);
-    });
-    set('stop', () => get().close());
-    return () => {
-      ['play', 'pause', 'previoustrack', 'nexttrack', 'seekbackward', 'seekforward', 'seekto', 'stop'].forEach((action) => {
-        try {
-          ms.setActionHandler(action, null);
-        } catch {
-          /* noop */
-        }
-      });
-    };
-  }, []);
-
-  // Metadados da notificação (título/artista/álbum/capa) e estado de reprodução.
-  const msTrackId = playerTrack?.id ?? null;
-  const msTrackTitle = playerTrack?.title ?? '';
-  const msTrackAlbum = playerTrack?.album ?? '';
-  const msTrackCover = playerTrack?.coverUrl ?? '';
-  const msArtistName = siteConfig.artistName || 'Joseph Matthos';
-  useEffect(() => {
-    if (!('mediaSession' in navigator)) return;
-    const ms = navigator.mediaSession;
-    try {
-      if (!msTrackId) {
-        ms.metadata = null;
-        ms.playbackState = 'none';
-        return;
-      }
-      ms.metadata = new window.MediaMetadata({
-        title: msTrackTitle,
-        artist: msArtistName,
-        album: msTrackAlbum || 'Single',
-        // Mesma capa em vários tamanhos declarados — o Android escolhe a
-        // melhor para a notificação, tela de bloqueio e painel rápido.
-        artwork: msTrackCover
-          ? [
-              { src: msTrackCover, sizes: '96x96', type: 'image/webp' },
-              { src: msTrackCover, sizes: '256x256', type: 'image/webp' },
-              { src: msTrackCover, sizes: '512x512', type: 'image/webp' },
-            ]
-          : [],
-      });
-      ms.playbackState = isPlaying ? 'playing' : 'paused';
-    } catch {
-      /* MediaMetadata indisponível neste navegador */
-    }
-  }, [msTrackId, msTrackTitle, msTrackAlbum, msTrackCover, msArtistName, isPlaying]);
-
-  // Posição atual na barra da notificação (o sistema anima o progresso).
-  useEffect(() => {
-    if (!('mediaSession' in navigator) || !msTrackId) return;
-    if (!Number.isFinite(totalSec) || totalSec <= 0) return;
-    try {
-      navigator.mediaSession.setPositionState({
-        duration: totalSec,
-        playbackRate: 1,
-        position: Math.min(Math.max(0, positionSec), totalSec),
-      });
-    } catch {
-      /* valores transitórios durante a troca de faixa */
-    }
-  }, [positionSec, totalSec, msTrackId]);
-
-  // Título da aba reflete a faixa em reprodução (comportamento de players
-  // como o Spotify: tocando → nome da faixa; parado → nome do site).
-  useEffect(() => {
-    const base = `${msArtistName} — Música`;
-    document.title =
-      msTrackId && msTrackTitle
-        ? `${msTrackTitle} · ${msArtistName}`
-        : base;
-  }, [msTrackId, msTrackTitle, msArtistName]);
-
-  // Atalhos de teclado no desktop: Espaço = tocar/pausar, ←/→ = recuar/avançar 5s.
-  // Ignorado enquanto o foco está em campos de formulário ou botões (Espaço
-  // já ativa o botão focado) e quando o player está fechado.
-  const kbRef = useRef(null);
-  kbRef.current = {
-    active: Boolean(playerTrack),
-    toggle: () => setIsPlaying((p) => !p),
-    seek: handleSeek,
-    position: positionSec,
-    total: totalSec,
-  };
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
-      const kb = kbRef.current;
-      if (!kb || !kb.active) return;
-      const t = e.target;
-      const tag = t?.tagName;
-      if (
-        tag === 'INPUT' ||
-        tag === 'TEXTAREA' ||
-        tag === 'SELECT' ||
-        t?.isContentEditable ||
-        t?.getAttribute?.('role') === 'slider' // o slider já trata as setas
-      ) {
-        return;
-      }
-      if (e.code === 'Space') {
-        // Botões e links usam Espaço para ativar — não interfere neles.
-        if (tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY') return;
-        e.preventDefault();
-        kb.toggle();
-      } else if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        kb.seek(Math.min(kb.total - 1, kb.position + 5));
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        kb.seek(Math.max(0, kb.position - 5));
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
 
   const handleToggleMute = () => setMuted((m) => !m);
-
   const handleVolumeChange = (value) => {
-    const safe = Number.isFinite(Number(value)) ? Math.min(1, Math.max(0, Number(value))) : 0;
-    setVolume(safe);
-    if (safe > 0) setMuted(false);
+    const v = Math.min(1, Math.max(0, Number(value) || 0));
+    setVolume(v);
+    if (v > 0) setMuted(false);
   };
 
-  // ---- Autenticação ----
-  // Modo local (API fora do ar): e-mail do administrador — demonstração da
-  // Fase 1, mantida para que o painel continue acessável sem servidor.
+  // Login local de demonstração (só sem API): guarda o e-mail do dono.
   const handleLogin = (email) => {
-    const normalized = String(email || '').trim().toLowerCase();
-    if (normalized !== ADMIN_EMAIL.toLowerCase()) {
-      showToast('Acesso restrito ao e-mail do administrador.', 'error');
+    setLegacyUser({ email: String(email || '').trim().toLowerCase(), name: 'Emerson Mattos', role: 'admin' });
+    setPage('admin');
+  };
+
+  // Login real (Better Auth/Google): confirma a sessão no servidor antes
+  // de navegar — sem sessão confirmada, fica no login com aviso.
+  const handleAuthSuccess = async () => {
+    const me = await refreshMe();
+    if (!me) {
+      showToast('Não foi possível confirmar a sessão. Tente entrar novamente.', 'error');
       return;
     }
-    setLegacyUser({
-      email: normalized,
-      name: normalized.split('@')[0],
-      role: 'admin',
-      since: new Date().toISOString(),
-    });
-    showToast(`Bem-vindo(a), ${normalized.split('@')[0]}!`);
+    setPage(me.role === 'admin' ? 'admin' : 'account');
   };
 
-  // Sessão real (Better Auth, API no ar): /api/me confirma papel e assinatura
-  // no SERVIDOR e leva o usuário à Conta (o Painel aparece se o papel for
-  // 'admin' — e-mail sozinho nunca concede acesso).
-  const handleAuthSuccess = (sessionUser) => {
-    setLegacyUser(null); // limpa a sessão de demonstração antiga, se houver
-    refreshMe().then((me) => {
-      const name = me?.user?.name || String(sessionUser?.email || '').split('@')[0];
-      showToast(`Bem-vindo(a), ${name}!`, 'success');
-      setPage(me?.role === 'admin' ? 'admin' : 'account');
-    });
-  };
-
-  const handleLogout = () => {
-    setRadio(RADIO_IDLE); // assinatura deixa de valer — a rádio encerra junto
-    setPlayingPlaylist(null);
-    setPlaylistPicker(null);
-    setLegacyUser(null);
-    // Invalida refreshes em voo e limpa a sessão já (sem esperar a rede):
-    // um login novo logo em seguida não pode ser apagado pelo finally antigo.
+  const handleLogout = async () => {
     authGenRef.current += 1;
-    setAuthUser(null);
-    favSyncedForRef.current = null;
-    plSyncedForRef.current = null;
     if (apiOn) {
-      // Favoritos/playlists da conta não ficam neste navegador: sem isto,
-      // outra conta entrando aqui herdaria (e sincronizaria) os dados da
-      // anterior. Eles voltam do servidor no próximo login.
-      setFavorites([]);
-      setPlaylists([]);
-      api.signOut().catch(() => {
-        showToast('Sessão encerrada neste navegador; o servidor não confirmou a saída.', 'info');
-      });
+      try { await api.signOut(); } catch { /* sessão já encerrada */ }
     }
-    if (page === 'admin' || page === 'account') setPage('home');
-    showToast('Sessão encerrada.', 'info');
+    setAuthUser(null);
+    setLegacyUser(null);
+    setRentedTrackIds(new Set());
+    favSyncedForRef.current = null;
+    setPage('home');
+    showToast('Você saiu da conta.', 'info');
   };
 
   // ---- Favoritos ----
@@ -1783,7 +1613,12 @@ export default function App() {
   // ---- Navegação ----
   const navigate = useCallback(
     (nextPage) => {
-      if (PAGES.includes(nextPage)) setPage(nextPage);
+      if (!PAGES.includes(nextPage)) return;
+      setPage(nextPage);
+      try {
+        const path = nextPage === 'about' ? '/sobre' : nextPage === 'home' ? '/' : window.location.pathname;
+        if (path !== window.location.pathname) window.history.pushState({}, '', path);
+      } catch { /* sem histórico */ }
     },
     [setPage]
   );
@@ -2122,6 +1957,7 @@ export default function App() {
 
   return (
     <>
+      {audioElement}
       <Layout
         currentPage={effectivePage}
         setCurrentPage={navigate}
@@ -2148,9 +1984,6 @@ export default function App() {
           </p>
         </footer>
       </Layout>
-
-      {/* Elemento de áudio: usado apenas quando a faixa tem MP3 cadastrado */}
-      {audioElement}
 
       {rentTrack && (
         <RentModal

@@ -14,7 +14,7 @@ const cover = (file) => `${R2}/assets/img/${file}`;
 // 433 faixas com áudio, 0 simuladas, 38 capas OK.
 // BUMP obrigatório: sem a nova versão, visitantes com cache antigo não
 // receberiam estas correções (o merge preserva as cópias armazenadas).
-export const CATALOG_VERSION = '2026-12-31-v13';
+export const CATALOG_VERSION = '2027-01-01-v14';
 
 const makeTrack = (id, title, album, order, audioPath, opts = {}) => ({
   id,
@@ -256,7 +256,7 @@ export const INITIAL_TRACKS = [
   makeTrack(95,  'Aventurar',                   'Espelho da Alma', 10, 'espelhodaalma/aventurar.mp3', { duration: 133 }),
   makeTrack(92,  'Afeição (Elly Matthos)',      'Espelho da Alma', 11, 'espelhodaalma/afeicao.mp3', { duration: 192 }),
   makeTrack(104, 'Viva (Elly Matthos)',         'Espelho da Alma', 12, 'espelhodaalma/viva.mp3', { duration: 111 }),
-  makeTrack(100, 'Olhos de Prazer',             'Espelho da Alma', 13, 'mentalidadedeourov5/olhos.mp3', { duration: 126 }),
+  makeTrack(100, 'Olhos de Prazer',             'Espelho da Alma', 13, 'espelhodaalma/olhos-de-prazer.mp3', { duration: 188 }),
   makeTrack(102, 'Só o Amor',                   'Espelho da Alma', 14, 'espelhodaalma/so-o-amor.mp3', { duration: 207 }),
 
   // Prisões Invisíveis
@@ -297,7 +297,7 @@ export const INITIAL_TRACKS = [
   makeTrack(125, 'Vegetar',                     'História Infinita', 7,  'historiainfinita/vegetar.mp3', { duration: 152 }),
   makeTrack(116, 'Debate do Ser',               'História Infinita', 8,  'historiainfinita/debate-do-ser.mp3', { duration: 277 }),
   makeTrack(117, 'Em Três Atos',                'História Infinita', 9,  'historiainfinita/em-tres-atos.mp3', { duration: 242 }),
-  makeTrack(120, 'História Infinita',           'História Infinita', 10, 'tornadodaarte/historia.mp3', { duration: 232 }),
+  makeTrack(120, 'História Infinita',           'História Infinita', 10, 'historiainfinita/historia-infinita.mp3', { duration: 191 }),
   makeTrack(119, 'Fortaleza',                   'História Infinita', 11, 'historiainfinita/fortaleza.mp3', { duration: 193 }),
 
   // Íntima Relação
@@ -411,7 +411,7 @@ export const INITIAL_TRACKS = [
   makeTrack(105, 'Conclusão',                   'Eu Comigo', 3, 'eucomigo/conclusao.mp3', { duration: 158 }),
   makeTrack(106, 'Crack! Shhh!',                'Eu Comigo', 4, 'eucomigo/crack-shhh.mp3', { duration: 117 }),
   makeTrack(114, 'Ímpar',                       'Eu Comigo', 5, 'eucomigo/impar.mp3', { duration: 231 }),
-  makeTrack(108, 'Instante do Momento',         'Eu Comigo', 6, 'mentalidadedeourov5/momento.mp3', { duration: 135 }),
+  makeTrack(108, 'Instante do Momento',         'Eu Comigo', 6, 'eucomigo/instante-do-momento.mp3', { duration: 194 }),
   makeTrack(109, 'Molhada de Céu',              'Eu Comigo', 7, 'eucomigo/molhada-de-ceu.mp3', { duration: 183 }),
   makeTrack(110, 'O Ciclo',                     'Eu Comigo', 8, 'eucomigo/o-ciclo.mp3', { duration: 182 }),
   makeTrack(112, 'O Que Sou?',                  'Eu Comigo', 9, 'eucomigo/o-que-sou.mp3', { duration: 127 }),
@@ -589,16 +589,16 @@ export const INITIAL_TRACKS = [
   makeTrack(524, 'Normal',                               'The Best Of Joseph Matthos', 25, 'mentalidadedeourothebest/normal-tb.mp3', { duration: 217 }),
 
   // Geração de Vidro
-  makeTrack(525, 'Amor Frio',                            'Geração de Vidro', 1, 'geracaodevidro/amor-frio.mp3', { duration: 183 }),
-  makeTrack(526, 'Entretenimento?',                      'Geração de Vidro', 2, 'geracaodevidro/entretenimento.mp3', { duration: 264 }),
-  makeTrack(527, 'Feridas Que Ferem',                    'Geração de Vidro', 3, 'geracaodevidro/feridas-que-ferem.mp3', { duration: 281 }),
-  makeTrack(528, 'Geração de Vidro',                     'Geração de Vidro', 4, 'geracaodevidro/geracao-de-vidro.mp3', { duration: 187 }),
-  makeTrack(529, 'Insignificante',                       'Geração de Vidro', 5, 'geracaodevidro/insignificante.mp3', { duration: 212 }),
-  makeTrack(530, 'Mentes em Silêncio',                   'Geração de Vidro', 6, 'geracaodevidro/mentes-em-silencio.mp3', { duration: 194 }),
-  makeTrack(531, 'Protagonista?',                        'Geração de Vidro', 7, 'geracaodevidro/protagonista.mp3', { duration: 236 }),
-  makeTrack(532, 'Rei na Barriga',                       'Geração de Vidro', 8, 'geracaodevidro/rei-na-barriga.mp3', { duration: 266 }),
-  makeTrack(533, 'Validação Fútil', 'Geração de Vidro', 9, 'geracaodevidro/validacao-futil.mp3', { duration: 271 }),
-  makeTrack(534, 'Viver de Aparências',                  'Geração de Vidro', 10, 'geracaodevidro/viver-de-aparencias.mp3', { duration: 191 }),
+  makeTrack(525, 'Amor Frio',                            'Geração de Vidro', 1, 'geracaodevidro/amor-frio.mp3', { duration: 316 }),
+  makeTrack(526, 'Entretenimento?',                      'Geração de Vidro', 2, 'geracaodevidro/entretenimento.mp3', { duration: 166 }),
+  makeTrack(527, 'Feridas Que Ferem',                    'Geração de Vidro', 3, 'geracaodevidro/feridas-que-ferem.mp3', { duration: 243 }),
+  makeTrack(528, 'Geração de Vidro',                     'Geração de Vidro', 4, 'geracaodevidro/geracao-de-vidro.mp3', { duration: 264 }),
+  makeTrack(529, 'Insignificante',                       'Geração de Vidro', 5, 'geracaodevidro/insignificante.mp3', { duration: 224 }),
+  makeTrack(530, 'Mentes em Silêncio',                   'Geração de Vidro', 6, 'geracaodevidro/mentes-em-silencio.mp3', { duration: 203 }),
+  makeTrack(531, 'Protagonista?',                        'Geração de Vidro', 7, 'geracaodevidro/protagonista.mp3', { duration: 200 }),
+  makeTrack(532, 'Rei na Barriga',                       'Geração de Vidro', 8, 'geracaodevidro/rei-na-barriga.mp3', { duration: 184 }),
+  makeTrack(533, 'Validação Fútil', 'Geração de Vidro', 9, 'geracaodevidro/validacao-futil.mp3', { duration: 280 }),
+  makeTrack(534, 'Viver de Aparências',                  'Geração de Vidro', 10, 'geracaodevidro/viver-de-aparencias.mp3', { duration: 163 }),
   // The Best Of Joseph Matthos Vol. 2
   makeTrack(535, 'A Lógica da Consciência', 'The Best Of Joseph Matthos Vol. 2', 1, 'alogicadaconsciencia/a-logica-da-consciencia.mp3', { duration: 140 }),
   makeTrack(536, 'Cadê a Razão?', 'The Best Of Joseph Matthos Vol. 2', 2, 'alogicadaconsciencia/cade-a-razao.mp3', { duration: 212 }),
@@ -631,7 +631,7 @@ export const INITIAL_TRACKS = [
 // RELACIONAMENTO FAIXA → ÁLBUM POR IDENTIFICADOR
 // `albumId` é a chave do relacionamento (estável em renomeações); o campo
 // `album` (texto) permanece apenas para exibição. Anexado programaticamente
-// a partir do título — a importação ESM garante as 433 faixas mapeadas.
+// a partir do título — a importação ESM garante as 468 faixas mapeadas.
 // ------------------------------------------------------------
 const albumIdByTitle = new Map(INITIAL_ALBUMS.map((a) => [a.title, a.id]));
 INITIAL_TRACKS.forEach((t) => {

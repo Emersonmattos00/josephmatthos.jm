@@ -13,7 +13,7 @@ export default function AboutPage({ onNavigate, isAdmin }) {
   }, [banner]);
 
   return (
-    <main className="px-4 sm:px-6 lg:px-8 py-10 max-w-3xl mx-auto">
+    <div className="px-4 sm:px-6 lg:px-8 py-10 max-w-3xl mx-auto">
       <div className="mb-8">
         <img
           src={banner}
@@ -147,6 +147,6 @@ export default function AboutPage({ onNavigate, isAdmin }) {
           <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" /> Voltar ao início
         </button>
       </footer>
-    </main>
+    </div>
   );
 }

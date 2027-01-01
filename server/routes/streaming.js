@@ -90,7 +90,7 @@ router.get('/:trackId', async (req, res, next) => {
     if (!fullAccess) {
       // Prévia autorizada é o único caminho do visitante/usuário sem direito
       if (previewKey) {
-        const url = await presignedMediaUrl(previewKey, 60);
+        const url = await presignedMediaUrl(previewKey, 300);
         res.setHeader('Cache-Control', 'no-store');
         return res.redirect(302, url);
       }
@@ -107,7 +107,7 @@ router.get('/:trackId', async (req, res, next) => {
       return res.status(404).json({ error: 'Faixa ainda sem arquivo de áudio.', code: 'NO_AUDIO' });
     }
 
-    const url = await presignedMediaUrl(audioKey, 60);
+    const url = await presignedMediaUrl(audioKey, 300);
     res.setHeader('Cache-Control', 'no-store');
     return res.redirect(302, url);
   } catch (err) {

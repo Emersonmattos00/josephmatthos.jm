@@ -18,7 +18,7 @@ const PLANS = [
     period: 'por mês',
     features: [
       'Todas as músicas completas, sem limite',
-      'Rádio Joseph Matthos com as 443 faixas',
+      'Rádio Joseph Matthos com as 468 faixas',
       'Favoritos e playlists sincronizados',
     ],
   },

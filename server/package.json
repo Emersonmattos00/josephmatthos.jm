@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "main": "index.js",
-  "description": "API do JM Music — autenticação (Better Auth), catálogo, streaming com URL assinada do R2, assinaturas e aluguéis (Neon PostgreSQL).",
+  "description": "API do JM Music \u2014 autentica\u00e7\u00e3o (Better Auth), cat\u00e1logo, streaming com URL assinada do R2, assinaturas e alugu\u00e9is (Neon PostgreSQL).",
   "scripts": {
     "start": "node index.js",
     "dev": "node --watch index.js"
@@ -15,7 +15,8 @@
     "better-auth": "^1.7.0",
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
-    "pg": "^8.13.1"
+    "pg": "^8.13.1",
+    "multer": "^2.5.0"
   },
   "engines": {
     "node": ">=18"

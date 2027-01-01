@@ -99,7 +99,10 @@ export async function createCheckout({ kind, userId, plan, tier, trackId, albumI
         failure: `${SITE_URL}/?pagamento=recusado`,
       },
       auto_return: 'approved',
+      expires: true,
+      expiration_date_to: new Date(Date.now() + 24 * 3600_000).toISOString(),
     }),
+    signal: AbortSignal.timeout(8000),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok || !data.init_point) {
@@ -123,6 +126,7 @@ export async function fetchMercadoPagoPayment(paymentId) {
   if (!token) return null;
   const res = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(paymentId)}`, {
     headers: { Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(8000),
   });
   if (!res.ok) return null;
   return res.json();
@@ -179,7 +183,7 @@ export async function applyConfirmedPayment(query, tx, payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
     throw invalid('Payload inválido.');
   }
-  const { kind, userId, plan, tier, trackId, albumId, paymentRef } = payload;
+  const { kind, userId, plan, tier, trackId, albumId, productId, paymentRef } = payload;
   if (typeof userId !== 'string' || !userId || userId.length > 128) {
     throw invalid('userId inválido.');
   }
@@ -256,6 +260,24 @@ export async function applyConfirmedPayment(query, tx, payload) {
         first ??= rows[0];
       }
       return { ...first, tracks: trackRows.length };
+    });
+  }
+
+  if (kind === 'store') {
+    const product = STORE_PRODUCTS[productId];
+    if (!product) throw invalid('Produto inválido.');
+    return tx(async (client) => {
+      await lockPayment(client, ref, userId);
+      const { rows: existing } = await client.query(
+        'SELECT id, status, total_cents FROM orders WHERE payment_ref = $1', [ref]);
+      if (existing[0]) return { ...existing[0], duplicate: true };
+      await assertUser(client, userId);
+      const { rows } = await client.query(
+        `INSERT INTO orders (user_id, status, total_cents, payment_ref)
+         VALUES ($1, 'paid', $2, $3) RETURNING id, status, total_cents`,
+        [userId, Math.round(product.price * 100), ref]
+      );
+      return { ...rows[0], product: product.name };
     });
   }
 

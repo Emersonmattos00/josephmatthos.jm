@@ -27,15 +27,14 @@ const sslOption = (url) => {
 const poolOptions = (url) => ({
   connectionString: url,
   ssl: sslOption(url),
-  max: 10,
+  max: 5,
   connectionTimeoutMillis: 10_000,
   idleTimeoutMillis: 30_000,
   query_timeout: 30_000,
 });
 
-export const pool = poolerUrl
-  ? new pg.Pool(poolOptions(poolerUrl))
-  : null;
+export const pool = poolerUrl ? new pg.Pool(poolOptions(poolerUrl)) : null;
+if (pool) pool.on('error', (err) => console.error('[db] erro em cliente ocioso:', err.message));
 
 // Pool administrativo só é separado quando DIRECT_URL é distinta do pooler.
 export const adminPool =

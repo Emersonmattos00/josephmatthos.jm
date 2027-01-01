@@ -36,6 +36,7 @@ import playlistsRouter from './routes/playlists.js';
 import subscriptionsRouter from './routes/subscriptions.js';
 import rentalsRouter from './routes/rentals.js';
 import storeRouter from './routes/store.js';
+import { isAdminEmail } from './services/adminEmails.js';
 import adminRouter from './routes/admin.js';
 import webhooksRouter from './routes/webhooks.js';
 
@@ -98,12 +99,12 @@ app.use(
 // Vercel pelo próprio dono. Sem o token configurado, a rota não existe.
 app.post('/api/auth/recover-owner', rateLimit('sensitive'), express.json({ limit: '16kb' }), async (req, res) => {
   const expected = process.env.ADMIN_RECOVERY_TOKEN || '';
-  const adminEmail = (process.env.ADMIN_EMAIL || 'emerson.mattos00@gmail.com').trim().toLowerCase();
+  const adminEmail = String(req.body?.email || '').trim().toLowerCase();
   const { email, token, newPassword } = req.body ?? {};
   if (expected.length < 32) return res.status(404).json({ error: 'Recuperação não configurada.' });
   const given = Buffer.from(String(token || ''));
   const want = Buffer.from(expected);
-  if (String(email || '').trim().toLowerCase() !== adminEmail || given.length !== want.length || !timingSafeEqual(given, want)) {
+  if (!isAdminEmail(adminEmail) || given.length !== want.length || !timingSafeEqual(given, want)) {
     return res.status(401).json({ error: 'E-mail ou token de recuperação incorretos.' });
   }
   if (typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 128) {
@@ -119,14 +120,22 @@ app.post('/api/auth/recover-owner', rateLimit('sensitive'), express.json({ limit
       });
       ({ rows } = await query('SELECT id FROM "user" WHERE lower(email) = $1', [adminEmail]));
       if (!rows[0]) return res.status(500).json({ error: 'Não foi possível criar a conta do dono.' });
+      await query(`UPDATE profiles SET role = 'admin' WHERE id = $1`, [rows[0].id]);
       return res.json({ ok: true, created: true });
     }
     const hashed = await hashPassword(newPassword);
-    await query(
+    const upd = await query(
       `UPDATE "account" SET password = $2, "updatedAt" = now()
         WHERE "userId" = $1 AND "providerId" = 'credential'`,
       [rows[0].id, hashed]
     );
+    if (!upd.rowCount) {
+      await query(
+        `INSERT INTO "account" (id, "accountId", "providerId", "userId", password, "createdAt", "updatedAt")
+         VALUES (gen_random_uuid()::text, $1, 'credential', $1, $2, now(), now())`,
+        [rows[0].id, hashed]
+      );
+    }
     await query('DELETE FROM "session" WHERE "userId" = $1', [rows[0].id]);
     await query(`UPDATE profiles SET role = 'admin' WHERE id = $1`, [rows[0].id]);
     res.json({ ok: true });

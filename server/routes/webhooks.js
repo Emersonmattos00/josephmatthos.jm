@@ -63,7 +63,18 @@ router.post('/mercadopago', async (req, res) => {
     }
     const payment = await fetchMercadoPagoPayment(paymentId);
     if (!payment) return res.status(502).json({ error: 'Pagamento não conferido.' });
+    if (['refunded', 'charged_back'].includes(payment.status)) {
+      const ref0 = `mp:${payment.id}`;
+      await query(`UPDATE rentals SET status = 'expired' WHERE payment_ref = $1`, [ref0]);
+      await query(`UPDATE subscriptions SET status = 'expired' WHERE payment_ref = $1`, [ref0]);
+      await query(`UPDATE orders SET status = 'cancelled' WHERE payment_ref = $1`, [ref0]);
+      return res.json({ ok: true, status: payment.status });
+    }
     if (payment.status !== 'approved') return res.json({ ok: true, status: payment.status });
+    if (payment.currency_id && payment.currency_id !== 'BRL') {
+      console.error('[webhook-mp] moeda divergente:', payment.currency_id);
+      return res.json({ ok: true, ignored: true });
+    }
 
     let ref;
     try {

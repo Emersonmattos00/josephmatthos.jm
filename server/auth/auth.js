@@ -13,6 +13,7 @@
 
 import { betterAuth } from 'better-auth';
 import { pool } from '../db/neon.js';
+import { ADMIN_EMAILS, isAdminEmail } from '../services/adminEmails.js';
 
 // Origens confiáveis para o navegador (Fase 3 — front em :3000 falando com a
 // API via proxy de mesma origem). O Better Auth valida o cabeçalho Origin em
@@ -41,9 +42,8 @@ if (process.env.NODE_ENV === 'production' && !process.env.BETTER_AUTH_URL) {
 
 // Dono do site: conta criada com este e-mail nasce admin (e é promovida
 // no login se já existia como listener). Configurável por ADMIN_EMAIL.
-const ADMIN_EMAILS = new Set((process.env.ADMIN_EMAIL || 'emerson.mattos00@gmail.com,emerson.mattos01@gmail.com,emerson.mattos012@gmail.com,emerson.mattos073@gmail.com').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean));
-const ADMIN_EMAIL = [...ADMIN_EMAILS][0];
-const roleFor = (email) => (ADMIN_EMAILS.has(String(email || '').trim().toLowerCase()) ? 'admin' : 'listener');
+const roleFor = (user) =>
+  isAdminEmail(user?.email) && user?.emailVerified ? 'admin' : 'listener';
 
 // Em produção na Vercel, a URL pública é conhecida mesmo sem BETTER_AUTH_URL.
 const validUrl = (v) => {
@@ -109,9 +109,10 @@ export const auth = betterAuth({
         after: async (session) => {
           // Conta do dono criada antes desta regra: promove no login.
           await pool.query(
-            `UPDATE profiles SET role = 'admin'
-              WHERE id = $1 AND lower(email) = $2 AND role <> 'admin'`,
-            [session.userId, ADMIN_EMAIL]
+            `UPDATE profiles p SET role = 'admin' FROM "user" u
+              WHERE p.id = $1 AND u.id = p.id AND u."emailVerified" = TRUE
+                AND lower(p.email) = ANY($2::text[]) AND p.role <> 'admin'`,
+            [session.userId, [...ADMIN_EMAILS]]
           );
         },
       },
@@ -129,7 +130,7 @@ export const auth = betterAuth({
                SET email = EXCLUDED.email,
                    display_name = COALESCE(EXCLUDED.display_name, profiles.display_name),
                    role = CASE WHEN EXCLUDED.role = 'admin' THEN 'admin' ELSE profiles.role END`,
-            [user.id, user.email, user.name ?? null, roleFor(user.email)]
+            [user.id, user.email, user.name ?? null, roleFor(user)]
           );
         },
       },
