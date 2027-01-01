@@ -1665,6 +1665,7 @@ export default function App() {
       preload="none"
       onTimeUpdate={(e) => {
         const t = e.target.currentTime;
+        if (isPlaying && e.target.duration && e.target.duration - t < 0.35 && !previewOnly) { handleEnded(); return; }
         if (previewOnly && t >= PREVIEW_SECONDS) {
           e.target.pause();
           e.target.currentTime = PREVIEW_SECONDS;
