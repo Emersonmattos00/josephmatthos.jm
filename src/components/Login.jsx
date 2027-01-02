@@ -11,9 +11,9 @@ const ADMIN_EMAIL = 'emerson.mattos00@gmail.com';
  * 2) se ausente, tenta a cópia no Cloudflare R2;
  * 3) se ambas falharem, o gradiente azul/roxo do container permanece.
  */
-const THEME_IMAGE_LOCAL = '/tema.webp';
+const THEME_IMAGE_LOCAL = '/avatar.webp';
 const THEME_IMAGE_REMOTE =
-  'https://pub-9eaf26fd8c784a62bae2457a45edc7d2.r2.dev/assets/img/tema.webp';
+  'https://pub-9eaf26fd8c784a62bae2457a45edc7d2.r2.dev/assets/img/odespertar.webp';
 
 /** Mensagens de erro do Better Auth em PT-BR (o servidor responde em inglês). */
 function friendlyAuthError(err, mode) {

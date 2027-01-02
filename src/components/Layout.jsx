@@ -206,18 +206,6 @@ export default function Layout({
 
   return (
     <div className="min-h-screen flex bg-[#09090b] text-white relative">
-      {/* Marca d'água global ocupando a tela toda */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[60]"
-        style={{
-          backgroundImage: `url("${WATERMARK_URL}")`,
-          backgroundRepeat: 'no-repeat',
-          backgroundPosition: 'center',
-          backgroundSize: 'cover',
-          opacity: 0.07,
-        }}
-      />
 
       {/* Barra superior (somente mobile) */}
       <header className="lg:hidden fixed top-0 inset-x-0 z-40 h-14 bg-[#111114]/95 backdrop-blur border-b border-[#1f1f24] flex items-center justify-between px-4">
