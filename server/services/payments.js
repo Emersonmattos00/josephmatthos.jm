@@ -272,11 +272,21 @@ export async function applyConfirmedPayment(query, tx, payload) {
         'SELECT id, status, total_cents FROM orders WHERE payment_ref = $1', [ref]);
       if (existing[0]) return { ...existing[0], duplicate: true };
       await assertUser(client, userId);
-      const { rows } = await client.query(
-        `INSERT INTO orders (user_id, status, total_cents, payment_ref)
-         VALUES ($1, 'paid', $2, $3) RETURNING id, status, total_cents`,
-        [userId, Math.round(product.price * 100), ref]
-      );
+      let rows;
+      try {
+        ({ rows } = await client.query(
+          `INSERT INTO orders (user_id, status, total_cents, payment_ref, product_id_text, product_name)
+           VALUES ($1, 'paid', $2, $3, $4, $5) RETURNING id, status, total_cents`,
+          [userId, Math.round(product.price * 100), ref, String(productId), product.name]
+        ));
+      } catch (e) {
+        if (e.code !== '42703') throw e; // migração 009 ainda não rodada
+        ({ rows } = await client.query(
+          `INSERT INTO orders (user_id, status, total_cents, payment_ref)
+           VALUES ($1, 'paid', $2, $3) RETURNING id, status, total_cents`,
+          [userId, Math.round(product.price * 100), ref]
+        ));
+      }
       return { ...rows[0], product: product.name };
     });
   }
@@ -319,3 +329,13 @@ async function assertUser(client, userId) {
 
 // Mapa local para o applyConfirmedPayment (fonte única: rentalPlans.js)
 export const RENTAL_HOURS = Object.fromEntries(RENTAL_TIERS.map((t) => [t.id, t.hours]));
+
+export async function logPaymentEvent(query, event) {
+  try {
+    await query(
+      `INSERT INTO payment_events (provider, payment_ref, event_type, amount_cents, detail)
+       VALUES ($1,$2,$3,$4,$5)`,
+      [event.provider||'mercadopago', event.paymentRef||null, event.type, event.amountCents??null, JSON.stringify(event.detail||{})]
+    );
+  } catch { /* migração 009 pendente: log é best-effort */ }
+}

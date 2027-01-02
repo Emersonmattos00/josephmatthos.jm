@@ -1,20 +1,20 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Layout from './components/Layout';
 import Login from './components/Login';
 import Home from './components/Home';
-import TracksPage from './components/TracksPage';
-import AlbumsPage from './components/AlbumsPage';
-import FavoritesPage from './components/FavoritesPage';
-import StorePage from './components/StorePage';
-import AccountPage from './components/AccountPage';
-import AdminPanel from './components/AdminPanel';
-import RadioPage from './components/RadioPage';
-import PlaylistsPage from './components/PlaylistsPage';
+const TracksPage = lazy(() => import('./components/TracksPage'));
+const AlbumsPage = lazy(() => import('./components/AlbumsPage'));
+const FavoritesPage = lazy(() => import('./components/FavoritesPage'));
+const StorePage = lazy(() => import('./components/StorePage'));
+const AccountPage = lazy(() => import('./components/AccountPage'));
+const AdminPanel = lazy(() => import('./components/AdminPanel'));
+const RadioPage = lazy(() => import('./components/RadioPage'));
+const PlaylistsPage = lazy(() => import('./components/PlaylistsPage'));
 import PlaylistPicker from './components/PlaylistPicker';
 import RentModal from './components/RentModal';
-import SubscribePage from './components/SubscribePage';
-import LegalPage from './components/LegalPage';
-import AboutPage from './components/AboutPage';
+const SubscribePage = lazy(() => import('./components/SubscribePage'));
+const LegalPage = lazy(() => import('./components/LegalPage'));
+const AboutPage = lazy(() => import('./components/AboutPage'));
 import PlayerBar from './components/PlayerBar';
 import Toast from './components/Toast';
 import { useLocalStorage } from './hooks/useLocalStorage';
@@ -28,6 +28,7 @@ import {
   CATALOG_VERSION,
 } from './data/mockData';
 
+export const albumSlug = (t) => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const PAGES = ['home', 'tracks', 'albums', 'radio', 'favorites', 'playlists', 'store', 'subscribe', 'about', 'terms', 'privacy', 'account', 'login', 'admin'];
 
 // ---- Sanitização do estado persistido ----
@@ -191,8 +192,18 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (window.location.pathname === '/sobre') setPage('about');
-    const onPop = () => { if (window.location.pathname === '/sobre') setPage('about'); };
+    const applyUrl = () => {
+      if (window.location.pathname === '/sobre') { setPage('about'); return; }
+      const m = window.location.pathname.match(/^\/album\/([^/]+)/);
+      const q = new URLSearchParams(window.location.search).get('album');
+      const slug = m ? decodeURIComponent(m[1]) : q;
+      if (slug) {
+        const found = INITIAL_ALBUMS.find((a) => albumSlug(a.title) === slug || String(a.id) === slug);
+        if (found) { setSelectedAlbumId(found.id); setPage('albums'); }
+      }
+    };
+    applyUrl();
+    const onPop = applyUrl;
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1765,6 +1776,8 @@ export default function App() {
   const openAlbum = (albumId) => {
     setSelectedAlbumId(albumId);
     navigate('albums');
+    const alb = albums.find((a) => a.id === albumId);
+    if (alb) { try { window.history.pushState({}, '', `/album/${albumSlug(alb.title)}`); document.title = `${alb.title} — Joseph Matthos`; } catch {} }
   };
 
   const safePage = PAGES.includes(page) ? page : 'home';
@@ -1950,8 +1963,8 @@ export default function App() {
             isPlaying={isPlaying}
             onTogglePlay={() => setIsPlaying((p) => !p)}
             selectedAlbumId={selectedAlbumId}
-            onOpenAlbum={setSelectedAlbumId}
-            onCloseAlbum={() => setSelectedAlbumId(null)}
+            onOpenAlbum={openAlbum}
+            onCloseAlbum={() => { setSelectedAlbumId(null); try { window.history.pushState({}, '', '/'); } catch {} }}
           />
         );
       case 'radio':
@@ -2107,7 +2120,7 @@ export default function App() {
         hasPlayer={Boolean(playerTrack)}
         currentTrackTitle={currentTrack?.title || ''}
       >
-        {renderPage()}
+        <Suspense fallback={<div className="p-8 text-zinc-400 text-sm">Carregando…</div>}>{renderPage()}</Suspense>
         <footer className="px-4 sm:px-6 lg:px-8 py-6 text-[11px] text-zinc-500 max-w-6xl mx-auto">
           <p>{siteConfig.footerText}</p>
           <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">

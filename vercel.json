@@ -7,6 +7,10 @@
     {
       "source": "/sobre",
       "destination": "/index.html"
+    },
+    {
+      "source": "/album/(.*)",
+      "destination": "/index.html"
     }
   ]
 }

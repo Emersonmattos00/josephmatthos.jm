@@ -10,7 +10,7 @@
 // ----------------------------------------------------------------------------
 
 import { Router } from 'express';
-import { verifyWebhookSignature, applyConfirmedPayment, fetchMercadoPagoPayment, verifyMercadoPagoSignature, checkoutPrice } from '../services/payments.js';
+import { verifyWebhookSignature, applyConfirmedPayment, fetchMercadoPagoPayment, verifyMercadoPagoSignature, checkoutPrice, logPaymentEvent } from '../services/payments.js';
 import { query, tx } from '../db/neon.js';
 
 const router = Router();
@@ -63,7 +63,13 @@ router.post('/mercadopago', async (req, res) => {
     }
     const payment = await fetchMercadoPagoPayment(paymentId);
     if (!payment) return res.status(502).json({ error: 'Pagamento não conferido.' });
-    if (['refunded', 'charged_back'].includes(payment.status)) {
+    const refundedAmt = Number(payment.transaction_amount_refunded || 0);
+    const totalAmt = Number(payment.transaction_amount || 0);
+    if (payment.status === 'approved' && refundedAmt > 0 && refundedAmt < totalAmt) {
+      await logPaymentEvent(query, { paymentRef: `mp:${payment.id}`, type: 'partial_refund', amountCents: Math.round(refundedAmt*100), detail: { total: totalAmt } });
+      return res.json({ ok: true, status: 'partial_refund', refunded: refundedAmt });
+    }
+    if (['refunded', 'charged_back'].includes(payment.status) || (totalAmt > 0 && refundedAmt >= totalAmt)) {
       const ref0 = `mp:${payment.id}`;
       await query(`UPDATE rentals SET status = 'expired' WHERE payment_ref = $1`, [ref0]);
       await query(`UPDATE subscriptions SET status = 'expired' WHERE payment_ref = $1`, [ref0]);
@@ -85,7 +91,8 @@ router.post('/mercadopago', async (req, res) => {
     const expected = checkoutPrice(ref);
     if (!expected || Math.abs(Number(payment.transaction_amount) - expected) > 0.01) {
       console.error('[webhook-mp] valor divergente:', payment.transaction_amount, 'esperado', expected);
-      return res.json({ ok: true, ignored: true });
+      await logPaymentEvent(query, { paymentRef: `mp:${payment.id}`, type: 'amount_mismatch', amountCents: Math.round(Number(payment.transaction_amount||0)*100), detail: { expected } });
+      return res.json({ ok: true, ignored: true, reason: 'amount_mismatch' });
     }
     const result = await applyConfirmedPayment(query, tx, {
       ...ref,

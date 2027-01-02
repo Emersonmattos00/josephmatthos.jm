@@ -92,6 +92,7 @@ export default function AlbumsPage({
             {firstTrack && onRent && (
               <button type="button" onClick={() => onRent(firstTrack, 'album')} className="mt-4 ml-2 inline-flex items-center gap-2 bg-[#2a2a31] hover:bg-[#3a3a44] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition">Alugar álbum</button>
             )}
+            <button type="button" onClick={async () => { const slug = album.title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); const url = `${window.location.origin}/album/${slug}`; try { if (navigator.share) await navigator.share({ title: album.title, url }); else await navigator.clipboard.writeText(url); } catch {} }} className="mt-4 ml-2 inline-flex items-center gap-2 bg-[#2a2a31] hover:bg-[#3a3a44] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition">Compartilhar</button>
           </div>
         </section>
 

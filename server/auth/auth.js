@@ -120,6 +120,14 @@ export const auth = betterAuth({
     },
     user: {
       create: {
+        before: async (user, context) => {
+          const path = context?.path || '';
+          const isCredentialSignup = path.includes('sign-up');
+          if (isCredentialSignup && isAdminEmail(user?.email) && context?.headers?.get?.('x-owner-recovery') !== '1') {
+            throw new Error('Cadastro por senha bloqueado para e-mails administrativos. Use Continuar com Google.');
+          }
+          return { data: user };
+        },
         after: async (user) => {
           // Perfil de negócio 1:1 com o usuário (id TEXT = "user".id).
           // Se falhar, o erro SOBE: cadastro sem perfil quebraria favoritos/

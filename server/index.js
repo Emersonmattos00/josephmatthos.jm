@@ -116,7 +116,7 @@ app.post('/api/auth/recover-owner', rateLimit('sensitive'), express.json({ limit
       // Conta ainda não existe no banco: cria já com a nova senha e papel
       // admin (hook de cadastro promove o ADMIN_EMAIL).
       await auth.api.signUpEmail({
-        body: { name: 'Emerson Mattos', email: adminEmail, password: newPassword },
+        body: { name: 'Emerson Mattos', email: adminEmail, password: newPassword }, headers: new Headers({ 'x-owner-recovery': '1' }),
       });
       ({ rows } = await query('SELECT id FROM "user" WHERE lower(email) = $1', [adminEmail]));
       if (!rows[0]) return res.status(500).json({ error: 'Não foi possível criar a conta do dono.' });
