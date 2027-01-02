@@ -61,8 +61,8 @@ await check('GET /api/albums/:slug inexistente → 404', '/api/albums/nao-existe
 if (albums?.albums?.[0]?.slug) {
   await check('GET /api/albums/:slug', `/api/albums/${albums.albums[0].slug}`, { expect: 200 });
 }
-await check('GET /api/subscriptions/plans (4 planos)', '/api/subscriptions/plans', {
-  expect: 200, validate: (p) => p?.plans?.length === 4,
+await check('GET /api/subscriptions/plans (2 planos)', '/api/subscriptions/plans', {
+  expect: 200, validate: (p) => p?.plans?.length === 2,
 });
 await check('GET /api/rentals/tiers (6 níveis)', '/api/rentals/tiers', {
   expect: 200, validate: (p) => p?.tiers?.length === 6,

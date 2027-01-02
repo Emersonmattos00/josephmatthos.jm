@@ -75,7 +75,7 @@ export default function SubscribePage({ isPremium, hasSubscription = false, isLo
             key={plan.id}
             className={`relative rounded-2xl border p-5 flex flex-col ${
               plan.id === 'annual'
-                ? 'border-green-500 bg-[#1a1033]'
+                ? 'border-green-500 bg-[#0d2b18]'
                 : 'border-[#26262e] bg-[#121215]'
             }`}
           >

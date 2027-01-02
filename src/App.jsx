@@ -637,7 +637,9 @@ export default function App() {
       return;
     }
     const pq = playlistQueueRef.current;
-    const queue = pq ? pq.tracks : playableQueue;
+    const cur = playableQueue.find((t) => t.id === currentTrackId);
+    const albumQ = cur ? playableQueue.filter((t) => t.album === cur.album) : [];
+    const queue = pq ? pq.tracks : albumQ.length ? albumQ : playableQueue;
     if (!queue.length) return;
     const idx = queue.findIndex((t) => t.id === currentTrackId);
     if (idx <= 0) playTrackById(queue[queue.length - 1].id);
@@ -999,7 +1001,7 @@ export default function App() {
             }]
           : [],
       });
-      navigator.mediaSession.playbackState = 'playing';
+      navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
       try { navigator.mediaSession.setPositionState({ duration: Math.max(1, totalSec || 1), playbackRate: 1, position: Math.min(positionSec || 0, Math.max(1, totalSec || 1)) }); } catch {}
       navigator.mediaSession.setActionHandler('play', () => { setIsPlaying(true); audioRef.current?.play?.().catch(()=>{}); });
       navigator.mediaSession.setActionHandler('pause', () => { setIsPlaying(false); audioRef.current?.pause?.(); });
@@ -1406,7 +1408,7 @@ export default function App() {
           const union = localMatch
             ? Array.from(new Set([...serverIds, ...(localMatch.trackIds || [])]))
             : serverIds;
-          merged.push({ id: sp.id, name: sp.name, trackIds: union });
+          merged.push({ id: sp.id, name: sp.name, trackIds: union, cover: localMatch?.cover });
           if (localMatch) {
             const onlyLocal = (localMatch.trackIds || []).filter((id) => !serverIds.includes(id));
             for (const id of onlyLocal) {
@@ -1845,8 +1847,8 @@ export default function App() {
           onAuthSuccess={handleAuthSuccess}
           onSkip={() => setPage('home')}
           artistName={siteConfig.artistName}
-          apiReady
-          apiChecking={false}
+          apiReady={apiOn}
+          apiChecking={apiStatus === 'checking'}
         />
         <Toast toast={toast} playerActive={false} />
       </>

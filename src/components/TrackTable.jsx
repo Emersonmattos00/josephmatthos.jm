@@ -117,7 +117,7 @@ export default function TrackTable({
                 <tr
                   key={track.id}
                   className={`transition group ${
-                    isCurrent ? 'bg-[#1c1230]' : 'hover:bg-[#18181d]'
+                    isCurrent ? 'bg-[#0d2b18]' : 'hover:bg-[#18181d]'
                   }`}
                 >
                   <td className="py-3 px-4">

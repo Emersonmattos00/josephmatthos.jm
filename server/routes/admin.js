@@ -41,7 +41,7 @@ router.post('/sync-audio-keys', async (req, res, next) => {
         order: Number(t?.order) || 0,
         duration: Number(t?.durationSeconds) || 0,
       }))
-      .filter((t) => t.id && t.key && t.key.length <= 500 && !t.key.includes('..') && !t.key.startsWith('/') && t.title && t.album);
+      .filter((t) => t.id && t.key && t.key.length <= 500 && isSafeObjectKey(t.key) && t.title && t.album);
     if (!rows.length) return res.json({ ok: true, updated: 0 });
     // Álbum novo no catálogo (ex.: coletânea) ainda não existe no banco:
     // cria antes, senão o JOIN descarta as faixas dele.
