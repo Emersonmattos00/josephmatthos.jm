@@ -49,7 +49,7 @@ export default function RentModal({ track, album, onClose, onConfirm, busy, init
           <div>
             <h2 className="text-base font-bold text-white">Alugar</h2>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Ouça a música completa pelo período escolhido, sem assinatura.
+              {scope === 'album' ? 'Ouça o álbum completo pelo período escolhido, sem assinatura.' : 'Ouça a música completa pelo período escolhido, sem assinatura.'}
             </p>
           </div>
           <button
