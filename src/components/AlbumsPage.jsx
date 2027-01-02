@@ -84,13 +84,13 @@ export default function AlbumsPage({
                 type="button"
                 onClick={() => onPlayTrack(firstTrack)}
                 aria-label={`Tocar álbum ${album.title}`}
-                className="mt-4 inline-flex items-center gap-2 bg-[#1db954] hover:bg-[#1ed760] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition"
+                className="mt-4 inline-flex items-center justify-center w-12 h-12 bg-[#1db954] hover:bg-[#1ed760] hover:scale-105 text-black rounded-full transition" title="Tocar álbum"
               >
-                <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" /> Tocar álbum
+                <Play className="w-5 h-5 fill-current" aria-hidden="true" />
               </button>
             )}
             {firstTrack && onRent && (
-              <button type="button" onClick={() => onRent(firstTrack, 'album')} className="mt-4 ml-2 inline-flex items-center gap-2 bg-[#2a2a31] hover:bg-[#3a3a44] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition">Alugar álbum</button>
+              <button type="button" onClick={() => onRent(firstTrack, 'album')} className="mt-4 ml-2 inline-flex items-center justify-center w-10 h-10 bg-[#2a2a31] hover:bg-[#3a3a44] text-white rounded-full transition" aria-label="Alugar álbum" title="Alugar álbum"><Clock className="w-4 h-4" aria-hidden="true" /></button>
             )}
             <button type="button" onClick={async () => { const slug = album.title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); const url = `${window.location.origin}/album/${slug}`; try { if (navigator.share) await navigator.share({ title: album.title, url }); else await navigator.clipboard.writeText(url); } catch {} }} className="mt-4 ml-2 inline-flex items-center justify-center w-10 h-10 bg-[#2a2a31] hover:bg-[#3a3a44] text-white rounded-full transition" aria-label="Compartilhar álbum" title="Compartilhar"><Share2 className="w-4 h-4" aria-hidden="true" /></button>
           </div>
@@ -161,7 +161,7 @@ export default function AlbumsPage({
                     {album.year} · {count} {count === 1 ? 'faixa' : 'faixas'}
                   </p>
                   {onRent && (
-                    <span role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); const ft = tracks.find((t) => (t.albumId === album.id || (t.albumId == null && t.album === album.title)) && t.published !== false); if (ft) onRent(ft, 'album'); }} className="mt-2 inline-flex bg-[#2a2a31] hover:bg-[#3a3a44] text-white text-[11px] font-semibold px-3 py-1.5 rounded-full transition">Alugar álbum</span>
+                    <span role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); const ft = tracks.find((t) => (t.albumId === album.id || (t.albumId == null && t.album === album.title)) && t.published !== false); if (ft) onRent(ft, 'album'); }} className="mt-2 inline-flex items-center justify-center w-9 h-9 bg-[#2a2a31] hover:bg-[#3a3a44] text-white rounded-full transition" aria-label="Alugar álbum" title="Alugar álbum"><Clock className="w-4 h-4" aria-hidden="true" /></span>
                   )}
                 </div>
               </button>

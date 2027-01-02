@@ -172,10 +172,9 @@ export default function TrackTable({
                           onClick={() => onRent(track)}
                           aria-label={`Alugar ${track.title} ou o álbum`}
                           title="Alugar música ou álbum"
-                          className="inline-flex items-center gap-1 text-[10px] font-semibold text-zinc-300 bg-[#1f1f1f] hover:bg-[#2a2a2a] hover:text-white rounded-full px-2.5 py-1 transition"
+                          className="inline-flex items-center justify-center w-8 h-8 text-zinc-300 bg-[#1f1f1f] hover:bg-[#2a2a2a] hover:text-white rounded-full transition"
                         >
-                          <Clock className="w-3 h-3" aria-hidden="true" />
-                          Alugar
+                          <Clock className="w-4 h-4" aria-hidden="true" />
                         </button>
                       )}
                       {onAddToPlaylist && (
