@@ -315,6 +315,10 @@ export default function App() {
   const srcRef = useRef('');
   /** Faixa cuja reprodução já foi contabilizada nesta sessão de execução. */
   const countedPlayRef = useRef(null);
+  // Contagem REAL de plays: id embutido -> id do banco (álbum+ordem),
+  // preenchido ao buscar /api/tracks; exibição vem do banco.
+  const dbTrackIdRef = useRef(new Map());
+  const playsLoadedRef = useRef(false);
   /** Duração real do MP3 carregado (pode divergir da duração cadastrada). */
   const [audioDurationSec, setAudioDurationSec] = useState(null);
   // Streaming autorizado (Fase 3): com sessão e API no ar, o áudio sai de
@@ -353,6 +357,23 @@ export default function App() {
       ? legacyUser
       : null;
   const isLogged = Boolean(currentUser);
+
+  useEffect(() => {
+    if (!apiOn || playsLoadedRef.current) return;
+    playsLoadedRef.current = true;
+    api.catalogTracks()
+      .then((rows) => {
+        const norm = (v) => String(v || '').trim().toLowerCase();
+        const byAlbumOrder = new Map(rows.map((r) => [`${norm(r.album)}|${Number(r.track_order)}`, r]));
+        setTracks((prev) => prev.map((t) => {
+          const row = byAlbumOrder.get(`${norm(t.album)}|${Number(t.order)}`);
+          if (!row) return t;
+          dbTrackIdRef.current.set(t.id, Number(row.id));
+          return { ...t, plays: Number(row.plays) || 0 };
+        }));
+      })
+      .catch(() => { playsLoadedRef.current = false; });
+  }, [apiOn, setTracks]);
 
   // ---- Rádio Joseph Matthos (v2.6.0) ----
   // Sessão efêmera (não persistida): sequência embaralhada de TODAS as
@@ -867,10 +888,20 @@ export default function App() {
       setTracks((prev) =>
         prev.map((t) => (t.id === currentTrackId ? { ...t, plays: (t.plays || 0) + 1 } : t))
       );
-      // Histórico central (Fase 3): registro no servidor — o visitante também
-      // registra (user_id NULL no schema); falha é silenciosa, o contador
-      // local continua sendo a fonte exibida nesta versão.
-      if (apiOn) api.reportPlay(currentTrackId).catch(() => {});
+      // Contagem real: registra no banco com o ID traduzido (álbum+ordem);
+      // a exibição já subiu +1 acima e recarrega do banco no próximo acesso.
+      if (apiOn) {
+        const dbId = dbTrackIdRef.current.get(currentTrackId);
+        if (dbId) api.reportPlay(dbId).catch(() => {});
+        else {
+          api.catalogTracks().then((rows) => {
+            const norm = (v) => String(v || '').trim().toLowerCase();
+            const cur = tracks.find((t) => t.id === currentTrackId);
+            const row = cur && rows.find((r) => norm(r.album) === norm(cur.album) && Number(r.track_order) === Number(cur.order));
+            if (row) { dbTrackIdRef.current.set(currentTrackId, Number(row.id)); return api.reportPlay(Number(row.id)); }
+          }).catch(() => {});
+        }
+      }
     }
   }, [positionSec, currentTrackId, isPlaying, setTracks, apiOn]);
 
