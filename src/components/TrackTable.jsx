@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Play, Heart, ListPlus, Clock } from 'lucide-react';
+import { Play, ThumbsUp, ListPlus, Clock } from 'lucide-react';
 import { formatSeconds, parseDuration } from '../utils/format';
 
 const COLUMNS = [
@@ -198,7 +198,7 @@ export default function TrackTable({
                             : 'text-zinc-400 hover:text-white'
                         }`}
                       >
-                        <Heart className={`w-4 h-4 ${isFav ? 'fill-green-500' : ''}`} aria-hidden="true" />
+                        <ThumbsUp className={`w-4 h-4 ${isFav ? 'fill-green-500 text-green-500' : ''}`} aria-hidden="true" />
                       </button>
                     </span>
                   </td>
