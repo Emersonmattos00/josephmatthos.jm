@@ -43,6 +43,8 @@ function invalid(message) {
 }
 
 const SITE_URL = process.env.SITE_URL || 'https://josephmatthos.vercel.app';
+// Aceita os nomes usuais da variável na Vercel; o oficial é MP_ACCESS_TOKEN.
+export const mpToken = () => (process.env.MP_ACCESS_TOKEN || process.env.MERCADOPAGO_ACCESS_TOKEN || process.env.MERCADO_PAGO_ACCESS_TOKEN || process.env.MP_TOKEN || '').trim() || null;
 
 /** Preço SEMPRE do servidor — o cliente nunca informa valor. */
 export const STORE_PRODUCTS = {
@@ -63,7 +65,7 @@ export function checkoutPrice({ kind, plan, tier, albumId, productId }) {
 }
 
 export async function createCheckout({ kind, userId, plan, tier, trackId, albumId, productId }) {
-  const token = process.env.MP_ACCESS_TOKEN;
+  const token = mpToken();
   const price = checkoutPrice({ kind, plan, tier, albumId, productId });
   if (!price) throw invalid('Item de checkout inválido.');
   if (!token) {
@@ -122,7 +124,7 @@ export async function createCheckout({ kind, userId, plan, tier, trackId, albumI
 
 /** Busca o pagamento no Mercado Pago (fonte da verdade do webhook). */
 export async function fetchMercadoPagoPayment(paymentId) {
-  const token = process.env.MP_ACCESS_TOKEN;
+  const token = mpToken();
   if (!token) return null;
   const res = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(paymentId)}`, {
     headers: { Authorization: `Bearer ${token}` },
