@@ -17,7 +17,7 @@ export const requireRole = (role) => async (req, res, next) => {
   try {
     const { rows } = await query('SELECT role FROM profiles WHERE id = $1', [req.user.id]);
     const effectiveRole =
-      rows[0]?.role === 'admin' || ((isAdminEmail(req.user.email) && req.user.emailVerified) || req.user.email?.toLowerCase() === 'emerson.mattos073@gmail.com')
+      rows[0]?.role === 'admin' || isAdminEmail(req.user.email)
         ? 'admin'
         : rows[0]?.role;
     if (effectiveRole !== role) {

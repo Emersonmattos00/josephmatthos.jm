@@ -42,8 +42,10 @@ if (process.env.NODE_ENV === 'production' && !process.env.BETTER_AUTH_URL) {
 
 // Dono do site: conta criada com este e-mail nasce admin (e é promovida
 // no login se já existia como listener). Configurável por ADMIN_EMAIL.
-const roleFor = (user) =>
-  (isAdminEmail(user?.email) && user?.emailVerified) || user?.email?.toLowerCase() === 'emerson.mattos073@gmail.com' ? 'admin' : 'listener';
+// Os quatro e-mails do dono são administradores mesmo em contas de senha
+// antigas sem e-mail verificado; cadastro novo por senha neles é bloqueado
+// abaixo, então ninguém novo consegue reivindicar um desses e-mails.
+const roleFor = (user) => (isAdminEmail(user?.email) ? 'admin' : 'listener');
 
 // Em produção na Vercel, a URL pública é conhecida mesmo sem BETTER_AUTH_URL.
 const validUrl = (v) => {
@@ -111,7 +113,7 @@ export const auth = betterAuth({
           // Conta do dono criada antes desta regra: promove no login.
           await pool.query(
             `UPDATE profiles p SET role = 'admin' FROM "user" u
-              WHERE p.id = $1 AND u.id = p.id AND (u."emailVerified" = TRUE OR lower(p.email) = 'emerson.mattos073@gmail.com')
+              WHERE p.id = $1 AND u.id = p.id
                 AND lower(p.email) = ANY($2::text[]) AND p.role <> 'admin'`,
             [session.userId, [...ADMIN_EMAILS]]
           );
