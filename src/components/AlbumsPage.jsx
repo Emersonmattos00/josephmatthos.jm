@@ -1,4 +1,4 @@
-import { ArrowLeft, Play, Disc3 } from 'lucide-react';
+import { ArrowLeft, Play, Disc3 , Share2 } from 'lucide-react';
 import TrackTable from './TrackTable';
 import { albumPlaceholder, formatSeconds, parseDuration } from '../utils/format';
 
@@ -92,7 +92,7 @@ export default function AlbumsPage({
             {firstTrack && onRent && (
               <button type="button" onClick={() => onRent(firstTrack, 'album')} className="mt-4 ml-2 inline-flex items-center gap-2 bg-[#2a2a31] hover:bg-[#3a3a44] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition">Alugar álbum</button>
             )}
-            <button type="button" onClick={async () => { const slug = album.title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); const url = `${window.location.origin}/album/${slug}`; try { if (navigator.share) await navigator.share({ title: album.title, url }); else await navigator.clipboard.writeText(url); } catch {} }} className="mt-4 ml-2 inline-flex items-center gap-2 bg-[#2a2a31] hover:bg-[#3a3a44] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition">Compartilhar</button>
+            <button type="button" onClick={async () => { const slug = album.title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); const url = `${window.location.origin}/album/${slug}`; try { if (navigator.share) await navigator.share({ title: album.title, url }); else await navigator.clipboard.writeText(url); } catch {} }} className="mt-4 ml-2 inline-flex items-center justify-center w-10 h-10 bg-[#2a2a31] hover:bg-[#3a3a44] text-white rounded-full transition" aria-label="Compartilhar álbum" title="Compartilhar"><Share2 className="w-4 h-4" aria-hidden="true" /></button>
           </div>
         </section>
 

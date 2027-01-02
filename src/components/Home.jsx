@@ -1,4 +1,4 @@
-import { Play, Sparkles } from 'lucide-react';
+import { Play, Sparkles, Share2 } from 'lucide-react';
 import TrackTable from './TrackTable';
 import SocialLinks from './SocialLinks';
 import { albumPlaceholder } from '../utils/format';
@@ -161,8 +161,9 @@ export default function Home({
                 type="button"
                 onClick={() => onOpenAlbum(album.id)}
                 aria-label={`Abrir álbum ${album.title}`}
-                className="group text-left bg-[#121215] border border-[#1f1f24] rounded-2xl overflow-hidden hover:border-[#3a3a44] transition"
+                className="group relative text-left bg-[#121215] border border-[#1f1f24] rounded-2xl overflow-hidden hover:border-[#3a3a44] transition"
               >
+                <span role="button" tabIndex={0} aria-label={`Compartilhar ${album.title}`} title="Compartilhar" onClick={async (e) => { e.stopPropagation(); const slug = album.title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); const url = `${window.location.origin}/album/${slug}`; try { if (navigator.share) await navigator.share({ title: album.title, url }); else await navigator.clipboard.writeText(url); } catch {} }} className="absolute top-2 right-2 z-10 inline-flex items-center justify-center w-9 h-9 bg-black/60 hover:bg-[#2a2a31] text-white rounded-full transition"><Share2 className="w-4 h-4" aria-hidden="true" /></span>
                 <div className="aspect-square overflow-hidden">
                   <img
                     src={coverOf(album)}
